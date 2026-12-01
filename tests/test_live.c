@@ -9,6 +9,7 @@
 #include "lang.h"
 #include "livetap.h"
 #include "micring.h"
+#include "playclock.h"
 #include "tuning.h"
 
 void testBeatLight(void)
@@ -35,6 +36,10 @@ void testBeatLight(void)
     CHECK(playClockHeard(&clock, 1000000000ull) == 96000 && playClockHeard(&clock, 1010000000ull) == 96480);
     CHECK(playClockHeard(&clock, 900000000ull) == 96000);
     CHECK(playClockHeard(&clock, 1100000000ull) == 96960 && playClockHeard(&clock, UINT64_MAX) == 96960);
+    static SharedClock shared;
+    sharedClockSet(&shared, &clock);
+    clock = sharedClockGet(&shared);
+    CHECK(clock.frame == 96000 && clock.tick_ns == 1000000000ull && clock.buffer == 480);
 }
 
 void testLiveTap(void)

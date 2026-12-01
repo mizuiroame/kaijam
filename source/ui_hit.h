@@ -1,0 +1,56 @@
+// Touch targets. The UI adds a region for each control as it draws it; a
+// tap is matched against the regions of the last frame, topmost first, so
+// touch areas always match what is on screen. (From KaiRadio.)
+#pragma once
+
+#include <stdbool.h>
+
+#define HIT_MAX_REGIONS 256
+
+typedef enum {
+    HIT_TAB,           // arg: View.
+    HIT_MENU_BUTTON,   // The title: opens the + menu.
+    HIT_NOTICE,        // The notice bubble at the top: a tap sends it away. arg: its id.
+    // The metronome.
+    HIT_BPM,           // The number: for drags.
+    HIT_BPM_STEP,      // arg: beats per minute to add.
+    HIT_BEAT,          // arg: a beat of the bar. A tap changes its accent.
+    HIT_METER,         // arg: -1 or 1.
+    HIT_SUBDIVISION,   // arg: -1 or 1.
+    HIT_METRO_PLAY,
+    HIT_TAP_TEMPO,
+    // Tones.
+    HIT_NOTE,          // arg: a pitch class of the wheel.
+    HIT_OCTAVE,        // arg: -1 or 1.
+    HIT_STRING,        // arg: one of the instrument's strings. Plays or stops it.
+    HIT_CUSTOM_NOTE,   // arg: semitones for the chosen string of My tuning.
+    HIT_TONE_PLAY,
+    HIT_WAVE,          // arg: -1 or 1.
+    HIT_A4,            // arg: hertz to add.
+    HIT_INSTRUMENT,    // arg: -1 or 1. In the Tuner too.
+    // The tuner.
+    HIT_TUNER_STRING,  // arg: one of the instrument's strings, or -1 for none chosen.
+    HIT_TUNER_ACTION,  // Freezes, listens, or tries again.
+    // Panels.
+    HIT_MENU_ITEM,     // arg: MenuItem, ExitItem or MicItem.
+    HIT_SETTING,       // arg: SettingRow. A tap picks a choice, a tap on the picked one steps it; a page opens.
+    HIT_SETTING_STEP,  // arg: SettingRow * 2, + 1 for the right half: steps it back or forward.
+    HIT_SETTINGS_BACK, // The Back button on a Settings page.
+    HIT_OVERLAY_OUT,   // Outside a panel: closes it.
+} HitKind;
+
+typedef struct {
+    int x, y, w, h;
+    HitKind kind;
+    int arg;
+} HitRegion;
+
+void uiHitReset(void);
+void uiHitAdd(int x, int y, int w, int h, HitKind kind, int arg);
+// The topmost region at (x, y), or NULL.
+const HitRegion *uiHitFind(int x, int y);
+// The regions of the last frame, bottom first: for checks.
+int uiHitCount(void);
+const HitRegion *uiHitAt(int index);
+// True for a panel's targets: the only ones that answer while one is open.
+bool uiHitIsOverlayTarget(HitKind kind);

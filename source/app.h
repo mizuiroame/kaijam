@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: MIT
+// State of the application shared by input handling (app*.c) and drawing (ui*.c).
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "audio_out.h"
+#include "background.h"
+#include "beatlight.h"
+#include "config.h"
+#include "engine.h"
+#include "mic.h"
+#include "notice.h"
+#include "sysinfo.h"
+#include "taptempo.h"
+#include "touch.h"
+#include "tuner.h"
+
+typedef enum {
+    VIEW_METRONOME,
+    VIEW_TONES,
+    VIEW_TUNER,
+    VIEW_COUNT,
+} View;
+
+// A panel over the view. Only it takes input.
+typedef enum {
+    OVERLAY_NONE,
+    OVERLAY_MENU,
+    OVERLAY_EXIT,
+    OVERLAY_SETTINGS,
+    OVERLAY_ABOUT,
+    OVERLAY_MIC,  // The Tuner's notice about the microphone, before it's ever opened.
+} Overlay;
+
+typedef enum {
+    MENU_SETTINGS,
+    MENU_EXIT,  // Asks "Exit KaiJam?".
+    MENU_COUNT,
+} MenuItem;
+
+typedef enum {
+    EXIT_CONFIRM,
+    EXIT_CANCEL,
+    EXIT_COUNT,
+} ExitItem;
+
+typedef enum {
+    MIC_ACCEPT,
+    MIC_LATER,
+    MIC_COUNT,
+} MicItem;
+
+#define CONFIG_FOLDER_MAX 512
+#define TONE_ID 1                       // The engine's id for the Tones tab's tone.
+#define TUNER_AUTO -1                   // No string chosen: any of the instrument's (or any note).
+#define MIC_SETTLE_NS 300000000ull      // In the Tuner this long before the microphone opens.
+#define SAVE_AFTER_NS 1500000000ull     // Settings are saved this long after the last change.
+#define AWAY_NS 700000000ull            // Frames this far apart: KaiJam was paused (HOME, sleep).
+
+typedef struct {
+    View view;
+    Config config;
+    char config_folder[CONFIG_FOLDER_MAX];
+    Engine *engine;
+    bool sound_ready;         // There's a sound output.
+
+    // The metronome.
+    bool metro_on;
+    bool accents_focus;       // The row of beats has the buttons,
+    int accents_cursor;       // on this one.
+    TapTempo tap;
+    bool live_taps;           // The live input's thread counts the taps.
+    BeatLight light;
+    float drag_bpm;           // What's left of a beat per minute from a drag.
+
+    // Tones.
+    bool tone_on;
+    int tone_string;          // The string chosen, when two have the same note.
+
+    // The tuner.
+    Tuner *tuner;
+    int tuner_string;         // Of the instrument, or TUNER_AUTO.
+    TunerReading reading;     // The last one,
+    bool frozen;              // or the one A kept.
+    uint64_t tuner_since_ns;  // When the Tuner could first listen; 0 if it can't now.
+    bool mic_declined;        // "Not now" to the notice: until A asks again.
+    bool mic_failed;
+    bool in_focus;            // KaiJam is in front (main.c).
+    MicStatus mic_last;       // The last time it was open, for the diagnostics.
+
+    // Panels.
+    Overlay overlay;
+    int menu_cursor;
+    int settings_page, settings_cursor;
+    char backgrounds[BACKGROUND_MAX_IMAGES][BACKGROUND_NAME_MAX];  // The images there were when Settings opened.
+    size_t background_count;
+
+    uint64_t last_frame_ns;
+    uint64_t changed_ns;      // The last change not saved yet; 0 if none.
+    SysInfo sys;
+    TouchTracker touch;
+    Notices notices;
+    NoticeView notice_views[NOTICE_STACK + 1];
+    int notice_count;
+    bool quit;
+} App;
+
+// engine and tuner: kept by the caller, ready to use.
+void appInit(App *app, const char *config_folder, Engine *engine, Tuner *tuner);
+// Before leaving: the microphone closed, settings saved.
+void appExit(App *app);
+// Once per frame, before drawing.
+void appUpdate(App *app, uint64_t now_ns);
+void appNotify(App *app, NoticeKind kind, const char *message, uint64_t now_ns);
+// A setting changed: it's saved soon.
+void appChanged(App *app, uint64_t now_ns);
+
+// Buttons pressed this frame (with auto-repeat), and touch input.
+void appHandleButtons(App *app, uint64_t pressed, uint64_t now_ns);
+void appHandleTouch(App *app, bool touching, int x, int y, uint64_t now_ns);
+// What a tap at (x, y) does, against the last frame's targets. False if nothing is there.
+bool appTap(App *app, int x, int y, uint64_t now_ns);
+void appSetView(App *app, View view, uint64_t now_ns);
+// True while something sounds: the console stays awake.
+bool appSounding(const App *app);
+
+// app_metro.c
+void appMetroSync(App *app);  // Everything about it, to the engine.
+void appMetroToggle(App *app);
+void appMetroSetBpm(App *app, int bpm, uint64_t now_ns);
+void appMetroMeter(App *app, int delta, uint64_t now_ns);
+void appMetroSubdivision(App *app, int delta, uint64_t now_ns);
+void appMetroAccent(App *app, int beat, uint64_t now_ns);
+void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns);
+void appMetroButtons(App *app, uint64_t pressed, uint64_t now_ns);
+// The finger moved the tempo by dy pixels (up: faster).
+void appMetroDrag(App *app, int dy, uint64_t now_ns);
+// The beat lit now. False if none.
+bool appMetroBeat(const App *app, uint64_t now_ns, BeatShown *out);
+
+// app_tones.c
+Tuning appTuning(const App *app);
+// The string that the tone's note is, or -1.
+int appToneString(const App *app);
+void appToneToggle(App *app);
+void appToneStop(App *app);
+// The tone as the settings have it now, if it sounds.
+void appToneSync(App *app);
+void appToneSetNote(App *app, int note, uint64_t now_ns);
+// One of the instrument's strings.
+void appToneSetString(App *app, int string, uint64_t now_ns);
+void appToneWave(App *app, int delta, uint64_t now_ns);
+void appSetA4(App *app, int a4, uint64_t now_ns);
+void appSetInstrument(App *app, int delta, uint64_t now_ns);
+// The chosen string of My tuning, a semitone up or down. False if there's none.
+bool appCustomNote(App *app, int delta, uint64_t now_ns);
+void appTonesButtons(App *app, uint64_t pressed, uint64_t now_ns);
+
+// app_tuner.c
+// Once per frame: opens or closes the microphone as it should be, and takes readings.
+void appTunerUpdate(App *app, uint64_t now_ns);
+void appTunerClose(App *app);
+// A, or a tap on the screen's button: freezes, or asks to listen, or tries again.
+void appTunerAction(App *app, uint64_t now_ns);
+void appTunerSetString(App *app, int string);
+void appTunerButtons(App *app, uint64_t pressed, uint64_t now_ns);
+void appTunerChooseNotice(App *app, int item, uint64_t now_ns);
+// What the reading says: its note (-1: none), the cents off it, and the string it is (-1: none).
+int appTunerNote(const App *app, double *cents, int *string);
+
+// app_settings.c
+void appOpenMenu(App *app);
+void appAskExit(App *app);
+void appChooseMenuItem(App *app, int item, uint64_t now_ns);
+void appOpenSettings(App *app);
+void appSettingsBack(App *app);
+void appHandleOverlay(App *app, uint64_t pressed, uint64_t now_ns);
+void appStartLanguages(App *app);
+void appChangeSetting(App *app, int row, int delta, uint64_t now_ns);
+void appActivateSetting(App *app, int row, uint64_t now_ns);
+void appSettingValue(const App *app, int row, char *out, size_t size);

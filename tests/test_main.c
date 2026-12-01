@@ -22,6 +22,12 @@ int main(int argc, char **argv)
         testLiveTap();
         testTuning();
         testMicRing();
+        testConfig();
+        testSettings();
+        testTouch();
+        testAppRoot();
+        testLang();
+        testNotice();
     }
     testPitch();
     testPluck();

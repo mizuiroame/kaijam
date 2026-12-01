@@ -53,11 +53,3 @@ bool beatLightAt(const BeatLight *b, int64_t heard, int64_t delay, BeatShown *ou
     }
     return false;
 }
-
-int64_t playClockHeard(const PlayClock *clock, uint64_t now_ns)
-{
-    uint64_t since = now_ns > clock->tick_ns ? now_ns - clock->tick_ns : 0;
-    uint64_t most = 2ull * clock->buffer;
-    uint64_t frames = since > 1000000000ull ? most : since * METRO_RATE / 1000000000ull;
-    return (int64_t)(clock->frame + (frames < most ? frames : most));
-}
