@@ -23,5 +23,7 @@ typedef struct {
     double cut_hz;
     double hold_s;
     double noise_db;
+    int chatter;    // The suppressor opens and closes in groups of bands, and the gain follows slowly.
+    unsigned seed;  // Of the chatter.
 } MicModel;
 void signalThroughMic(float *x, int count, const MicModel *mic);

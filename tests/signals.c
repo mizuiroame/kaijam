@@ -122,6 +122,62 @@ static void suppress(float *x, int count, double hold_s)
     free(out);
 }
 
+// Groups of bands go quiet (by 30 dB) and come back, each at its own times,
+// more often the fainter the sound is, as a suppressor unsure of it does.
+#define GROUPS 6
+static void chatter(float *x, int count, unsigned seed)
+{
+    static double re[FFT], im[FFT];
+    double gain[GROUPS], goal[GROUPS];
+    int left[GROUPS];
+    float *out = calloc((size_t)count + FFT, sizeof(float));
+    unsigned r = seed * 2654435761u + 7;
+    for (int g = 0; g < GROUPS; g++)
+        gain[g] = goal[g] = 1, left[g] = 60 + g * 17;
+    for (int at = 0; at + FFT <= count; at += STEP) {
+        double power = 0;
+        for (int i = 0; i < FFT; i++) {
+            re[i] = x[at + i] * (0.5 - 0.5 * cos(2 * M_PI * i / FFT));
+            im[i] = 0;
+            power += x[at + i] * x[at + i];
+        }
+        bool faint = power / FFT < 0.0009;
+        fft(re, im, FFT, -1);
+        for (int g = 0; g < GROUPS; g++) {
+            if (--left[g] <= 0) {
+                r = r * 1664525u + 1013904223u;
+                goal[g] = goal[g] < 1 ? 1 : 0.03;
+                left[g] = (int)((goal[g] < 1 ? 15 : faint ? 20 : 70) + (r >> 16) % (faint ? 40 : 90));
+            }
+            gain[g] += (goal[g] - gain[g]) * 0.4;
+        }
+        for (int k = 0; k < FFT; k++) {
+            int bin = k <= FFT / 2 ? k : FFT - k, g = bin < 3 ? 0 : bin < 6 ? 1 : bin < 10 ? 2 : bin < 18 ? 3 : bin < 40 ? 4 : 5;
+            re[k] *= gain[g];
+            im[k] *= gain[g];
+        }
+        fft(re, im, FFT, 1);
+        for (int i = 0; i < FFT; i++)
+            out[at + i] += (float)(re[i] / FFT * (0.5 - 0.5 * cos(2 * M_PI * i / FFT)) / 1.5);
+    }
+    memcpy(x, out, (size_t)count * sizeof(float));
+    free(out);
+}
+
+// Faint sounds are raised slowly, by up to 20 dB, and loud ones lowered at once.
+static void slowGain(float *x, int count)
+{
+    double level = 0, gain = 1;
+    for (int i = 0; i < count; i++) {
+        double v = fabs(x[i]);
+        level += (v - level) * (v > level ? 0.01 : 0.00005);
+        double want = level > 0.0004 ? 0.12 / level : 1;
+        want = want > 10 ? 10 : want;
+        gain += (want - gain) * (want < gain ? 0.002 : 0.00003);
+        x[i] *= (float)gain;
+    }
+}
+
 void signalThroughMic(float *x, int count, const MicModel *mic)
 {
     if (mic->cut_hz > 0)
@@ -129,6 +185,10 @@ void signalThroughMic(float *x, int count, const MicModel *mic)
     gainControl(x, count);
     if (mic->hold_s > 0)
         suppress(x, count, mic->hold_s);
+    if (mic->chatter) {
+        chatter(x, count, mic->seed);
+        slowGain(x, count);
+    }
     signalAddNoise(x, count, mic->noise_db);
     for (int i = 0; i < count; i++) {
         float v = roundf(x[i] * 32768);

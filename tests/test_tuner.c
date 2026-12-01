@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "check.h"
+#include "ringing.h"
 #include "signals.h"
 #include "tuner.h"
 #include "tuning.h"
@@ -247,35 +248,35 @@ static void testScattered(void)
     pluckReset(&p);
     Pitch none = {0};
     for (int i = 0; i < 40; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     CHECK(p.state == PLUCK_IDLE);
     const float hz[] = {660.62f, 82.5f, 220.1f, 660.0f, 94.4f, 330.2f, 73.2f};
     for (int i = 0; i < 40; i++) {
         Pitch jump = {hz[i % 7], 0.9f, false};
-        pluckFeed(&p, -50, &jump);
+        pluckFeed(&p, -50, -120, &jump);
         CHECK(p.state != PLUCK_STEADY);
     }
     CHECK(p.state == PLUCK_UNCLEAR && p.hz == 0);
     for (int i = 0; i < 100; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     // One odd reading among good ones doesn't spoil the note.
     for (int i = 0; i < 20; i++) {
         Pitch good = {i % 6 == 5 ? 220.0f : 110.0f, 0.95f, false};
-        pluckFeed(&p, -40, &good);
+        pluckFeed(&p, -40, -120, &good);
     }
     CHECK(p.state == PLUCK_STEADY && fabs(cents(p.hz, 110)) < 0.1 && p.spread < 0.1f);
     for (int i = 0; i < 30; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     CHECK(p.state == PLUCK_HELD && fabs(cents(p.hz, 110)) < 0.1);  // Kept after it's gone, for
     for (int i = 0; i < 1000; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     CHECK(p.state == PLUCK_HELD);  // half a minute,
-    pluckFeed(&p, -66, &none);     // through a noise of the room too,
+    pluckFeed(&p, -66, -120, &none);     // through a noise of the room too,
     for (int i = 0; i < 100; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     CHECK(p.state == PLUCK_HELD && fabs(cents(p.hz, 110)) < 0.1);
     for (int i = 0; i < 1400; i++)
-        pluckFeed(&p, -75, &none);
+        pluckFeed(&p, -75, -120, &none);
     CHECK(p.state == PLUCK_IDLE && p.hz == 0);  // and no more.
 }
 
@@ -291,6 +292,43 @@ static void testTwoPlucks(void)
     signalThroughMic(g_sound, SOUND_S * SIGNAL_RATE, &mic);
     Heard h = listen(g_sound, SOUND_S * SIGNAL_RATE, 0, 146.83, 0.5);
     CHECK(h.steady > 10 && fabs(cents(h.hz, 146.83)) < 3);
+}
+
+// While one string rings its note never changes, drops out or jumps; the same
+// string plucked again higher, another one, and a peg turned are followed.
+static void testRinging(void)
+{
+    static const int NOTES[] = {45, 50, 55, 59, 64, 40};
+    int frames;
+    for (int n = 0; n < 6 && n * STRING_STEP < 18; n++) {
+        RingString r = {.hz = tuningHz(NOTES[n], 440, 0) * pow(2, (n * 11 - 25) / 1200.0), .level = 0.12, .stiff = 0.00008, .life = 1.8,
+                        .beat_hz = 0.6, .sharp = 10, .where = 0.18, .seed = n};
+        for (int mic = 0; mic < 2; mic++) {
+            ringClear();
+            ringPluck(&r, 0.5, 9);
+            ringThroughMic(mic, (unsigned)n + 1);
+            ringListen(0, &frames);
+            RingCount c = ringCount(r.hz, 0.5, RING_SECONDS);
+            CHECK(c.first_s >= 0 && c.first_s < 0.3 && !c.notes && !c.wrong && !c.dropouts && !c.jumps);
+        }
+        RingString again = r;
+        again.hz *= pow(2, 25 / 1200.0);
+        ringClear();
+        ringPluck(&r, 0.5, 2.0);
+        ringPluck(&again, 2.0, 9);
+        ringThroughMic(1, 1);
+        ringListen(0, &frames);
+        double followed = ringReached(again.hz, 2.0, 15);  // Its glide is in there too.
+        CHECK(followed >= 0 && followed < 0.7);
+        r.turn_s = 0.6;
+        r.turn_cents = 30;
+        ringClear();
+        ringPluck(&r, 0.5, 9);
+        ringThroughMic(0, 1);
+        ringListen(0, &frames);
+        followed = ringReached(r.hz * pow(2, 30 / 1200.0), 0.5 + 0.6 + RING_TURN_S, 8);
+        CHECK(followed >= 0 && followed < 0.3);
+    }
 }
 
 void testPluck(void)
@@ -314,4 +352,5 @@ void testTuner(void)
     testNotNotes();
     testRoomNoise();
     testTwoPlucks();
+    testRinging();
 }

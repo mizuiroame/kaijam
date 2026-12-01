@@ -3,6 +3,7 @@
 #   make -C tests coverage   the same, then line coverage per file
 #   make -C tests accuracy   the tuner on every string, without sanitizers (they take minutes)
 #   make -C tests weak       how faint a string the tuner reads
+#   make -C tests ringing    how steady it is while a string rings, and how soon it follows
 #   make -C tests levels     the level of every note with every sound
 #   make -C tests tsan       the threads' tests with the thread sanitizer
 #   make -C tests speed      how long the sound and the tuner take, without sanitizers
@@ -14,7 +15,7 @@ BASE    := -DKAIJAM_VERSION=\"test\" -std=gnu11 -g $(WARN) -fwrapv -pthread -I$(
 OBJDIR  := build
 
 TESTED  := spsc.c meter.c metronome.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c
-TESTS   := test_main.c test_metronome.c test_engine.c test_live.c test_tuner.c test_config.c test_approot.c test_lang.c test_notice.c signals.c
+TESTS   := test_main.c test_metronome.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c signals.c
 THREADED := test_threads.c
 SHARED  := spsc.c meter.c metronome.c synth.c engine.c playclock.c micring.c pitch.c pluck.c tuner.c
 
@@ -29,15 +30,20 @@ accuracy: $(OBJDIR)/image_impl.o
 
 weak:
 	@mkdir -p $(OBJDIR)
-	$(CC) $(BASE) -Wno-unused-function -O2 weak.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/weak -lm
+	$(CC) $(BASE) -Wno-unused-function -O2 weak.c ringing.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/weak -lm
 	./$(OBJDIR)/weak
+
+ringing:
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O2 ringing_main.c ringing.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/ringing -lm
+	for m in 0 1 2 3; do ./$(OBJDIR)/ringing $$m > $(OBJDIR)/ringing$$m.txt & done; wait; cat $(OBJDIR)/ringing?.txt
 
 levels:
 	@mkdir -p $(OBJDIR)
 	$(CC) $(BASE) -O2 levels.c $(addprefix $(SRC)/,spsc.c meter.c metronome.c synth.c engine.c) -o $(OBJDIR)/levels -lm
 	./$(OBJDIR)/levels
 
-.PHONY: accuracy weak levels run coverage tsan speed clean
+.PHONY: accuracy weak ringing levels run coverage tsan speed clean
 
 run: $(OBJDIR)/test_main
 	$(NOASLR) ./$(OBJDIR)/test_main

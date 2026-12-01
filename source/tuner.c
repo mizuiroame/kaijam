@@ -47,8 +47,22 @@ static void lowPass(float *x, int count, double q)
     }
 }
 
+static float toDb(double power)
+{
+    return power > 1e-12 ? (float)(10 * log10(power)) : -120.0f;
+}
+
+static double meanPower(const float *x, int count)
+{
+    double power = 0;
+    for (int i = 0; i < count; i++)
+        power += (double)x[i] * x[i];
+    return power / count;
+}
+
 static void readHop(Tuner *t)
 {
+    double whole = meanPower(t->window + PITCH_WINDOW - PLUCK_HOP, PLUCK_HOP);
     // Most of the microphone's noise is over the notes: without it, fainter ones are read.
     lowPass(t->window, PITCH_WINDOW, LOW_PASS_Q1);
     lowPass(t->window, PITCH_WINDOW, LOW_PASS_Q2);
@@ -57,11 +71,12 @@ static void readHop(Tuner *t)
         pluckReset(&t->pluck);  // Another string: what was read isn't about it.
     t->target = target;
     float level = pluckLevel(t->window + PITCH_WINDOW - PLUCK_HOP, PLUCK_HOP);
+    float high = toDb(whole - meanPower(t->window + PITCH_WINDOW - PLUCK_HOP, PLUCK_HOP));
     Pitch p = {0};
     if (pluckNeedsPitch(&t->pluck, level))
         p = target > 0 ? pitchDetectNear(&t->work, t->window, target, TUNER_REACH_CENTS)
                        : pitchDetect(&t->work, t->window);
-    pluckFeed(&t->pluck, level, &p);
+    pluckFeed(&t->pluck, level, high, &p);
     TunerReading r = {t->pluck.state, t->pluck.hz, t->pluck.spread, level, t->pluck.by_overtones, target};
     spscPush(&t->readings, &r);  // Full: nobody is looking.
 }

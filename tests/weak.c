@@ -34,8 +34,8 @@ int main(void)
     static const struct {
         const char *name;
         MicModel mic;
-    } MICS[] = {{"held 0.6 s, cut 100", {100, 0.6, -75}}, {"held 0.25 s, cut 200", {200, 0.25, -75}},
-                {"held 0.1 s, cut 250", {250, 0.1, -75}}};
+    } MICS[] = {{"held 0.6 s, cut 100", {.cut_hz = 100, .hold_s = 0.6, .noise_db = -75}}, {"held 0.25 s, cut 200", {.cut_hz = 200, .hold_s = 0.25, .noise_db = -75}},
+                {"held 0.1 s, cut 250", {.cut_hz = 250, .hold_s = 0.1, .noise_db = -75}}};
     for (int m = 0; m < 3; m++)
         for (int i = 0; i < 6; i++)
             for (int chosen = 0; chosen < 2; chosen++)
