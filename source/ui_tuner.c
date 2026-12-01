@@ -27,7 +27,7 @@
 #define ACTION_H 60
 #define LIMITS_Y 606
 #define METER_W 160
-#define METER_DB_MIN -75.0f
+#define METER_DB_MIN -85.0f
 
 static bool listening(void)
 {

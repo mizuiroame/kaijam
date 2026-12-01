@@ -30,6 +30,16 @@ typedef enum {
     START_COUNT,
 } StartView;
 
+// The sound of the Tones tab.
+typedef enum {
+    TONE_AUTO,  // Pure, or full when the note is low.
+    TONE_PURE,
+    TONE_SOFT,
+    TONE_FULL,
+    TONE_FORK,
+    TONE_SOUND_COUNT,
+} ToneSound;
+
 typedef struct {
     int accent;                 // Theme accent, see theme.h.
     char background[CONFIG_BACKGROUND_MAX];  // An image in the Backgrounds folder; empty for none.
@@ -51,12 +61,13 @@ typedef struct {
     Tuning custom;              // One's own strings.
 
     int bpm;
-    int meter;                  // meter.h's index.
+    int beats, beat_unit;       // The bar: 6/8 is 6 and 8.
     int subdivision;            // 1 to METRO_SUBDIVISION_MAX.
-    uint8_t accents[METER_COUNT][METER_BEATS_MAX];  // Each meter's, as they were left.
+    // Each number of beats' accents (1 to METER_BEATS_MAX), as they were left.
+    uint8_t accents[METER_BEATS_MAX + 1][METER_BEATS_MAX];
 
     int tone_note;              // MIDI.
-    int tone_wave;              // ToneWave.
+    int tone_sound;             // ToneSound.
     bool mic_asked;             // The Tuner's notice about the microphone was accepted.
 } Config;
 

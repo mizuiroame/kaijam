@@ -15,7 +15,9 @@ typedef enum {
     HIT_BPM,           // The number: for drags.
     HIT_BPM_STEP,      // arg: beats per minute to add.
     HIT_BEAT,          // arg: a beat of the bar. A tap changes its accent.
-    HIT_METER,         // arg: -1 or 1.
+    HIT_BAR_BEATS,     // arg: -1 or 1: the number over the line,
+    HIT_BAR_UNIT,      // the one under it,
+    HIT_BAR_PRESET,    // or the next of the usual bars.
     HIT_SUBDIVISION,   // arg: -1 or 1.
     HIT_METRO_PLAY,
     HIT_TAP_TEMPO,

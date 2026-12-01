@@ -19,13 +19,13 @@ int main(void)
     static int16_t out[480 * 2];
     engineInit(&engine);
     for (int i = 0; i < ENGINE_VOICES; i++) {
-        EngineCommand c = {.type = ENGINE_TONE_ON, .id = i, .kind = WAVE_TRIANGLE, .value = 55.0f + (float)i};
+        EngineCommand c = {.type = ENGINE_TONE_ON, .id = i, .kind = WAVE_FULL, .value = 55.0f + (float)i};
         engineSend(&engine, ENGINE_FROM_APP, &c);
     }
     double start = seconds();
     for (int i = 0; i < 1000; i++)
         engineRender(&engine, out, 480);
-    printf("a 10 ms buffer with 32 triangle voices: %.0f us\n", (seconds() - start) * 1e6 / 1000);
+    printf("a 10 ms buffer with 32 full voices: %.0f us\n", (seconds() - start) * 1e6 / 1000);
     static PitchWork work;
     static float x[PITCH_WINDOW];
     for (int i = 0; i < PITCH_WINDOW; i++)

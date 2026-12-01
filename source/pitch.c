@@ -13,8 +13,8 @@
 #define NEAR_CLARITY_MIN 0.70f        // A string's note, known to be there, may be less clear;
 #define NEAR_RATIO 0.85f              // but not much less than the clearest there is.
 #define OVERTONES_RATIO 0.80f         // A period this much shorter than the string's is an overtone's.
-#define QUIET 1e-6f                   // Mean power under this (-60 dB) is silence;
-#define NEAR_QUIET 2e-7f              // for a string's note, -67 dB.
+#define QUIET 2e-8f                   // Mean power under this (-77 dB) is silence;
+#define NEAR_QUIET 1e-8f              // for a string's note, -80 dB.
 
 typedef float Four __attribute__((vector_size(16)));
 

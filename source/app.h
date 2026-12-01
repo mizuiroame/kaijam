@@ -53,6 +53,19 @@ typedef enum {
     MIC_COUNT,
 } MicItem;
 
+typedef enum {
+    FOCUS_NONE,     // The tempo.
+    FOCUS_ACCENTS,
+    FOCUS_BAR,
+} MetroFocus;
+
+typedef enum {
+    BAR_BEATS,   // The number over the line,
+    BAR_UNIT,    // the one under it,
+    BAR_PRESET,  // and the usual bars.
+    BAR_FIELDS,
+} BarField;
+
 #define CONFIG_FOLDER_MAX 512
 #define TONE_ID 1                       // The engine's id for the Tones tab's tone.
 #define TUNER_AUTO -1                   // No string chosen: any of the instrument's (or any note).
@@ -69,8 +82,9 @@ typedef struct {
 
     // The metronome.
     bool metro_on;
-    bool accents_focus;       // The row of beats has the buttons,
-    int accents_cursor;       // on this one.
+    MetroFocus focus;         // What the arrows change.
+    int accents_cursor;       // The beat, when they change the accents,
+    BarField bar_field;       // and the part of the bar, when they change it.
     TapTempo tap;
     bool live_taps;           // The live input's thread counts the taps.
     BeatLight light;
@@ -131,7 +145,9 @@ bool appSounding(const App *app);
 void appMetroSync(App *app);  // Everything about it, to the engine.
 void appMetroToggle(App *app);
 void appMetroSetBpm(App *app, int bpm, uint64_t now_ns);
-void appMetroMeter(App *app, int delta, uint64_t now_ns);
+void appMetroBeats(App *app, int delta, uint64_t now_ns);
+void appMetroUnit(App *app, int delta, uint64_t now_ns);
+void appMetroPreset(App *app, int delta, uint64_t now_ns);
 void appMetroSubdivision(App *app, int delta, uint64_t now_ns);
 void appMetroAccent(App *app, int beat, uint64_t now_ns);
 void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns);
@@ -152,7 +168,11 @@ void appToneSync(App *app);
 void appToneSetNote(App *app, int note, uint64_t now_ns);
 // One of the instrument's strings.
 void appToneSetString(App *app, int string, uint64_t now_ns);
-void appToneWave(App *app, int delta, uint64_t now_ns);
+// Its ToneWave now: the one chosen, or what Automatic gives its note.
+int appToneWaveNow(const App *app);
+// True if it's low and, by its sound, a small speaker hardly gives it.
+bool appToneHardlyHeard(const App *app);
+void appToneSound(App *app, int delta, uint64_t now_ns);
 void appSetA4(App *app, int a4, uint64_t now_ns);
 void appSetInstrument(App *app, int delta, uint64_t now_ns);
 // The chosen string of My tuning, a semitone up or down. False if there's none.

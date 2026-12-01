@@ -4,8 +4,8 @@ A musician's app for **Switch 2** homebrew
 ([kaiHEN](https://github.com/ouncebrew/kaihen)), in the spirit of the other
 Kai apps. Work in progress: nothing has been released.
 
-- **Metronome**: 20 to 300 beats per minute, bars from 1/4 to 12/8 (the tempo
-  counts the beats written), subdivisions, four accents for each beat, and
+- **Metronome**: 20 to 300 beats per minute, bars of 1 to 16 beats of any note (the tempo
+  counts the bar's note), subdivisions, four accents for each beat, and
   the tempo by tapping. Each click is at its exact sample.
 - **Tones**: reference tones for every note and for an instrument's strings
   (guitar, bass, ukulele, violin... and your own tuning), A4 from 415 to 466 Hz.

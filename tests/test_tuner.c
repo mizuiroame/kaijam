@@ -215,6 +215,31 @@ static void testNotNotes(void)
     CHECK(h.steady == 0 && h.unclear > 0);
 }
 
+// A room's noise: a rumble that comes and goes, then words (syllables whose
+// pitch moves over two semitones each), at several levels and with a string chosen or not.
+static void testRoomNoise(void)
+{
+    int steady = 0, unclear = 0, hops = 0;
+    for (int n = 0; n < 24; n++) {
+        double low = 0, loud = pow(10, -(20 + 3.0 * (n % 12)) / 20), phase = 0;
+        for (int i = 0; i < SOUND_S * SIGNAL_RATE; i++) {
+            double t = (double)i / SIGNAL_RATE, swell = 0.55 + 0.45 * sin(2 * M_PI * t * 0.7 + n);
+            low += (signalNoise() - low) * 0.012;
+            double syllable = fmod(t, 0.28) / 0.28, hz = 110 * pow(2, (n % 5 + 5 * syllable) / 12);
+            phase += 2 * M_PI * hz / SIGNAL_RATE;
+            double voice = sin(phase) + 0.6 * sin(2 * phase) + 0.4 * sin(3 * phase);
+            g_sound[i] = (float)(n < 12 ? loud * 6 * swell * low : loud * 0.5 * sin(M_PI * syllable) * voice);
+        }
+        signalAddNoise(g_sound, SOUND_S * SIGNAL_RATE, -75);
+        Heard h = listen(g_sound, SOUND_S * SIGNAL_RATE, n % 2 ? tuningHz(40 + 5 * (n % 6), 440, 0) : 0, 1, 0);
+        steady += h.steady;
+        unclear += n < 12 ? h.unclear : 0;
+        hops += n < 12 ? SOUND_S * SIGNAL_RATE / PLUCK_HOP : 0;
+    }
+    printf("tuner, a room's rumble and words: %d steady hops (rumble: unclear in %d of %d)\n", steady, unclear, hops);
+    CHECK(steady == 0);
+}
+
 // Scattered readings (the octave jumps the console showed) never make a note.
 static void testScattered(void)
 {
@@ -241,10 +266,17 @@ static void testScattered(void)
     CHECK(p.state == PLUCK_STEADY && fabs(cents(p.hz, 110)) < 0.1 && p.spread < 0.1f);
     for (int i = 0; i < 30; i++)
         pluckFeed(&p, -75, &none);
-    CHECK(p.state == PLUCK_HELD && fabs(cents(p.hz, 110)) < 0.1);  // Kept after it's gone,
-    for (int i = 0; i < 600; i++)
+    CHECK(p.state == PLUCK_HELD && fabs(cents(p.hz, 110)) < 0.1);  // Kept after it's gone, for
+    for (int i = 0; i < 1000; i++)
         pluckFeed(&p, -75, &none);
-    CHECK(p.state == PLUCK_IDLE && p.hz == 0);  // for a while.
+    CHECK(p.state == PLUCK_HELD);  // half a minute,
+    pluckFeed(&p, -66, &none);     // through a noise of the room too,
+    for (int i = 0; i < 100; i++)
+        pluckFeed(&p, -75, &none);
+    CHECK(p.state == PLUCK_HELD && fabs(cents(p.hz, 110)) < 0.1);
+    for (int i = 0; i < 1400; i++)
+        pluckFeed(&p, -75, &none);
+    CHECK(p.state == PLUCK_IDLE && p.hz == 0);  // and no more.
 }
 
 // Two plucks in a row, the second while the first still sounds: the second's note shows.
@@ -280,5 +312,6 @@ void testTuner(void)
     testStrings("harsh suppressor", &harsh, 0.2, true, 10);
     testWeakLowString();
     testNotNotes();
+    testRoomNoise();
     testTwoPlucks();
 }

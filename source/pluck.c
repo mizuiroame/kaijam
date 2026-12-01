@@ -6,11 +6,11 @@
 #include <string.h>
 
 #define SILENCE_DB -120.0f
-#define FLOOR_START_DB -70.0f
-#define FLOOR_MIN_DB -90.0f
+#define FLOOR_START_DB -80.0f
+#define FLOOR_MIN_DB -95.0f
 #define FLOOR_RISE_DB 0.06f     // Each hop: about 3 dB a second.
-#define LOUD_OVER_FLOOR_DB 10.0f
-#define LOUD_MIN_DB -66.0f
+#define LOUD_OVER_FLOOR_DB 7.0f
+#define LOUD_MIN_DB -78.0f
 #define ONSET_JUMP_DB 8.0f      // Louder than three hops ago by this: plucked again.
 #define SETTLE_HOPS 3           // The attack's noise doesn't count.
 #define TAIL_HOPS 6             // After it's over, the window still holds it for a while.
@@ -19,7 +19,9 @@
 #define AGREE_SHARE 0.7f        // and are this share of all.
 #define ATTACK_CENTS 40.0f      // A pluck's note moves at most this from its attack's.
 #define UNCLEAR_AFTER 25        // Hops (half a second) sounding with no note.
-#define FORGET_HOPS 560         // 12 seconds: the last note goes.
+#define TAIL_DB 24.0f           // A note that far under its loudest isn't followed any more.
+#define NOTICED_DB 14.0f        // No tone and less than this over the quiet: a noise of the room, not a pluck.
+#define FORGET_HOPS 1400        // 30 seconds: the last note goes.
 #define REFERENCE_HZ 440.0f
 
 void pluckReset(Pluck *p)
@@ -85,11 +87,27 @@ static void onset(Pluck *p)
     p->since_onset = 0;
     p->count = p->next = 0;
     p->steady_once = false;
+    p->loudest_db = 0;
+    p->peak_db = SILENCE_DB;
+    p->before = p->state == PLUCK_STEADY ? PLUCK_HELD : p->state;
     p->state = p->state == PLUCK_STEADY || p->state == PLUCK_HELD ? PLUCK_HELD : PLUCK_LISTENING;
 }
 
-static void follow(Pluck *p, const Pitch *pitch)
+// It has no note: say so, unless it was only a noise of the room.
+static void noNote(Pluck *p)
 {
+    bool noise = p->count == 0 && p->loudest_db < NOTICED_DB;
+    p->state = noise ? p->before : PLUCK_UNCLEAR;
+    if (p->state != PLUCK_HELD)
+        p->hz = 0;
+}
+
+static void follow(Pluck *p, float level_db, const Pitch *pitch)
+{
+    if (p->steady_once && level_db < p->peak_db - TAIL_DB) {
+        p->state = PLUCK_HELD;  // What the microphone leaves of its end isn't in tune with it.
+        return;
+    }
     if (pitch->hz > 0 && p->since_onset >= SETTLE_HOPS) {
         p->cents[p->next] = 1200.0f * log2f(pitch->hz / REFERENCE_HZ);
         p->overtones[p->next] = pitch->overtones;
@@ -101,10 +119,8 @@ static void follow(Pluck *p, const Pitch *pitch)
             p->state = PLUCK_STEADY;
         }
     }
-    if (!p->steady_once && p->since_onset >= UNCLEAR_AFTER) {
-        p->state = PLUCK_UNCLEAR;
-        p->hz = 0;
-    }
+    if (!p->steady_once && p->since_onset >= UNCLEAR_AFTER)
+        noNote(p);
 }
 
 // It's over: its note stays a while, or there was none.
@@ -112,10 +128,8 @@ static void finish(Pluck *p)
 {
     if (p->state == PLUCK_STEADY)
         p->state = PLUCK_HELD;
-    if (!p->steady_once && p->since_loud == TAIL_HOPS && p->since_onset >= 0) {
-        p->state = PLUCK_UNCLEAR;
-        p->hz = 0;
-    }
+    if (!p->steady_once && p->since_loud == TAIL_HOPS && p->since_onset >= 0)
+        noNote(p);
     if (p->since_loud >= FORGET_HOPS) {
         p->state = PLUCK_IDLE;
         p->hz = 0;
@@ -143,8 +157,10 @@ void pluckFeed(Pluck *p, float level_db, const Pitch *pitch)
         p->since_onset++;
     p->loud = loud;
     p->since_loud = loud ? 0 : p->since_loud < 1000000 ? p->since_loud + 1 : p->since_loud;
+    p->peak_db = fmaxf(p->peak_db, level_db);
+    p->loudest_db = fmaxf(p->loudest_db, level_db - p->floor_db);
     if (p->since_onset >= 0 && p->since_loud < TAIL_HOPS)
-        follow(p, pitch);
+        follow(p, level_db, pitch);
     else
         finish(p);
     float rise = p->floor_db + FLOOR_RISE_DB;

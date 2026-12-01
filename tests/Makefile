@@ -2,6 +2,7 @@
 #   make -C tests run        unit tests (address and undefined-behavior sanitizers)
 #   make -C tests coverage   the same, then line coverage per file
 #   make -C tests accuracy   the tuner on every string, without sanitizers (they take minutes)
+#   make -C tests weak       how faint a string the tuner reads
 #   make -C tests tsan       the threads' tests with the thread sanitizer
 #   make -C tests speed      how long the sound and the tuner take, without sanitizers
 CC      ?= gcc
@@ -25,7 +26,12 @@ accuracy: $(OBJDIR)/image_impl.o
 	$(CC) $(BASE) -O2 $(TESTS) $(addprefix $(SRC)/,$(TESTED)) $(OBJDIR)/image_impl.o -o $(OBJDIR)/accuracy -lm
 	./$(OBJDIR)/accuracy tuner
 
-.PHONY: accuracy run coverage tsan speed clean
+weak:
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -Wno-unused-function -O2 weak.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/weak -lm
+	./$(OBJDIR)/weak
+
+.PHONY: accuracy weak run coverage tsan speed clean
 
 run: $(OBJDIR)/test_main
 	$(NOASLR) ./$(OBJDIR)/test_main

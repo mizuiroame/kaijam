@@ -31,8 +31,10 @@ static void testRoundTrip(void)
     configDefaults(&b);
     CHECK(memcmp(&a, &b, sizeof(a)) == 0 && a.bpm == 120 && a.a4 == 440 && !a.mic_asked);
     a.bpm = 211;
-    a.meter = 8;
-    a.accents[8][2] = METER_SILENT;
+    a.beats = 15;
+    a.beat_unit = 16;
+    a.accents[15][14] = METER_SILENT;
+    a.tone_sound = TONE_PURE;
     a.subdivision = 3;
     a.a4 = 442;
     a.calibration = -25;
@@ -55,6 +57,32 @@ static void testRoundTrip(void)
     CHECK(!configSave(&a, "/proc/nowhere/kaijam"));
 }
 
+// A file from before the bar had its beats and its note apart: nothing it had is lost.
+static void testOldFile(void)
+{
+    Config c, d;
+    configDefaults(&d);
+    writeSettings("accents0=3\naccents1=31\naccents2=301\naccents3=3111\naccents4=31121\naccents5=311211\n"
+                  "accents6=311210\naccents7=3121211\naccents8=311211211\naccents9=311211211013\nmeter=9\nbpm=93\n"
+                  "tone_wave=1\n");
+    configLoad(&c, FOLDER);
+    CHECK(c.beats == 12 && c.beat_unit == 8 && c.bpm == 93 && c.tone_sound == TONE_SOFT);
+    CHECK(c.accents[12][9] == 0 && c.accents[12][11] == 3 && c.accents[3][1] == 0 && c.accents[6][5] == 0);
+    CHECK(memcmp(c.accents[4], d.accents[4], METER_BEATS_MAX) == 0);
+    CHECK(configSave(&c, FOLDER));  // And the new file keeps it.
+    Config again;
+    configLoad(&again, FOLDER);
+    CHECK(memcmp(&c, &again, sizeof(c)) == 0);
+    // 6/4 and 6/8 both changed: the bar in use wins.
+    writeSettings("meter=5\naccents5=300300\naccents6=311210\ntone_wave=2\n");
+    configLoad(&c, FOLDER);
+    CHECK(c.beats == 6 && c.beat_unit == 4 && c.accents[6][3] == 3 && c.accents[6][5] == 0 && c.tone_sound == TONE_FORK);
+    // The bar in use as it started, with the other changed: as it was heard.
+    writeSettings("meter=6\naccents5=300300\naccents6=311211\ntone_wave=0\n");
+    configLoad(&c, FOLDER);
+    CHECK(c.beat_unit == 8 && memcmp(c.accents[6], d.accents[6], METER_BEATS_MAX) == 0 && c.tone_sound == TONE_AUTO);
+}
+
 static void testBadFiles(void)
 {
     Config c, d;
@@ -63,13 +91,13 @@ static void testBadFiles(void)
                   "accent=1000\ncustom=40,45\naccents99=3\naccents3=9\naccents-1=3\nno equals\n=\nlanguage=../../x\n"
                   "background=a/b.png\nclick_volume=\n");
     configLoad(&c, FOLDER);
-    CHECK(c.bpm == METRO_BPM_MAX && c.a4 == TUNING_A4_MIN && c.meter == METER_COUNT - 1 && c.subdivision == 1);
-    CHECK(c.instrument == 0 && c.tone_wave == 0 && c.light_delay == LIGHT_DELAY_MAX && c.click_volume == 0);
+    CHECK(c.bpm == METRO_BPM_MAX && c.a4 == TUNING_A4_MIN && c.beats == 4 && c.beat_unit == 4 && c.subdivision == 1);
+    CHECK(c.instrument == 0 && c.tone_sound == TONE_AUTO && c.light_delay == LIGHT_DELAY_MAX && c.click_volume == 0);
     CHECK(c.accent == THEME_ACCENT_COUNT - 1 && memcmp(&c.custom, &d.custom, sizeof(c.custom)) == 0);
     CHECK(memcmp(c.accents, d.accents, sizeof(c.accents)) == 0 && !c.language[0] && !c.background[0]);
-    writeSettings("custom=40,45,999,50,55\naccents3=31112222222222222222222222222222\n");
+    writeSettings("custom=40,45,999,50,55\nbeats=99\nbeat_unit=5\nbeats0=1\nbeats17=1\nbeats16=31112222222222222222222222222222\n");
     configLoad(&c, FOLDER);
-    CHECK(memcmp(&c.custom, &d.custom, sizeof(c.custom)) == 0 && c.accents[3][11] == 2 && c.accents[4][0] == 3);
+    CHECK(memcmp(&c.custom, &d.custom, sizeof(c.custom)) == 0 && c.accents[16][15] == 2 && c.beats == 16 && c.beat_unit == 4);
     writeSettings("custom=40,41,42,43,44,45,46,47,48,49,50\n");
     configLoad(&c, FOLDER);
     CHECK(c.custom.count == TUNING_STRINGS_MAX && c.custom.notes[7] == 47);
@@ -83,11 +111,11 @@ static void testBadFiles(void)
     for (int round = 0; round < 200; round++) {  // Noise.
         FILE *f = fopen(FOLDER "/settings.txt", "wb");
         for (int i = 0; f && i < 400; i++)
-            fputc(rand() % 5 ? "accents0123456789=bpmcustom,-\n"[rand() % 30] : rand() % 256, f);
+            fputc(rand() % 5 ? "accents0123456789=bpmeter_unit\n"[rand() % 31] : rand() % 256, f);
         if (f)
             fclose(f);
         configLoad(&c, FOLDER);
-        CHECK(c.bpm >= METRO_BPM_MIN && c.bpm <= METRO_BPM_MAX && c.meter >= 0 && c.meter < METER_COUNT);
+        CHECK(c.bpm >= METRO_BPM_MIN && c.bpm <= METRO_BPM_MAX && c.beats >= 1 && c.beats <= METER_BEATS_MAX && meterUnitValid(c.beat_unit));
         CHECK(c.custom.count >= TUNING_CUSTOM_MIN && c.custom.count <= TUNING_STRINGS_MAX);
     }
 }
@@ -95,6 +123,7 @@ static void testBadFiles(void)
 void testConfig(void)
 {
     testRoundTrip();
+    testOldFile();
     testBadFiles();
 }
 

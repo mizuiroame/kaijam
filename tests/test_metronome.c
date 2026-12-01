@@ -95,11 +95,11 @@ static void testBarChange(void)
     CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 80000 && p.sub == 2);
     CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 96000 && p.beat == 0);
     // Fewer beats than the one it's on: back to the first.
-    bar = (MetroBar){.beats = 12, .subdivision = 1};
+    bar = (MetroBar){.beats = 16, .subdivision = 1};
     metroSetBar(&m, &bar);
     metroStart(&m, 0);
-    for (int i = 0; i < 8; i++)
-        CHECK(metroNext(&m, UINT64_MAX, &p) && p.beat == i);
+    for (int i = 0; i < 20; i++)
+        CHECK(metroNext(&m, UINT64_MAX, &p) && p.beat == i % 16 && p.frame == (uint64_t)i * 48000);
     bar.beats = 1;
     metroSetBar(&m, &bar);
     CHECK(metroNext(&m, UINT64_MAX, &p) && p.beat == 0 && p.beats == 1);
@@ -110,14 +110,29 @@ static void testBarChange(void)
 
 static void testMeters(void)
 {
-    for (int i = -1; i <= METER_COUNT; i++) {
+    for (int beats = -1; beats <= METER_BEATS_MAX + 1; beats++) {
         uint8_t accents[METER_BEATS_MAX];
-        meterAccents(i, accents);
-        CHECK(meterBeats(i) >= 1 && meterBeats(i) <= METER_BEATS_MAX && meterName(i)[0]);
-        CHECK(atoi(meterName(i)) == meterBeats(i));
+        meterAccents(beats, accents);
         for (int b = 0; b < METER_BEATS_MAX; b++)
-            CHECK(accents[b] < METER_ACCENTS && (b > 0 || accents[b] == METER_STRONG));
+            CHECK(accents[b] < METER_ACCENTS && (b == 0) == (accents[b] == METER_STRONG));
     }
+    static const int UNITS[] = {1, 2, 4, 8, 16};
+    for (int i = 0; i < 5; i++) {
+        CHECK(meterUnitValid(UNITS[i]) && meterStepUnit(UNITS[i], 1) == UNITS[(i + 1) % 5]);
+        CHECK(meterStepUnit(UNITS[i], -1) == UNITS[(i + 4) % 5]);
+    }
+    CHECK(!meterUnitValid(0) && !meterUnitValid(3) && !meterUnitValid(32) && meterStepUnit(3, 1) == 8);
+    char name[16];
+    meterName((Meter){12, 8}, name, sizeof(name));
+    CHECK(strcmp(name, "12/8") == 0);
+    Meter m = {4, 4};
+    for (int i = 0; i < METER_PRESETS; i++) {
+        CHECK(meterPresetOf(meterPreset(i)) == i && meterUnitValid(meterPreset(i).unit));
+        m = meterStepPreset(m, 1);
+    }
+    CHECK(m.beats == 4 && m.unit == 4);  // All the way around.
+    CHECK(meterPresetOf((Meter){7, 16}) == -1 && meterStepPreset((Meter){7, 16}, 1).beats == 1);
+    CHECK(meterStepPreset((Meter){7, 16}, -1).beats == 12 && meterPreset(99).beats == 4);
     CHECK(meterNextAccent(METER_STRONG) == METER_MEDIUM && meterNextAccent(METER_MEDIUM) == METER_NORMAL);
     CHECK(meterNextAccent(METER_NORMAL) == METER_SILENT && meterNextAccent(METER_SILENT) == METER_STRONG);
     CHECK(meterNextAccent(77) == METER_STRONG && meterNextAccent(-1) == METER_STRONG);

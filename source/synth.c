@@ -21,19 +21,60 @@
 
 static float g_sine[TABLE_SIZE + 1];
 
+// The full sound's cycles, with fewer harmonics the higher the note, so none
+// goes over TOP_HARMONIC_HZ. Each reaches 1 and no more.
+static const int SHAPE_HARMONICS[] = {64, 40, 24, 16, 12, 8, 6, 4, 3, 2, 1};
+#define SHAPES_FULL ((int)(sizeof(SHAPE_HARMONICS) / sizeof(SHAPE_HARMONICS[0])))
+#define TOP_HARMONIC_HZ 4000.0
+#define FULL_SLOPE 0.25  // A harmonic's level: 1 / k to this.
+static float g_full[SHAPES_FULL][TABLE_SIZE + 1];
+
+static int shapeFor(double hz)
+{
+    int shape = 0;
+    while (shape < SHAPES_FULL - 1 && SHAPE_HARMONICS[shape] * hz > TOP_HARMONIC_HZ)
+        shape++;
+    return shape;
+}
+
+// Their phases (Schroeder's) spread the harmonics over the cycle: louder for the same peak.
+static void makeShape(int shape)
+{
+    int count = SHAPE_HARMONICS[shape];
+    float peak = 0.0f;
+    for (int i = 0; i <= TABLE_SIZE; i++) {
+        double sum = 0, turn = 2.0 * M_PI * (i % TABLE_SIZE) / TABLE_SIZE;
+        for (int k = 1; k <= count; k++) {
+            double fade = 1.0 - 0.7 * (k - 1) / count;  // The highest ones softer, so it isn't harsh.
+            sum += fade * pow(k, -FULL_SLOPE) * sin(turn * k + M_PI * k * (k - 1) / count);
+        }
+        g_full[shape][i] = (float)sum;
+        peak = fmaxf(peak, fabsf(g_full[shape][i]));
+    }
+    for (int i = 0; i <= TABLE_SIZE; i++)
+        g_full[shape][i] /= peak;
+}
+
 void synthInit(void)
 {
     for (int i = 0; i <= TABLE_SIZE; i++)
         g_sine[i] = (float)sin(2.0 * M_PI * i / TABLE_SIZE);
+    for (int s = 0; s < SHAPES_FULL; s++)
+        makeShape(s);
 }
 
-// The sine of a phase in turns (0 to 1).
-static float sine(double phase)
+// A cycle kept in a table, at a phase in turns (0 to 1).
+static float lookUp(const float *table, double phase)
 {
     double at = phase * TABLE_SIZE;
     int i = (int)at;
     float part = (float)(at - i);
-    return g_sine[i & (TABLE_SIZE - 1)] * (1.0f - part) + g_sine[(i & (TABLE_SIZE - 1)) + 1] * part;
+    return table[i & (TABLE_SIZE - 1)] * (1.0f - part) + table[(i & (TABLE_SIZE - 1)) + 1] * part;
+}
+
+static float sine(double phase)
+{
+    return lookUp(g_sine, phase);
 }
 
 static double advance(double phase, double step)
@@ -54,6 +95,7 @@ void voiceTone(Voice *v, int id, int wave, double hz)
     v->type = VOICE_TONE;
     v->id = id;
     v->wave = wave >= 0 && wave < WAVE_COUNT ? wave : WAVE_SINE;
+    v->shape = shapeFor(hz);
     v->target = 1.0f;
     v->step = v->step_to = hz / SYNTH_RATE;
     v->overtone = FORK_OVERTONE_LEVEL;
@@ -65,6 +107,11 @@ void voiceTone(Voice *v, int id, int wave, double hz)
 void voiceRetune(Voice *v, double hz)
 {
     v->step_to = hz / SYNTH_RATE;
+}
+
+bool voiceCanRetune(const Voice *v, double hz)
+{
+    return v->wave != WAVE_FULL || v->shape == shapeFor(hz);
 }
 
 void voiceRelease(Voice *v)
@@ -148,7 +195,10 @@ static float toneNext(Voice *v)
     v->step += (v->step_to - v->step) * GLIDE;
     if (fabs(v->step_to - v->step) < 1e-9)
         v->step = v->step_to;
-    float s = v->wave == WAVE_TRIANGLE ? triangle(v) : v->wave == WAVE_FORK ? tuningFork(v) : sine(v->phase);
+    float s = v->wave == WAVE_TRIANGLE ? triangle(v)
+              : v->wave == WAVE_FORK   ? tuningFork(v)
+              : v->wave == WAVE_FULL   ? lookUp(g_full[v->shape], v->phase)
+                                       : sine(v->phase);
     v->phase = advance(v->phase, v->step);
     v->t++;
     return s * v->gain;

@@ -15,6 +15,7 @@
 #include "lang.h"
 #include "languages.h"
 #include "settings.h"
+#include "synth.h"
 #include "stubs.h"
 #include "ui.h"
 #include "ui_hit.h"
@@ -78,7 +79,7 @@ typedef struct {
     View view;
     Overlay overlay;
     int menu_cursor, settings_page, settings_cursor, accents_cursor, tuner_string;
-    bool metro_on, tone_on, frozen, quit, accents_focus, mic_failed, declined;
+    bool metro_on, tone_on, frozen, quit, mic_failed, declined;
     uint64_t tap, notices;
 } Snapshot;
 
@@ -229,7 +230,6 @@ static void metronomeScenes(void)
     sameBoth("bpm - 1", HIT_BPM_STEP, -1, HidNpadButton_Down);
     sameBoth("bpm + 10", HIT_BPM_STEP, 10, HidNpadButton_Right);
     sameBoth("bpm - 10", HIT_BPM_STEP, -10, HidNpadButton_Left);
-    sameBoth("bar", HIT_METER, 1, HidNpadButton_X);
     sameBoth("subdivision", HIT_SUBDIVISION, 1, HidNpadButton_R);
     sameBoth("subdivision back", HIT_SUBDIVISION, -1, HidNpadButton_L);
     expect(tap(HIT_METRO_PLAY, 0) && g_app.metro_on, "a tap starts it");
@@ -244,7 +244,7 @@ static void metronomeScenes(void)
     render("metronome_playing");
     press(HidNpadButton_StickR);
     press(HidNpadButton_Right);
-    expect(g_app.accents_focus && g_app.accents_cursor == 1, "RS and right go to the second beat");
+    expect(g_app.focus == FOCUS_ACCENTS && g_app.accents_cursor == 1, "RS and right go to the second beat");
     render("metronome_accents");
     Config saved = g_app.config;
     press(HidNpadButton_A);
@@ -254,17 +254,54 @@ static void metronomeScenes(void)
     expect(tap(HIT_BEAT, 1) && memcmp(&by_button, &g_app.config, sizeof(saved)) == 0, "a tap does the same");
     g_app.config = saved;
     press(HidNpadButton_B);
-    expect(!g_app.accents_focus, "B goes out of the accents");
+    expect(g_app.focus == FOCUS_NONE, "B goes out of the accents");
     press(HidNpadButton_StickR);
     press(HidNpadButton_StickR);
-    expect(!g_app.accents_focus, "RS too");
-    g_app.config.meter = 9;  // 12/8, the longest.
+    expect(g_app.focus == FOCUS_NONE, "RS too");
+    g_app.config.beats = 16;  // The longest.
+    g_app.config.beat_unit = 16;
     g_app.config.subdivision = 4;
     g_app.config.bpm = 300;
-    render("metronome_12_8");
+    render("metronome_16_16");
     g_app.config = saved;
     press(HidNpadButton_A);
     expect(!g_app.metro_on, "stopped again");
+}
+
+// Beats, note and usual bars, each by its buttons and by touch.
+static void barFlow(void)
+{
+    appSetView(&g_app, VIEW_METRONOME, g_now);
+    press(HidNpadButton_X);
+    expect(g_app.focus == FOCUS_BAR && g_app.bar_field == BAR_BEATS, "X goes to the beats");
+    render("metronome_bar");
+    sameBoth("a beat more", HIT_BAR_BEATS, 1, HidNpadButton_Up);
+    sameBoth("a beat less", HIT_BAR_BEATS, -1, HidNpadButton_Down);
+    press(HidNpadButton_StickL);
+    expect(g_app.focus == FOCUS_BAR && g_app.bar_field == BAR_UNIT, "the left stick goes to the note");
+    sameBoth("the next note", HIT_BAR_UNIT, 1, HidNpadButton_Up);
+    sameBoth("the note before", HIT_BAR_UNIT, -1, HidNpadButton_Down);
+    press(HidNpadButton_Right);
+    expect(g_app.bar_field == BAR_PRESET, "right goes to the usual bars");
+    sameBoth("the next usual bar", HIT_BAR_PRESET, 1, HidNpadButton_Up);
+    sameBoth("the usual bar before", HIT_BAR_PRESET, -1, HidNpadButton_Down);
+    g_app.config.beats = 7;
+    g_app.config.beat_unit = 16;
+    render("metronome_7_16");
+    press(HidNpadButton_A);
+    expect(g_app.metro_on && g_app.focus == FOCUS_BAR, "A starts it here too");
+    press(HidNpadButton_A);
+    press(HidNpadButton_B);
+    expect(g_app.focus == FOCUS_NONE, "B goes out of the bar");
+    press(HidNpadButton_X);
+    press(HidNpadButton_X);
+    expect(g_app.focus == FOCUS_NONE, "X too");
+    int bpm = g_app.config.bpm;
+    press(HidNpadButton_Up);
+    expect(g_app.config.bpm == bpm + 1, "then the arrows change the tempo");
+    g_app.config.bpm = bpm;
+    g_app.config.beats = 4;
+    g_app.config.beat_unit = 4;
 }
 
 static void tapTempoFlow(void)
@@ -314,6 +351,15 @@ static void tonesScenes(void)
     g_app.config.instrument = INSTRUMENT_GUITAR;
     appToneSetString(&g_app, 0, g_now);
     render("tones_guitar");
+    expect(appToneWaveNow(&g_app) == WAVE_FULL && !appToneHardlyHeard(&g_app), "Automatic is full on E2");
+    g_app.config.tone_sound = TONE_PURE;
+    expect(appToneWaveNow(&g_app) == WAVE_SINE && appToneHardlyHeard(&g_app), "Pure stays pure, and it's said");
+    render("tones_low_pure");
+    g_app.config.tone_note = 48;
+    expect(!appToneHardlyHeard(&g_app), "C3 isn't that low");
+    g_app.config.tone_sound = TONE_AUTO;
+    expect(appToneWaveNow(&g_app) == WAVE_SINE, "Automatic is pure on C3");
+    g_app.config.tone_note = 40;
     expect(tap(HIT_STRING, 2) && g_app.tone_on && g_app.config.tone_note == 50, "a tap on a string plays it");
     expect(tap(HIT_STRING, 2) && !g_app.tone_on, "and stops it");
     press(HidNpadButton_Up);
@@ -581,6 +627,7 @@ int main(int argc, char **argv)
     g_app.sys = (SysInfo){true, 21, 47, true, 82, true};
     frame(16);
     metronomeScenes();
+    barFlow();
     tapTempoFlow();
     tonesScenes();
     micPrivacyFlow();

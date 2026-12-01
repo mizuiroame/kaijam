@@ -30,8 +30,8 @@ void metroInit(Metronome *m)
 {
     memset(m, 0, sizeof(*m));
     m->bpm = m->bpm_next = 120;
-    m->bar = (MetroBar){.beats = 4, .subdivision = 1};
-    meterAccents(METER_DEFAULT, m->bar.accents);
+    m->bar = (MetroBar){.beats = METER_BEATS_DEFAULT, .subdivision = 1};
+    meterAccents(METER_BEATS_DEFAULT, m->bar.accents);
     m->bar_next = m->bar;
 }
 

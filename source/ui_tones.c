@@ -57,10 +57,11 @@ static void drawPlay(const App *app)
     uiHitAdd(WHEEL_X - 105, WHEEL_Y - 105, 210, 210, HIT_TONE_PLAY, 0);
 }
 
-static const char *waveName(int wave)
+static const char *soundName(int sound)
 {
-    static const char *const NAMES[WAVE_COUNT] = {N_("Pure"), N_("Soft (triangle)"), N_("Tuning fork")};
-    return wave >= 0 && wave < WAVE_COUNT ? T(NAMES[wave]) : "";
+    static const char *const NAMES[TONE_SOUND_COUNT] = {N_("Automatic"), N_("Pure"), N_("Soft (triangle)"),
+                                                         N_("Full (harmonics)"), N_("Tuning fork")};
+    return sound >= 0 && sound < TONE_SOUND_COUNT ? T(NAMES[sound]) : "";
 }
 
 static int drawStrings(const App *app, int y)
@@ -77,8 +78,20 @@ static int drawStrings(const App *app, int y)
     return y + STRING_H + 10;
 }
 
-static void drawHints(int y)
+static void drawHints(const App *app, int y)
 {
+    if (appToneHardlyHeard(app)) {
+        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W,
+                        T("The console's speaker hardly gives a note this low with this sound:"), COLOR_ERROR);
+        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W,
+                        T("choose Automatic or Full, or use headphones."), COLOR_ERROR);
+        return;
+    }
+    if (app->config.tone_sound == TONE_AUTO && appToneWaveNow(app) == WAVE_FULL) {
+        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W,
+                        T("A low note: Automatic adds harmonics, so a small speaker gives its pitch."), COLOR_DIM);
+        return;
+    }
     fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W, T("Play it beside your instrument: as they get closer,"), COLOR_DIM);
     fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W, T("the beating slows, and stops when they match."), COLOR_DIM);
 }
@@ -99,8 +112,8 @@ void uiDrawTones(const App *app)
         snprintf(text, sizeof(text), "%d", c->tone_note / 12 - 1);
         uiStepper(COLUMN_X, y, COLUMN_W, "<>", T("Octave"), text, HIT_OCTAVE, 1);
     }
-    uiStepper(COLUMN_X, y + ROW_STEP, COLUMN_W, "Y", T("Sound"), waveName(c->tone_wave), HIT_WAVE, 1);
+    uiStepper(COLUMN_X, y + ROW_STEP, COLUMN_W, "Y", T("Sound"), soundName(c->tone_sound), HIT_WAVE, 1);
     snprintf(text, sizeof(text), "%d Hz", c->a4);
     uiStepper(COLUMN_X, y + 2 * ROW_STEP, COLUMN_W, "L R", T("A4"), text, HIT_A4, 1);
-    drawHints(y + 3 * ROW_STEP + 8);
+    drawHints(app, y + 3 * ROW_STEP + 8);
 }

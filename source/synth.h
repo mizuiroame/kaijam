@@ -15,6 +15,7 @@ typedef enum {
     WAVE_SINE,
     WAVE_TRIANGLE,
     WAVE_FORK,
+    WAVE_FULL,   // Many harmonics: a low note is heard by them on a small speaker.
     WAVE_COUNT,
 } ToneWave;
 
@@ -38,6 +39,7 @@ typedef struct {
     int id;               // A tone's, as it was asked for.
     uint64_t age;         // The order it started in.
     int wave;
+    int shape;            // The full sound's: how many harmonics it has room for.
     float gain;           // A tone's envelope; it moves to target by steps.
     float target;
     double phase, step;   // In turns; step moves to step_to.
@@ -57,6 +59,8 @@ typedef struct {
 void synthInit(void);
 void voiceTone(Voice *v, int id, int wave, double hz);
 void voiceRetune(Voice *v, double hz);
+// False if at hz it needs another shape: then a new voice takes over, so there's no jump.
+bool voiceCanRetune(const Voice *v, double hz);
 void voiceRelease(Voice *v);
 // accent: METER_NORMAL or louder. sub: a subdivision's, softer and higher.
 void voiceClick(Voice *v, int kind, int accent, bool sub);

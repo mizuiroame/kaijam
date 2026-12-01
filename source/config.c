@@ -39,10 +39,11 @@ static const IntKey INTS[] = {
     {"note_names", offsetof(Config, note_names), 0, NOTES_COUNT - 1},
     {"instrument", offsetof(Config, instrument), 0, INSTRUMENT_COUNT - 1},
     {"bpm", offsetof(Config, bpm), METRO_BPM_MIN, METRO_BPM_MAX},
-    {"meter", offsetof(Config, meter), 0, METER_COUNT - 1},
+    {"beats", offsetof(Config, beats), 1, METER_BEATS_MAX},
+    {"beat_unit", offsetof(Config, beat_unit), 1, 16},
     {"subdivision", offsetof(Config, subdivision), 1, METRO_SUBDIVISION_MAX},
     {"tone_note", offsetof(Config, tone_note), TUNING_NOTE_MIN, TUNING_NOTE_MAX},
-    {"tone_wave", offsetof(Config, tone_wave), 0, WAVE_COUNT - 1},
+    {"tone_sound", offsetof(Config, tone_sound), 0, TONE_SOUND_COUNT - 1},
 };
 #define INT_COUNT (sizeof(INTS) / sizeof(INTS[0]))
 
@@ -61,21 +62,86 @@ void configDefaults(Config *c)
     c->a4 = 440;
     c->instrument = INSTRUMENT_GUITAR;
     c->bpm = 120;
-    c->meter = METER_DEFAULT;
+    c->beats = METER_BEATS_DEFAULT;
+    c->beat_unit = METER_UNIT_DEFAULT;
     c->subdivision = 1;
     c->tone_note = 69;
     c->custom = instrumentTuning(INSTRUMENT_GUITAR, NULL);
-    for (int i = 0; i < METER_COUNT; i++)
+    for (int i = 1; i <= METER_BEATS_MAX; i++)
         meterAccents(i, c->accents[i]);
 }
 
-// "accents3=3111": meter 3's, a digit for each beat.
-static void readAccents(Config *c, int meter, const char *value)
+// "beats6=311211": the accents of 6 beats, a digit for each.
+static void readAccents(Config *c, int beats, const char *value)
 {
-    if (meter < 0 || meter >= METER_COUNT)
+    if (beats < 1 || beats > METER_BEATS_MAX)
         return;
-    for (int i = 0; i < METER_BEATS_MAX && value[i] >= '0' && value[i] < '0' + METER_ACCENTS; i++)
-        c->accents[meter][i] = (uint8_t)(value[i] - '0');
+    for (int i = 0; i < beats && value[i] >= '0' && value[i] < '0' + METER_ACCENTS; i++)
+        c->accents[beats][i] = (uint8_t)(value[i] - '0');
+}
+
+// What an older file has: the bar as one of the usual ones (meter), the
+// accents of each of those apart (accents0 to accents9), and tone_wave.
+typedef struct {
+    bool has_meter, has_accents[METER_PRESETS];
+    int meter;
+    char accents[METER_PRESETS][METER_BEATS_MAX + 1];
+    int wave;  // -1: none.
+} OldConfig;
+
+static void readOldAccents(OldConfig *old, int meter, const char *value)
+{
+    if (meter < 0 || meter >= METER_PRESETS)
+        return;
+    old->has_accents[meter] = true;
+    snprintf(old->accents[meter], sizeof(old->accents[meter]), "%.*s", METER_BEATS_MAX, value);
+}
+
+// True if they aren't the ones that bar starts with: someone changed them.
+static bool changedAccents(const OldConfig *old, int meter)
+{
+    uint8_t start[METER_BEATS_MAX];
+    int beats = meterPreset(meter).beats;
+    meterAccents(beats, start);
+    for (int i = 0; i < beats; i++)
+        if (old->accents[meter][i] != '0' + start[i])
+            return true;
+    return false;
+}
+
+// 6/4 and 6/8 share their accents now: those changed win, and those of the bar in use before any.
+static void applyOld(Config *c, const OldConfig *old)
+{
+    for (int m = 0; m < METER_PRESETS; m++)
+        if (old->has_accents[m] && changedAccents(old, m))
+            readAccents(c, meterPreset(m).beats, old->accents[m]);
+    if (old->has_meter) {
+        Meter m = meterPreset(old->meter);
+        c->beats = m.beats;
+        c->beat_unit = m.unit;
+        if (old->meter >= 0 && old->meter < METER_PRESETS && old->has_accents[old->meter])
+            readAccents(c, m.beats, old->accents[old->meter]);
+    }
+    // Pure was what it started with: that's Automatic now. The others were chosen.
+    static const int SOUNDS[] = {TONE_AUTO, TONE_SOFT, TONE_FORK};
+    if (old->wave >= 0 && old->wave < (int)(sizeof(SOUNDS) / sizeof(SOUNDS[0])))
+        c->tone_sound = SOUNDS[old->wave];
+}
+
+// True for a key that only an older file has.
+static bool readOld(OldConfig *old, const char *key, const char *value)
+{
+    if (strcmp(key, "meter") == 0) {
+        old->has_meter = true;
+        old->meter = atoi(value);
+    } else if (strcmp(key, "tone_wave") == 0) {
+        old->wave = atoi(value);
+    } else if (strncmp(key, "accents", 7) == 0 && key[7] >= '0' && key[7] <= '9') {
+        readOldAccents(old, atoi(key + 7), value);
+    } else {
+        return false;
+    }
+    return true;
 }
 
 // "custom=40,45,50,55": notes. Fewer than there must be, or one out of range: as it was.
@@ -107,7 +173,7 @@ static bool readInt(Config *c, const char *key, const char *value)
     return false;
 }
 
-static void applyLine(Config *c, char *line)
+static void applyLine(Config *c, OldConfig *old, char *line)
 {
     line[strcspn(line, "\r\n")] = '\0';
     char *eq = strchr(line, '=');
@@ -115,7 +181,7 @@ static void applyLine(Config *c, char *line)
         return;
     *eq = '\0';
     const char *key = line, *value = eq + 1;
-    if (readInt(c, key, value))
+    if (readInt(c, key, value) || readOld(old, key, value))
         return;
     if (strcmp(key, "background") == 0 && strlen(value) < sizeof(c->background) && !strpbrk(value, "/\\"))
         strcpy(c->background, value);
@@ -125,8 +191,8 @@ static void applyLine(Config *c, char *line)
         c->mic_asked = strcmp(value, "1") == 0;
     else if (strcmp(key, "custom") == 0)
         readCustom(c, value);
-    else if (strncmp(key, "accents", 7) == 0 && key[7] >= '0' && key[7] <= '9')
-        readAccents(c, atoi(key + 7), value);
+    else if (strncmp(key, "beats", 5) == 0 && key[5] >= '0' && key[5] <= '9')
+        readAccents(c, atoi(key + 5), value);
     else if (strcmp(key, "language") == 0 && strlen(value) < sizeof(c->language) && !strpbrk(value, "/\\"))
         strcpy(c->language, value);  // An id, or a name in the lang folder: never a path.
 }
@@ -139,6 +205,7 @@ void configLoad(Config *c, const char *folder)
     FILE *f = fopen(path, "r");
     if (!f)
         return;
+    OldConfig old = {.wave = -1};
     char line[LINE_MAX_LEN];
     while (fgets(line, sizeof(line), f)) {
         if (!strchr(line, '\n') && !feof(f)) {
@@ -148,17 +215,20 @@ void configLoad(Config *c, const char *folder)
             }
             continue;
         }
-        applyLine(c, line);
+        applyLine(c, &old, line);
     }
     fclose(f);
+    applyOld(c, &old);
+    if (!meterUnitValid(c->beat_unit))
+        c->beat_unit = METER_UNIT_DEFAULT;
 }
 
 static void writeLists(const Config *c, FILE *f)
 {
-    for (int m = 0; m < METER_COUNT; m++) {
-        fprintf(f, "accents%d=", m);
-        for (int i = 0; i < meterBeats(m); i++)
-            fputc('0' + c->accents[m][i], f);
+    for (int beats = 1; beats <= METER_BEATS_MAX; beats++) {
+        fprintf(f, "beats%d=", beats);
+        for (int i = 0; i < beats; i++)
+            fputc('0' + c->accents[beats][i], f);
         fputc('\n', f);
     }
     fprintf(f, "custom=");

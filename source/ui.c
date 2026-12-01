@@ -123,10 +123,12 @@ static const char *footerHelp(const App *app)
         return overlayHelp(app);
     switch (app->view) {
     case VIEW_METRONOME:
-        return app->accents_focus
+        return app->focus == FOCUS_ACCENTS
                    ? T("[<>] beat  [A] its accent  [B] back  [-] start/stop  [Y] tap  [X] bar  [+] menu")
-                   : T("[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] bar  [L][R] subdivision  [RS] accents  "
-                       "[+] menu");
+               : app->focus == FOCUS_BAR
+                   ? T("[<>] beats, note or usual bar  [^v] change it  [B] back  [A] start/stop  [Y] tap  [+] menu")
+                   : T("[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] beats  [LS] note  [L][R] subdivision  "
+                       "[RS] accents  [+] menu");
     case VIEW_TONES:
         if (appTuning(app).count == 0)
             return T("[A] play/stop  [^v] note  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  "

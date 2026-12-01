@@ -6,6 +6,8 @@
 #include "buttons.h"
 
 #define OCTAVE 12
+#define LOW_NOTE_HZ 130.0   // Under this (C3 is just over), Automatic adds harmonics.
+#define HARDLY_HZ 100.0     // Under this the console's speaker hardly gave a pure tone.
 
 static void send(App *app, EngineCommand c)
 {
@@ -29,11 +31,26 @@ int appToneString(const App *app)
     return -1;
 }
 
+int appToneWaveNow(const App *app)
+{
+    static const int WAVES[TONE_SOUND_COUNT] = {WAVE_SINE, WAVE_SINE, WAVE_TRIANGLE, WAVE_FULL, WAVE_FORK};
+    const Config *c = &app->config;
+    if (c->tone_sound == TONE_AUTO && tuningHz(c->tone_note, c->a4, c->calibration) < LOW_NOTE_HZ)
+        return WAVE_FULL;
+    return c->tone_sound >= 0 && c->tone_sound < TONE_SOUND_COUNT ? WAVES[c->tone_sound] : WAVE_SINE;
+}
+
+bool appToneHardlyHeard(const App *app)
+{
+    const Config *c = &app->config;
+    return appToneWaveNow(app) != WAVE_FULL && tuningHz(c->tone_note, c->a4, c->calibration) < HARDLY_HZ;
+}
+
 void appToneSync(App *app)
 {
     const Config *c = &app->config;
     if (app->tone_on)
-        send(app, (EngineCommand){.type = ENGINE_TONE_ON, .id = TONE_ID, .kind = c->tone_wave,
+        send(app, (EngineCommand){.type = ENGINE_TONE_ON, .id = TONE_ID, .kind = appToneWaveNow(app),
                                   .value = (float)tuningHz(c->tone_note, c->a4, c->calibration)});
 }
 
@@ -63,9 +80,9 @@ void appToneSetNote(App *app, int note, uint64_t now_ns)
     appChanged(app, now_ns);
 }
 
-void appToneWave(App *app, int delta, uint64_t now_ns)
+void appToneSound(App *app, int delta, uint64_t now_ns)
 {
-    app->config.tone_wave = (app->config.tone_wave + delta + WAVE_COUNT) % WAVE_COUNT;
+    app->config.tone_sound = (app->config.tone_sound + delta + TONE_SOUND_COUNT) % TONE_SOUND_COUNT;
     appToneSync(app);
     appChanged(app, now_ns);
 }
@@ -150,7 +167,7 @@ void appTonesButtons(App *app, uint64_t pressed, uint64_t now_ns)
     if (pressed & HidNpadButton_X)
         appSetInstrument(app, 1, now_ns);
     if (pressed & HidNpadButton_Y)
-        appToneWave(app, 1, now_ns);
+        appToneSound(app, 1, now_ns);
     if (pressed & HidNpadButton_L)
         appSetA4(app, app->config.a4 - 1, now_ns);
     if (pressed & HidNpadButton_R)

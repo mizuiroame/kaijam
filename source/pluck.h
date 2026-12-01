@@ -29,6 +29,9 @@ typedef struct {
     float cents[PLUCK_READINGS];  // Its readings, over 440 Hz.
     bool overtones[PLUCK_READINGS];
     int count, next;
+    float peak_db;       // The loudest it was,
+    float loudest_db;    // how far over the quiet that is,
+    PluckState before;   // and what was said before it began.
     bool steady_once;    // This pluck's note has been read:
     float attack_cents;  // the first one, over 440 Hz.
     // What it says.

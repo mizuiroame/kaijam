@@ -74,7 +74,7 @@ static void toneOn(Engine *e, const EngineCommand *c)
     if (!(c->value > 0.0f) || c->value >= ENGINE_RATE / 2.0f)
         return;
     Voice *v = findTone(e, c->id);
-    if (v && v->wave == c->kind) {
+    if (v && v->wave == c->kind && voiceCanRetune(v, c->value)) {
         voiceRetune(v, c->value);
         return;
     }

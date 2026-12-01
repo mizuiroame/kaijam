@@ -58,7 +58,7 @@ void appSetView(App *app, View view, uint64_t now_ns)
 {
     (void)now_ns;
     app->view = view;
-    app->accents_focus = false;
+    app->focus = FOCUS_NONE;
     if (view != VIEW_TUNER)
         return;
     if (app->tone_on)
@@ -128,7 +128,9 @@ static void tapMetronome(App *app, const HitRegion *r, uint64_t now_ns)
         app->accents_cursor = r->arg;
         appMetroAccent(app, r->arg, now_ns);
         break;
-    case HIT_METER: appMetroMeter(app, r->arg, now_ns); break;
+    case HIT_BAR_BEATS: appMetroBeats(app, r->arg, now_ns); break;
+    case HIT_BAR_UNIT: appMetroUnit(app, r->arg, now_ns); break;
+    case HIT_BAR_PRESET: appMetroPreset(app, r->arg, now_ns); break;
     case HIT_SUBDIVISION: appMetroSubdivision(app, r->arg, now_ns); break;
     case HIT_TAP_TEMPO:
         if (!app->live_taps)  // Else it was counted when the finger came down.
@@ -162,7 +164,7 @@ static void tapNotes(App *app, const HitRegion *r, uint64_t now_ns)
         break;
     case HIT_CUSTOM_NOTE: appCustomNote(app, r->arg, now_ns); break;
     case HIT_TONE_PLAY: appToneToggle(app); break;
-    case HIT_WAVE: appToneWave(app, r->arg, now_ns); break;
+    case HIT_WAVE: appToneSound(app, r->arg, now_ns); break;
     case HIT_A4: appSetA4(app, app->config.a4 + r->arg, now_ns); break;
     default: break;
     }

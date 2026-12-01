@@ -138,6 +138,86 @@ static void testToneFrequency(void)
     }
 }
 
+// The share of a tone's power in its harmonics over hz, by correlating with each.
+static double shareOver(double note, double hz)
+{
+    double over = 0, all = 0;
+    for (int k = 1; k <= 80 && k * note < ENGINE_RATE / 2.2; k++) {
+        double a = 0, b = 0;
+        for (int i = 0; i < SECOND; i++) {
+            double t = 2 * M_PI * note * k * i / ENGINE_RATE;
+            a += g_out[(SECOND + i) * 2] * cos(t);
+            b += g_out[(SECOND + i) * 2] * sin(t);
+        }
+        all += a * a + b * b;
+        over += k * note >= hz ? a * a + b * b : 0;
+    }
+    return all > 0 ? over / all : 0;
+}
+
+static double playedShare(int wave, double note, double hz)
+{
+    engineInit(&g_engine);
+    send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = wave, .value = (float)note});
+    render(2 * SECOND, 480);
+    return shareOver(note, hz);
+}
+
+// Low notes: the full sound is in harmonics a small speaker gives (over 250
+// Hz); the others aren't. It never clips, alone or with the metronome.
+static void testLowNotes(void)
+{
+    static const double NOTES[] = {33, 41, 55, 65, 82, 98, 123};  // Whole hertz: a second holds whole cycles.
+    double least = 1, most_other = 0;
+    int loudest = 0, biggest = 0;
+    for (int i = 0; i < 7; i++) {
+        least = fmin(least, playedShare(WAVE_FULL, NOTES[i], 250));
+        loudest = peak(0, 2 * SECOND) > loudest ? peak(0, 2 * SECOND) : loudest;
+        biggest = biggestStep(0, 2 * SECOND) > biggest ? biggestStep(0, 2 * SECOND) : biggest;
+        if (NOTES[i] >= 100)
+            continue;
+        most_other = fmax(most_other, playedShare(WAVE_SINE, NOTES[i], 250));
+        most_other = fmax(most_other, playedShare(WAVE_TRIANGLE, NOTES[i], 250));
+        most_other = fmax(most_other, playedShare(WAVE_FORK, NOTES[i], 250));
+    }
+    printf("low notes: over 250 Hz, at least %.0f%% of the full sound and at most %.1f%% of the others; peak %d of 32767\n",
+           100 * least, 100 * most_other, loudest);
+    CHECK(least > 0.5 && most_other < 0.05 && loudest < 16000 && loudest > 10000);
+    CHECK(playedShare(WAVE_SINE, 65, 130) < 0.0001);  // Pure is pure.
+    CHECK(playedShare(WAVE_FULL, 65, 4200) < 0.0001);  // Nothing over where they end.
+    send((EngineCommand){.type = ENGINE_CLICK_VOLUME, .value = 0.8f});  // As they start in Settings.
+    send((EngineCommand){.type = ENGINE_TONE_VOLUME, .value = 0.7f});
+    render(SECOND, 480);
+    send((EngineCommand){.type = ENGINE_METRO_BPM, .id = 300});
+    send((EngineCommand){.type = ENGINE_METRO_START});
+    render(4 * SECOND, 480);
+    CHECK(peak(0, 4 * SECOND) < 32500 && peak(0, 4 * SECOND) > 15000);
+    send((EngineCommand){.type = ENGINE_METRO_STOP});
+    send((EngineCommand){.type = ENGINE_TONE_VOLUME, .value = 1});
+    for (int note = 24; note <= 108; note++) {  // Every note, gliding from one to the next.
+        double hz = 440 * pow(2, (note - 69) / 12.0);
+        send((EngineCommand){.type = ENGINE_TONE_ON, .id = 7, .kind = WAVE_FULL, .value = (float)hz});
+        render(4800, 480);
+        CHECK(peak(0, 4800) < 32767);
+    }
+}
+
+// From the full sound to the pure one and back, as Automatic does: no jump.
+static void testSoundChanges(void)
+{
+    engineInit(&g_engine);
+    send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = WAVE_FULL, .value = 82});
+    render(SECOND, 480);
+    int full = biggestStep(SECOND / 2, SECOND);
+    for (int i = 0; i < 6; i++) {
+        send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = i % 2 ? WAVE_FULL : WAVE_SINE, .value = i % 2 ? 82 : 440});
+        int16_t before = g_out[(SECOND - 1) * 2];
+        render(SECOND, 480);
+        CHECK(abs(g_out[0] - before) < full + 900 && biggestStep(0, SECOND) < full + 900);
+        CHECK(atomic_load(&g_engine.voices_on) == 1);
+    }
+}
+
 static void testLoudness(void)
 {
     engineInit(&g_engine);
@@ -250,7 +330,10 @@ void testEngine(void)
     testToneEdges(WAVE_SINE, 2000);
     testToneEdges(WAVE_TRIANGLE, 2500);
     testToneEdges(WAVE_FORK, 4000);
+    testToneEdges(WAVE_FULL, 9000);
     testToneFrequency();
+    testLowNotes();
+    testSoundChanges();
     testLoudness();
     testStealing();
     testClickSounds();

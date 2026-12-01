@@ -57,9 +57,6 @@ language = Español (Latinoamérica)
 [A] play/stop  [^v] string  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [+] menu
 [A] tocar/parar  [^v] cuerda  [<>] octava  [X] instrumento  [Y] sonido  [L][R] A4  [+] menú
 
-[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] bar  [L][R] subdivision  [RS] accents  [+] menu
-[A] iniciar/parar  [^v] 1 bpm  [<>] 10 bpm  [Y] marcar  [X] compás  [L][R] subdivisión  [RS] acentos  [+] menú
-
 [A] try again  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
 [A] reintentar  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
 
@@ -102,17 +99,11 @@ Desenfoque del fondo
 Banjo, 5 strings
 Banjo, 5 cuerdas
 
-Bar
-Compás
-
 Bass
 Bajo
 
 Bass, 5 strings
 Bajo, 5 cuerdas
-
-beats per minute
-pulsos por minuto
 
 Beats only
 Solo los tiempos
@@ -539,3 +530,51 @@ Madera
 
 Worked: %d s
 Funcionó: %d s
+
+whole notes per minute
+redondas por minuto
+
+half notes per minute
+blancas por minuto
+
+quarter notes per minute
+negras por minuto
+
+eighth notes per minute
+corcheas por minuto
+
+sixteenth notes per minute
+semicorcheas por minuto
+
+Beats in the bar
+Tiempos del compás
+
+Note of each beat
+Figura de cada tiempo
+
+Usual bars
+Compases usuales
+
+None of them
+Ninguno de ellos
+
+[<>] beats, note or usual bar  [^v] change it  [B] back  [A] start/stop  [Y] tap  [+] menu
+[<>] tiempos, figura o compás usual  [^v] cambiar  [B] volver  [A] iniciar/parar  [Y] marcar  [+] menú
+
+[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] beats  [LS] note  [L][R] subdivision  [RS] accents  [+] menu
+[A] iniciar/parar  [^v] 1 bpm  [<>] 10 bpm  [Y] marcar  [X] tiempos  [LS] figura  [L][R] subdivisión  [RS] acentos  [+] menú
+
+Automatic
+Automático
+
+Full (harmonics)
+Lleno (armónicos)
+
+The console's speaker hardly gives a note this low with this sound:
+El altavoz de la consola casi no da una nota tan grave con este sonido:
+
+choose Automatic or Full, or use headphones.
+elige Automático o Lleno, o usa audífonos.
+
+A low note: Automatic adds harmonics, so a small speaker gives its pitch.
+Nota grave: Automático agrega armónicos para que se oiga su altura.
