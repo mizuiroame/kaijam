@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+#include "tuner.h"
+
+#include <string.h>
+
+#define BEHIND_MAX (MIC_RING - PITCH_WINDOW - 8 * PLUCK_HOP)  // Further behind than this: some is skipped.
+
+void tunerInit(Tuner *t)
+{
+    memset(t->window, 0, sizeof(t->window));
+    memset(&t->work, 0, sizeof(t->work));
+    pluckReset(&t->pluck);
+    t->next = PITCH_WINDOW;
+    t->target = 0;
+    atomic_store(&t->target_hz, 0.0f);
+    spscInit(&t->readings, t->items, sizeof(TunerReading), TUNER_READINGS);
+}
+
+void tunerSetTarget(Tuner *t, float hz)
+{
+    atomic_store_explicit(&t->target_hz, hz, memory_order_relaxed);
+}
+
+bool tunerNext(Tuner *t, TunerReading *out)
+{
+    return spscPop(&t->readings, out);
+}
+
+static void readHop(Tuner *t)
+{
+    float target = atomic_load_explicit(&t->target_hz, memory_order_relaxed);
+    if (target != t->target)
+        pluckReset(&t->pluck);  // Another string: what was read isn't about it.
+    t->target = target;
+    float level = pluckLevel(t->window + PITCH_WINDOW - PLUCK_HOP, PLUCK_HOP);
+    Pitch p = {0};
+    if (pluckNeedsPitch(&t->pluck, level))
+        p = target > 0 ? pitchDetectNear(&t->work, t->window, target, TUNER_REACH_CENTS)
+                       : pitchDetect(&t->work, t->window);
+    pluckFeed(&t->pluck, level, &p);
+    TunerReading r = {t->pluck.state, t->pluck.hz, t->pluck.spread, level, t->pluck.by_overtones, target};
+    spscPush(&t->readings, &r);  // Full: nobody is looking.
+}
+
+int tunerStep(Tuner *t, const MicRing *ring)
+{
+    int hops = 0;
+    uint64_t written = micRingWritten(ring);
+    if (written > t->next + BEHIND_MAX)
+        t->next = written;
+    while (t->next <= written) {
+        if (!micRingRead(ring, t->next, t->window, PITCH_WINDOW)) {
+            t->next = micRingWritten(ring);  // Written over: from the newest on.
+            break;
+        }
+        readHop(t);
+        t->next += PLUCK_HOP;
+        hops++;
+    }
+    return hops;
+}

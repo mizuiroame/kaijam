@@ -1,0 +1,31 @@
+// Runs every host test file.
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "check.h"
+
+int g_failures;
+int g_checks;
+
+int main(int argc, char **argv)
+{
+    bool tuner_only = argc > 1 && strcmp(argv[1], "tuner") == 0;
+    if (system("rm -rf " TMP_ROOT " && mkdir -p " TMP_ROOT) != 0)
+        return 1;
+    if (!tuner_only) {
+        testSpsc();
+        testMetronome();
+        testTapTempo();
+        testEngine();
+        testBeatLight();
+        testLiveTap();
+        testTuning();
+        testMicRing();
+    }
+    testPitch();
+    testPluck();
+    testTuner();
+    printf("%d checks, %d failures\n", g_checks, g_failures);
+    return g_failures != 0;
+}

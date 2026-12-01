@@ -1,0 +1,8 @@
+build/
+tests/build/
+tests/preview/build/
+*.nro
+*.nacp
+*.elf
+*.map
+__pycache__/

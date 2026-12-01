@@ -1,0 +1,54 @@
+# Host builds of the tests, with sanitizers.
+#   make -C tests run        unit tests (address and undefined-behavior sanitizers)
+#   make -C tests coverage   the same, then line coverage per file
+#   make -C tests accuracy   the tuner on every string, without sanitizers (they take minutes)
+#   make -C tests tsan       the threads' tests with the thread sanitizer
+#   make -C tests speed      how long the sound and the tuner take, without sanitizers
+CC      ?= gcc
+SRC     := ../source
+SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
+WARN    := -Wall -Wextra -Werror
+BASE    := -DKAIJAM_VERSION=\"test\" -std=gnu11 -g $(WARN) -fwrapv -pthread -I$(SRC) -I../third_party -I.
+OBJDIR  := build
+
+TESTED  := spsc.c meter.c metronome.c taptempo.c synth.c engine.c beatlight.c livetap.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c
+TESTS   := test_main.c test_metronome.c test_engine.c test_live.c test_tuner.c signals.c
+THREADED := test_threads.c
+SHARED  := spsc.c meter.c metronome.c synth.c engine.c micring.c pitch.c pluck.c tuner.c
+
+# GCC 12's ASan and TSan can hang on kernels with high mmap entropy, so ASLR
+# is off. In Docker this needs --security-opt seccomp=unconfined.
+NOASLR  := setarch $$(uname -m) -R
+
+accuracy:
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O2 $(TESTS) $(addprefix $(SRC)/,$(TESTED)) -o $(OBJDIR)/accuracy -lm
+	./$(OBJDIR)/accuracy tuner
+
+.PHONY: accuracy run coverage tsan speed clean
+
+run: $(OBJDIR)/test_main
+	$(NOASLR) ./$(OBJDIR)/test_main
+
+coverage: run
+	cd $(OBJDIR) && gcov -n *.gcda 2>/dev/null | grep -A1 "File '.*source/" | grep -v "^--"
+
+$(OBJDIR)/test_main: $(TESTS) check.h signals.h $(addprefix $(SRC)/,$(TESTED)) $(wildcard $(SRC)/*.h) Makefile
+	@mkdir -p $(OBJDIR)
+	cd $(OBJDIR) && rm -f *.gcda *.gcno && $(CC) $(BASE:-I%=-I../%) -O2 $(SAN) --coverage -fprofile-update=single \
+		$(addprefix ../,$(TESTS)) $(addprefix ../$(SRC)/,$(TESTED)) -o test_main $(SAN) --coverage -pthread -lm
+
+tsan: $(OBJDIR)/test_threads
+	$(NOASLR) ./$(OBJDIR)/test_threads
+
+$(OBJDIR)/test_threads: $(THREADED) check.h $(addprefix $(SRC)/,$(SHARED)) $(wildcard $(SRC)/*.h) Makefile
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O1 -fsanitize=thread $(THREADED) $(addprefix $(SRC)/,$(SHARED)) -o $@ -fsanitize=thread -pthread -lm
+
+speed: speed.c
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O2 speed.c $(addprefix $(SRC)/,$(SHARED)) -o $(OBJDIR)/speed -lm
+	./$(OBJDIR)/speed
+
+clean:
+	rm -rf $(OBJDIR)

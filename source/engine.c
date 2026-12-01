@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: MIT
+#include "engine.h"
+
+#include <math.h>
+#include <string.h>
+
+#define TONE_LEVEL 0.45f
+#define CLICK_LEVEL 0.85f
+#define VOLUME_FOLLOW 0.002f   // A new volume is reached in some milliseconds.
+#define LEFT_OVER_DECAY 0.995f
+#define KNEE 0.9f              // Louder than this bends, and never passes 1.
+#define FULL 32767.0f
+
+void engineInit(Engine *e)
+{
+    memset(e, 0, sizeof(*e));
+    synthInit();
+    metroInit(&e->metronome);
+    e->click_gain = e->click_now = 1.0f;
+    e->tone_gain = e->tone_now = 1.0f;
+    for (int i = 0; i < ENGINE_SOURCES; i++)
+        spscInit(&e->commands[i], e->command_items[i], sizeof(EngineCommand), ENGINE_QUEUE);
+    spscInit(&e->pulses, e->pulse_items, sizeof(MetroPulse), ENGINE_PULSES);
+}
+
+bool engineSend(Engine *e, EngineSource from, const EngineCommand *command)
+{
+    return spscPush(&e->commands[from], command);
+}
+
+bool engineNextPulse(Engine *e, MetroPulse *out)
+{
+    return spscPop(&e->pulses, out);
+}
+
+// --- The sound thread ---
+
+static float voiceGain(const Engine *e, const Voice *v)
+{
+    return v->type == VOICE_TONE ? TONE_LEVEL * e->tone_now : CLICK_LEVEL * e->click_now;
+}
+
+// A voice for a new sound: one that's off, else the oldest one fading or
+// clicking, else the oldest. What it was playing fades out, not cut.
+static Voice *takeVoice(Engine *e)
+{
+    Voice *best = NULL;
+    int best_rank = 0;
+    for (int i = 0; i < ENGINE_VOICES; i++) {
+        Voice *v = &e->voices[i];
+        int rank = v->type == VOICE_OFF ? 2 : v->releasing || v->type == VOICE_CLICK ? 1 : 0;
+        if (!best || rank > best_rank || (rank == best_rank && v->age < best->age)) {
+            best = v;
+            best_rank = rank;
+        }
+    }
+    if (best->type != VOICE_OFF)
+        e->left_over += best->last * voiceGain(e, best);
+    return best;
+}
+
+static Voice *findTone(Engine *e, int id)
+{
+    for (int i = 0; i < ENGINE_VOICES; i++) {
+        Voice *v = &e->voices[i];
+        if (v->type == VOICE_TONE && !v->releasing && v->id == id)
+            return v;
+    }
+    return NULL;
+}
+
+static void toneOn(Engine *e, const EngineCommand *c)
+{
+    if (!(c->value > 0.0f) || c->value >= ENGINE_RATE / 2.0f)
+        return;
+    Voice *v = findTone(e, c->id);
+    if (v && v->wave == c->kind) {
+        voiceRetune(v, c->value);
+        return;
+    }
+    if (v)
+        voiceRelease(v);  // Another sound: one fades out as the other comes in.
+    v = takeVoice(e);
+    voiceTone(v, c->id, c->kind, c->value);
+    v->age = ++e->next_age;
+}
+
+static void click(Engine *e, int kind, int accent, bool sub)
+{
+    if (accent == METER_SILENT)
+        return;
+    Voice *v = takeVoice(e);
+    voiceClick(v, kind, accent, sub);
+    v->age = ++e->next_age;
+}
+
+static void silence(Engine *e)
+{
+    metroStop(&e->metronome);
+    for (int i = 0; i < ENGINE_VOICES; i++)
+        voiceRelease(&e->voices[i]);
+}
+
+static float unit(float v)
+{
+    return v > 0.0f ? fminf(v, 1.0f) : 0.0f;  // Not a number: 0.
+}
+
+static void obey(Engine *e, const EngineCommand *c)
+{
+    Voice *v;
+    switch (c->type) {
+    case ENGINE_TONE_ON: toneOn(e, c); break;
+    case ENGINE_TONE_OFF:
+        if ((v = findTone(e, c->id)) != NULL)
+            voiceRelease(v);
+        break;
+    case ENGINE_CLICK: click(e, c->kind, c->accent, false); break;
+    case ENGINE_METRO_START: metroStart(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed)); break;
+    case ENGINE_METRO_STOP: metroStop(&e->metronome); break;
+    case ENGINE_METRO_BPM: metroSetBpm(&e->metronome, c->id); break;
+    case ENGINE_METRO_BAR: metroSetBar(&e->metronome, &c->bar); break;
+    case ENGINE_METRO_CLICK: e->click_kind = c->kind; break;
+    case ENGINE_CLICK_VOLUME: e->click_gain = unit(c->value); break;
+    case ENGINE_TONE_VOLUME: e->tone_gain = unit(c->value); break;
+    case ENGINE_SILENCE: silence(e); break;
+    }
+}
+
+static float bend(float v)
+{
+    float size = fabsf(v);
+    if (size <= KNEE)
+        return v;
+    return copysignf(KNEE + (1.0f - KNEE) * tanhf((size - KNEE) / (1.0f - KNEE)), v);
+}
+
+static void mix(Engine *e, int16_t *stereo, int frames)
+{
+    for (int f = 0; f < frames; f++) {
+        e->click_now += (e->click_gain - e->click_now) * VOLUME_FOLLOW;
+        e->tone_now += (e->tone_gain - e->tone_now) * VOLUME_FOLLOW;
+        float sum = e->left_over;
+        e->left_over *= LEFT_OVER_DECAY;
+        for (int i = 0; i < ENGINE_VOICES; i++) {
+            Voice *v = &e->voices[i];
+            if (v->type == VOICE_OFF)
+                continue;
+            float gain = voiceGain(e, v);
+            sum += voiceNext(v) * gain;
+        }
+        int16_t s = (int16_t)lrintf(bend(sum) * FULL);
+        stereo[f * 2] = stereo[f * 2 + 1] = s;
+    }
+    if (fabsf(e->left_over) < 1e-6f)
+        e->left_over = 0.0f;
+}
+
+static void publish(Engine *e, uint64_t frame)
+{
+    int on = 0;
+    for (int i = 0; i < ENGINE_VOICES; i++)
+        on += e->voices[i].type != VOICE_OFF;
+    atomic_store_explicit(&e->voices_on, on, memory_order_relaxed);
+    atomic_store_explicit(&e->metro_running, e->metronome.running, memory_order_relaxed);
+    atomic_store_explicit(&e->frame, frame, memory_order_release);
+}
+
+void engineRender(Engine *e, int16_t *stereo, int frames)
+{
+    EngineCommand c;
+    for (int from = 0; from < ENGINE_SOURCES; from++)
+        for (int n = 0; n < ENGINE_QUEUE && spscPop(&e->commands[from], &c); n++)
+            obey(e, &c);
+    uint64_t start = atomic_load_explicit(&e->frame, memory_order_relaxed), end = start + (uint64_t)frames;
+    int done = 0;
+    MetroPulse p;
+    while (metroNext(&e->metronome, end, &p)) {
+        int at = (int)(p.frame - start);
+        mix(e, stereo + done * 2, at - done);
+        done = at;
+        click(e, e->click_kind, p.accent, p.sub != 0);
+        spscPush(&e->pulses, &p);  // Full: the light misses it, the sound doesn't.
+    }
+    mix(e, stereo + done * 2, frames - done);
+    publish(e, end);
+}

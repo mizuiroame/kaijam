@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MIT
+#include "metronome.h"
+
+#include <string.h>
+
+#define SAMPLES_PER_MINUTE (60ull * METRO_RATE)
+
+static int clampInt(int v, int lo, int hi)
+{
+    return v < lo ? lo : v > hi ? hi : v;
+}
+
+int metroClampBpm(int bpm)
+{
+    return clampInt(bpm, METRO_BPM_MIN, METRO_BPM_MAX);
+}
+
+uint64_t metroPulseFrame(uint64_t anchor, uint64_t n, int bpm, int subdivision)
+{
+    uint64_t per_minute = (uint64_t)bpm * (uint64_t)subdivision;
+    return anchor + (n * SAMPLES_PER_MINUTE + per_minute / 2) / per_minute;
+}
+
+uint32_t metroInterval(int bpm, int subdivision)
+{
+    return (uint32_t)metroPulseFrame(0, 1, bpm, subdivision);
+}
+
+void metroInit(Metronome *m)
+{
+    memset(m, 0, sizeof(*m));
+    m->bpm = m->bpm_next = 120;
+    m->bar = (MetroBar){.beats = 4, .subdivision = 1};
+    meterAccents(METER_DEFAULT, m->bar.accents);
+    m->bar_next = m->bar;
+}
+
+void metroSetBpm(Metronome *m, int bpm)
+{
+    m->bpm_next = metroClampBpm(bpm);
+}
+
+void metroSetBar(Metronome *m, const MetroBar *bar)
+{
+    m->bar_next = *bar;
+    m->bar_next.beats = clampInt(bar->beats, 1, METER_BEATS_MAX);
+    m->bar_next.subdivision = clampInt(bar->subdivision, 1, METRO_SUBDIVISION_MAX);
+}
+
+void metroStart(Metronome *m, uint64_t frame)
+{
+    m->running = true;
+    m->bpm = m->bpm_next;
+    m->bar = m->bar_next;
+    m->anchor = frame;
+    m->n = 0;
+    m->beat = m->sub = 0;
+}
+
+void metroStop(Metronome *m)
+{
+    m->running = false;
+}
+
+// What was asked for takes over at the pulse at frame, which becomes the anchor.
+static void takeChanges(Metronome *m, uint64_t frame)
+{
+    bool retime = m->bpm_next != m->bpm;
+    m->bpm = m->bpm_next;
+    if (m->sub == 0) {
+        retime = retime || m->bar_next.subdivision != m->bar.subdivision;
+        m->bar = m->bar_next;
+        if (m->beat >= m->bar.beats)
+            m->beat = 0;
+    }
+    if (retime) {
+        m->anchor = frame;
+        m->n = 0;
+    }
+}
+
+bool metroNext(Metronome *m, uint64_t until, MetroPulse *out)
+{
+    if (!m->running)
+        return false;
+    uint64_t frame = metroPulseFrame(m->anchor, m->n, m->bpm, m->bar.subdivision);
+    if (frame >= until)
+        return false;
+    takeChanges(m, frame);
+    *out = (MetroPulse){.frame = frame, .beat = (uint8_t)m->beat, .sub = (uint8_t)m->sub,
+                        .accent = m->bar.accents[m->beat], .beats = (uint8_t)m->bar.beats,
+                        .subdivision = (uint8_t)m->bar.subdivision, .bpm = (uint16_t)m->bpm};
+    m->n++;
+    if (++m->sub >= m->bar.subdivision) {
+        m->sub = 0;
+        m->beat = (m->beat + 1) % m->bar.beats;
+    }
+    return true;
+}
