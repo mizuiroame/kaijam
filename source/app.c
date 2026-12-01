@@ -58,7 +58,6 @@ void appSetView(App *app, View view, uint64_t now_ns)
 {
     (void)now_ns;
     app->view = view;
-    app->focus = FOCUS_NONE;
     if (view != VIEW_TUNER)
         return;
     if (app->tone_on)
@@ -122,6 +121,14 @@ void appHandleButtons(App *app, uint64_t pressed, uint64_t now_ns)
 
 static void tapMetronome(App *app, const HitRegion *r, uint64_t now_ns)
 {
+    static const struct {
+        HitKind kind;
+        MetroControl control;
+    } FOCUS[] = {{HIT_BPM_STEP, METRO_TEMPO}, {HIT_BEAT, METRO_ACCENTS}, {HIT_BAR_BEATS, METRO_NUMERATOR},
+                 {HIT_BAR_UNIT, METRO_DENOMINATOR}, {HIT_BAR_PRESET, METRO_USUAL}, {HIT_SUBDIVISION, METRO_SUBDIVISION}};
+    for (size_t i = 0; i < sizeof(FOCUS) / sizeof(FOCUS[0]); i++)
+        if (FOCUS[i].kind == r->kind)
+            app->metro_focus = FOCUS[i].control;  // The ring goes where the finger was.
     switch (r->kind) {
     case HIT_BPM_STEP: appMetroSetBpm(app, app->config.bpm + r->arg, now_ns); break;
     case HIT_BEAT:
@@ -142,9 +149,18 @@ static void tapMetronome(App *app, const HitRegion *r, uint64_t now_ns)
 
 static void tapNotes(App *app, const HitRegion *r, uint64_t now_ns)
 {
+    static const struct {
+        HitKind kind;
+        TonesControl control;
+    } FOCUS[] = {{HIT_NOTE, TONES_NOTE}, {HIT_NOTE_STEP, TONES_NOTE}, {HIT_OCTAVE, TONES_OCTAVE}, {HIT_STRING, TONES_STRINGS},
+                 {HIT_CUSTOM_NOTE, TONES_STRING_NOTE}, {HIT_WAVE, TONES_SOUND}, {HIT_A4, TONES_A4}};
+    for (size_t i = 0; i < sizeof(FOCUS) / sizeof(FOCUS[0]); i++)
+        if (FOCUS[i].kind == r->kind)
+            app->tones_focus = FOCUS[i].control;
     Tuning t = appTuning(app);
     switch (r->kind) {
     case HIT_NOTE: appToneSetNote(app, tuningNoteOfClass(app->config.tone_note, r->arg), now_ns); break;
+    case HIT_NOTE_STEP: appToneSetNote(app, app->config.tone_note + r->arg, now_ns); break;
     case HIT_OCTAVE: {
         int note = app->config.tone_note + r->arg * 12;
         if (note == tuningClampNote(note))
@@ -210,10 +226,17 @@ bool appTap(App *app, int x, int y, uint64_t now_ns)
     case HIT_METRO_PLAY: appMetroToggle(app); break;
     case HIT_INSTRUMENT:
         appSetInstrument(app, r->arg, now_ns);
-        if (app->view == VIEW_TUNER)
+        if (app->view == VIEW_TUNER) {
+            app->tuner_focus = TUNER_INSTRUMENT;
             appTunerSetString(app, TUNER_AUTO);
+        } else {
+            app->tones_focus = TONES_INSTRUMENT;
+        }
         break;
-    case HIT_TUNER_STRING: appTunerSetString(app, r->arg); break;
+    case HIT_TUNER_STRING:
+        app->tuner_focus = TUNER_STRINGS;
+        appTunerSetString(app, r->arg);
+        break;
     case HIT_TUNER_ACTION: appTunerAction(app, now_ns); break;
     default:
         tapMetronome(app, r, now_ns);
@@ -232,7 +255,7 @@ void appHandleTouch(App *app, bool touching, int x, int y, uint64_t now_ns)
     } else if (e.type == TOUCH_DRAG) {
         const HitRegion *start = uiHitFind(e.start_x, e.start_y);
         if (start && start->kind == HIT_BPM && app->overlay == OVERLAY_NONE)
-            appMetroDrag(app, e.dy, now_ns);
+            appMetroDrag(app, e.dx, now_ns);
     } else if (e.type == TOUCH_PRESS) {
         app->drag_bpm = 0;
     }

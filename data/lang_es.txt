@@ -15,9 +15,6 @@ language = Español (Latinoamérica)
 24-hour (21:47)
 24 horas (21:47)
 
-[<>] beat  [A] its accent  [B] back  [-] start/stop  [Y] tap  [X] bar  [+] menu
-[<>] tiempo  [A] su acento  [B] volver  [-] iniciar/parar  [Y] marcar  [X] compás  [+] menú
-
 [^v] choose  [<>][A] change  [B] back
 [^v] elegir  [<>][A] cambiar  [B] volver
 
@@ -38,27 +35,6 @@ language = Español (Latinoamérica)
 
 [A] choose  [B] not now
 [A] elegir  [B] ahora no
-
-[A] freeze  [<>] string  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] congelar  [<>] cuerda  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
-
-[A] freeze  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] congelar  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
-
-[A] listen  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] escuchar  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
-
-[A] play/stop  [^v] note  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  [+] menu
-[A] tocar/parar  [^v] nota  [<>] octava  [X] instrumento  [Y] sonido  [L][R] A4  [-] metrónomo  [+] menú
-
-[A] play/stop  [^v] string  [<>] its note  [X] instrument  [Y] sound  [L][R] A4  [+] menu
-[A] tocar/parar  [^v] cuerda  [<>] su nota  [X] instrumento  [Y] sonido  [L][R] A4  [+] menú
-
-[A] play/stop  [^v] string  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [+] menu
-[A] tocar/parar  [^v] cuerda  [<>] octava  [X] instrumento  [Y] sonido  [L][R] A4  [+] menú
-
-[A] try again  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] reintentar  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
 
 [A][B] back
 [A][B] volver
@@ -354,8 +330,8 @@ No
 Open only in the Tuner. Here it's always closed: this is the last time.
 Solo se abre en el Afinador. Aquí siempre está cerrado: esto es de la última vez.
 
-Open source (MIT)
-Código abierto (MIT)
+Open source (MIT)  ·  github.com/mizuiroame/kaijam
+Código abierto (MIT)  ·  github.com/mizuiroame/kaijam
 
 Opening the microphone…
 Abriendo el micrófono…
@@ -546,24 +522,6 @@ corcheas por minuto
 sixteenth notes per minute
 semicorcheas por minuto
 
-Beats in the bar
-Tiempos del compás
-
-Note of each beat
-Figura de cada tiempo
-
-Usual bars
-Compases usuales
-
-None of them
-Ninguno de ellos
-
-[<>] beats, note or usual bar  [^v] change it  [B] back  [A] start/stop  [Y] tap  [+] menu
-[<>] tiempos, figura o compás usual  [^v] cambiar  [B] volver  [A] iniciar/parar  [Y] marcar  [+] menú
-
-[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] beats  [LS] note  [L][R] subdivision  [RS] accents  [+] menu
-[A] iniciar/parar  [^v] 1 bpm  [<>] 10 bpm  [Y] marcar  [X] tiempos  [LS] figura  [L][R] subdivisión  [RS] acentos  [+] menú
-
 Automatic
 Automático
 
@@ -576,5 +534,44 @@ El altavoz de la consola casi no da una nota tan grave con este sonido:
 choose Automatic or Full, or use headphones.
 elige Automático o Lleno, o usa audífonos.
 
-A low note: Automatic adds harmonics, so a small speaker gives its pitch.
-Nota grave: Automático agrega armónicos para que se oiga su altura.
+A changes how loud this beat is
+A cambia la fuerza de este tiempo
+
+Time signature
+Compás
+
+Usual ones
+Usuales
+
+Other
+Otro
+
+The console's speaker may give this note faintly with this sound:
+El altavoz de la consola puede dar débil esta nota con este sonido:
+
+[<>] beat  [A] how loud  [^v] next control  [-] start/stop  [Y] tap  [B] tempo  [+] menu
+[<>] tiempo  [A] su fuerza  [^v] otro control  [-] iniciar/parar  [Y] marcar  [B] tempo  [+] menú
+
+[A] start/stop  [<>] change  [^v] next control  [L][R] 10 bpm  [Y] tap  [X] time signature  [+] menu
+[A] iniciar/parar  [<>] cambiar  [^v] otro control  [L][R] 10 bpm  [Y] marcar  [X] compás  [+] menú
+
+[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  [+] menu
+[A] tocar/parar  [<>] cambiar  [^v] otro control  [X] instrumento  [Y] sonido  [L][R] A4  [-] metrónomo  [+] menú
+
+[A] listen  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] escuchar  [<>] cambiar  [^v] otro control  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+[A] listen  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] escuchar  [<>] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+[A] try again  [<>] change  [^v] next control  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] reintentar  [<>] cambiar  [^v] otro control  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+[A] try again  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] reintentar  [<>] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+[A] freeze  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] congelar  [<>] cambiar  [^v] otro control  [X] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] congelar  [<>] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú

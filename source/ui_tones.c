@@ -42,11 +42,16 @@ static void drawPlay(const App *app)
     const Config *c = &app->config;
     char text[32];
     float x = WHEEL_X, y = WHEEL_Y;
-    if (app->tone_on)
-        gfxFillCircle(WHEEL_X, WHEEL_Y, PLAY_R + 6, COLOR_ACCENT);
-    gfxFillCircle(WHEEL_X, WHEEL_Y, PLAY_R, COLOR_SURFACE);
+    bool focused = app->tones_focus == TONES_NOTE;
+    if (app->tone_on || focused)
+        gfxFillCircle(WHEEL_X, WHEEL_Y, PLAY_R + (focused ? 3 : 6), focused ? COLOR_TEXT : COLOR_ACCENT);
+    if (app->tone_on && focused)
+        gfxFillCircle(WHEEL_X, WHEEL_Y, PLAY_R, COLOR_ACCENT);
+    gfxFillCircle(WHEEL_X, WHEEL_Y, app->tone_on && focused ? PLAY_R - 6 : PLAY_R, COLOR_SURFACE);
     tuningNoteName(c->tone_note, c->note_names, true, text, sizeof(text));
     fontDrawCentered(FONT_BOLD, 64, x, y - 46, text, COLOR_TEXT);
+    gfxFillTriangleLeft(WHEEL_X - 128, WHEEL_Y - 58, 14, 24, COLOR_DIM);
+    gfxFillTriangleRight(WHEEL_X + 114, WHEEL_Y - 58, 14, 24, COLOR_DIM);
     snprintf(text, sizeof(text), "%.2f Hz", tuningHz(c->tone_note, c->a4, c->calibration));
     fontDrawCentered(FONT_REGULAR, 22, x, y + 14, text, COLOR_DIM);
     if (app->tone_on)
@@ -54,7 +59,9 @@ static void drawPlay(const App *app)
     else
         gfxTriangle(x - 16, y + 50, x - 16, y + 94, x + 24, y + 72, COLOR_ACCENT);
     uiDrawButton(WHEEL_X - 62, y + 72, "A", COLOR_SURFACE_HI, COLOR_TEXT);
-    uiHitAdd(WHEEL_X - 105, WHEEL_Y - 105, 210, 210, HIT_TONE_PLAY, 0);
+    uiHitAdd(WHEEL_X - 105, WHEEL_Y - 20, 210, 125, HIT_TONE_PLAY, 0);
+    uiHitAdd(WHEEL_X - 140, WHEEL_Y - 95, 140, 75, HIT_NOTE_STEP, -1);
+    uiHitAdd(WHEEL_X, WHEEL_Y - 95, 140, 75, HIT_NOTE_STEP, 1);
 }
 
 static const char *soundName(int sound)
@@ -71,6 +78,8 @@ static int drawStrings(const App *app, int y)
         return y;
     int w = (COLUMN_W - (t.count - 1) * STRING_GAP) / t.count, picked = appToneString(app);
     char name[16];
+    if (app->tones_focus == TONES_STRINGS)
+        uiFocusRing(COLUMN_X - 4, y - 4, COLUMN_W + 8, STRING_H + 8, 14);
     for (int i = 0; i < t.count; i++) {
         tuningNoteName(t.notes[i], app->config.note_names, true, name, sizeof(name));
         uiChip(COLUMN_X + i * (w + STRING_GAP), y, w, STRING_H, name, i == picked, HIT_STRING, i);
@@ -80,20 +89,24 @@ static int drawStrings(const App *app, int y)
 
 static void drawHints(const App *app, int y)
 {
-    if (appToneHardlyHeard(app)) {
-        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W,
-                        T("The console's speaker hardly gives a note this low with this sound:"), COLOR_ERROR);
-        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W,
-                        T("choose Automatic or Full, or use headphones."), COLOR_ERROR);
-        return;
+    const char *one = T("Play it beside your instrument: as they get closer,");
+    const char *two = T("the beating slows, and stops when they match.");
+    ToneReach reach = appToneReach(app);
+    if (reach != REACH_HEARD) {
+        one = reach == REACH_HARDLY ? T("The console's speaker hardly gives a note this low with this sound:")
+                                    : T("The console's speaker may give this note faintly with this sound:");
+        two = T("choose Automatic or Full, or use headphones.");
     }
-    if (app->config.tone_sound == TONE_AUTO && appToneWaveNow(app) == WAVE_FULL) {
-        fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W,
-                        T("A low note: Automatic adds harmonics, so a small speaker gives its pitch."), COLOR_DIM);
-        return;
-    }
-    fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W, T("Play it beside your instrument: as they get closer,"), COLOR_DIM);
-    fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W, T("the beating slows, and stops when they match."), COLOR_DIM);
+    Color color = reach == REACH_HARDLY ? COLOR_ERROR : COLOR_DIM;
+    fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W, one, color);
+    fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W, two, color);
+}
+
+static int drawStepper(const App *app, TonesControl control, int y, const char *keys, const char *label,
+                       const char *value, HitKind kind)
+{
+    uiStepper(app->tones_focus == control, COLUMN_X, y, COLUMN_W, keys, label, value, kind, 1);
+    return y + ROW_STEP;
 }
 
 void uiDrawTones(const App *app)
@@ -102,18 +115,16 @@ void uiDrawTones(const App *app)
     char text[48];
     drawWheel(app);
     drawPlay(app);
-    int y = COLUMN_Y;
-    uiStepper(COLUMN_X, y, COLUMN_W, "X", T("Instrument"), instrumentName(c->instrument), HIT_INSTRUMENT, 1);
-    y = drawStrings(app, y + ROW_STEP);
-    if (c->instrument == INSTRUMENT_CUSTOM && appToneString(app) >= 0) {  // Left and right change its note.
+    int y = drawStepper(app, TONES_INSTRUMENT, COLUMN_Y, "X", T("Instrument"), instrumentName(c->instrument), HIT_INSTRUMENT);
+    y = drawStrings(app, y);
+    if (appTonesHas(app, TONES_STRING_NOTE)) {
         tuningNoteName(c->tone_note, c->note_names, true, text, sizeof(text));
-        uiStepper(COLUMN_X, y, COLUMN_W, "<>", T("This string's note"), text, HIT_CUSTOM_NOTE, 1);
-    } else {
-        snprintf(text, sizeof(text), "%d", c->tone_note / 12 - 1);
-        uiStepper(COLUMN_X, y, COLUMN_W, "<>", T("Octave"), text, HIT_OCTAVE, 1);
+        y = drawStepper(app, TONES_STRING_NOTE, y, "", T("This string's note"), text, HIT_CUSTOM_NOTE);
     }
-    uiStepper(COLUMN_X, y + ROW_STEP, COLUMN_W, "Y", T("Sound"), soundName(c->tone_sound), HIT_WAVE, 1);
+    snprintf(text, sizeof(text), "%d", c->tone_note / 12 - 1);
+    y = drawStepper(app, TONES_OCTAVE, y, "", T("Octave"), text, HIT_OCTAVE);
+    y = drawStepper(app, TONES_SOUND, y, "Y", T("Sound"), soundName(c->tone_sound), HIT_WAVE);
     snprintf(text, sizeof(text), "%d Hz", c->a4);
-    uiStepper(COLUMN_X, y + 2 * ROW_STEP, COLUMN_W, "L R", T("A4"), text, HIT_A4, 1);
-    drawHints(app, y + 3 * ROW_STEP + 8);
+    y = drawStepper(app, TONES_A4, y, "L R", T("A4"), text, HIT_A4);
+    drawHints(app, y + 8);
 }

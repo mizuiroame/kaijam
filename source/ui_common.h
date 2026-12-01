@@ -26,14 +26,16 @@ extern Color g_accent;
 #define FOOTER_Y 664
 #define STEPPER_H 56
 
-// A round button with a sign: "+", "-", "+10"...
+// The ring around the control that left and right change.
+void uiFocusRing(int x, int y, int w, int h, int radius);
+// A round button with a sign: "+10", or "<" and ">" for arrows.
 void uiRoundButton(float cx, float cy, int r, const char *sign, HitKind kind, int arg);
 // A big button with its key's badge before the label; filled if strong.
 void uiBigButton(int x, int y, int w, int h, const char *key, const char *label, bool strong, HitKind kind, int arg);
 // A choice: its label, and its value between arrows; a tap on either half
 // steps it back or forward (args -step and step). keys: badges before the
-// label ("X", "L R"), or "".
-void uiStepper(int x, int y, int w, const char *keys, const char *label, const char *value, HitKind kind, int step);
+// label ("X", "L R"), or "". focused: with the ring.
+void uiStepper(bool focused, int x, int y, int w, const char *keys, const char *label, const char *value, HitKind kind, int step);
 // A row of buttons: one of count, with its label; picked is highlighted.
 void uiChip(int x, int y, int w, int h, const char *label, bool picked, HitKind kind, int arg);
 // Text centered on cx, cut to max_w.

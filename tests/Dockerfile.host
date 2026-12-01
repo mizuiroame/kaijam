@@ -1,0 +1,5 @@
+# What the host tests and the preview need.
+#   docker build -t kaijam-host -f tests/Dockerfile.host tests
+FROM debian:12
+RUN apt-get update && apt-get install -y --no-install-recommends gcc make libc6-dev python3 util-linux \
+ && rm -rf /var/lib/apt/lists/*

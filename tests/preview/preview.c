@@ -2,6 +2,7 @@
 // be reachable (not covered by another one) and a tap on it must do
 // something. Then flows: each control by button and by touch does the same.
 // Texts that don't fit are found too. Problems make the program fail.
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -222,16 +223,46 @@ static void sameBoth(const char *what, HitKind kind, int arg, uint64_t button)
     frame(16);  // The engine takes its commands, as it does every 10 ms.
 }
 
+// The rule of every control with arrows left and right: after a touch puts the
+// ring on it, right does what its right half does, and left its left half.
+static void arrows(const char *what, HitKind kind)
+{
+    sameBoth(what, kind, 1, HidNpadButton_Right);
+    sameBoth(what, kind, -1, HidNpadButton_Left);
+}
+
+// Up and down only move the ring: they go all around and change nothing.
+static void ringOnly(const char *what, const void *focus, size_t size, int controls)
+{
+    unsigned char start[8];
+    memcpy(start, focus, size);
+    Config saved = g_app.config;
+    for (int way = 0; way < 2; way++) {
+        for (int i = 0; i < controls; i++) {
+            unsigned char before[8];
+            memcpy(before, focus, size);
+            press(way ? HidNpadButton_Up : HidNpadButton_Down);
+            expect(memcmp(before, focus, size) != 0, what);
+        }
+        expect(memcmp(start, focus, size) == 0, what);
+    }
+    expect(memcmp(&saved, &g_app.config, sizeof(saved)) == 0, what);
+}
+
 static void metronomeScenes(void)
 {
     appSetView(&g_app, VIEW_METRONOME, g_now);
+    expect(g_app.metro_focus == METRO_TEMPO, "the tempo has the ring first");
     render("metronome");
-    sameBoth("bpm + 1", HIT_BPM_STEP, 1, HidNpadButton_Up);
-    sameBoth("bpm - 1", HIT_BPM_STEP, -1, HidNpadButton_Down);
-    sameBoth("bpm + 10", HIT_BPM_STEP, 10, HidNpadButton_Right);
-    sameBoth("bpm - 10", HIT_BPM_STEP, -10, HidNpadButton_Left);
-    sameBoth("subdivision", HIT_SUBDIVISION, 1, HidNpadButton_R);
-    sameBoth("subdivision back", HIT_SUBDIVISION, -1, HidNpadButton_L);
+    arrows("bpm by 1", HIT_BPM_STEP);
+    sameBoth("bpm + 10", HIT_BPM_STEP, 10, HidNpadButton_R);
+    sameBoth("bpm - 10", HIT_BPM_STEP, -10, HidNpadButton_L);
+    arrows("beats in the bar", HIT_BAR_BEATS);
+    arrows("the beat's note", HIT_BAR_UNIT);
+    arrows("usual time signatures", HIT_BAR_PRESET);
+    arrows("subdivision", HIT_SUBDIVISION);
+    g_app.metro_focus = METRO_TEMPO;
+    ringOnly("the metronome's ring", &g_app.metro_focus, sizeof(g_app.metro_focus), METRO_CONTROLS);
     expect(tap(HIT_METRO_PLAY, 0) && g_app.metro_on, "a tap starts it");
     press(HidNpadButton_A);
     expect(!g_app.metro_on, "A stops it");
@@ -242,66 +273,40 @@ static void metronomeScenes(void)
     g_stub_clock.frame = atomic_load(&g_engine.frame) - 480 * 3;
     g_stub_clock.tick_ns = g_now;
     render("metronome_playing");
-    press(HidNpadButton_StickR);
+}
+
+static void accentsFlow(void)
+{
+    press(HidNpadButton_Down);
     press(HidNpadButton_Right);
-    expect(g_app.focus == FOCUS_ACCENTS && g_app.accents_cursor == 1, "RS and right go to the second beat");
+    expect(g_app.metro_focus == METRO_ACCENTS && g_app.accents_cursor == 1, "down and right go to the second beat");
     render("metronome_accents");
     Config saved = g_app.config;
     press(HidNpadButton_A);
     Config by_button = g_app.config;
-    expect(memcmp(&saved, &by_button, sizeof(saved)) != 0, "A changes its accent");
+    expect(memcmp(&saved, &by_button, sizeof(saved)) != 0 && g_app.metro_on, "A changes its accent, and it goes on");
     g_app.config = saved;
     expect(tap(HIT_BEAT, 1) && memcmp(&by_button, &g_app.config, sizeof(saved)) == 0, "a tap does the same");
     g_app.config = saved;
     press(HidNpadButton_B);
-    expect(g_app.focus == FOCUS_NONE, "B goes out of the accents");
-    press(HidNpadButton_StickR);
-    press(HidNpadButton_StickR);
-    expect(g_app.focus == FOCUS_NONE, "RS too");
+    expect(g_app.metro_focus == METRO_TEMPO, "B goes back to the tempo");
     g_app.config.beats = 16;  // The longest.
     g_app.config.beat_unit = 16;
     g_app.config.subdivision = 4;
     g_app.config.bpm = 300;
     render("metronome_16_16");
+    g_app.config.beats = 7;
+    g_app.config.beat_unit = 8;
+    g_app.metro_focus = METRO_SUBDIVISION;
+    render("metronome_7_8");
+    press(HidNpadButton_X);
+    expect(g_app.metro_focus == METRO_NUMERATOR, "X goes to the time signature");
+    render("metronome_signature");
+    press(HidNpadButton_X);
+    expect(g_app.metro_focus == METRO_TEMPO, "and back to the tempo");
     g_app.config = saved;
     press(HidNpadButton_A);
     expect(!g_app.metro_on, "stopped again");
-}
-
-// Beats, note and usual bars, each by its buttons and by touch.
-static void barFlow(void)
-{
-    appSetView(&g_app, VIEW_METRONOME, g_now);
-    press(HidNpadButton_X);
-    expect(g_app.focus == FOCUS_BAR && g_app.bar_field == BAR_BEATS, "X goes to the beats");
-    render("metronome_bar");
-    sameBoth("a beat more", HIT_BAR_BEATS, 1, HidNpadButton_Up);
-    sameBoth("a beat less", HIT_BAR_BEATS, -1, HidNpadButton_Down);
-    press(HidNpadButton_StickL);
-    expect(g_app.focus == FOCUS_BAR && g_app.bar_field == BAR_UNIT, "the left stick goes to the note");
-    sameBoth("the next note", HIT_BAR_UNIT, 1, HidNpadButton_Up);
-    sameBoth("the note before", HIT_BAR_UNIT, -1, HidNpadButton_Down);
-    press(HidNpadButton_Right);
-    expect(g_app.bar_field == BAR_PRESET, "right goes to the usual bars");
-    sameBoth("the next usual bar", HIT_BAR_PRESET, 1, HidNpadButton_Up);
-    sameBoth("the usual bar before", HIT_BAR_PRESET, -1, HidNpadButton_Down);
-    g_app.config.beats = 7;
-    g_app.config.beat_unit = 16;
-    render("metronome_7_16");
-    press(HidNpadButton_A);
-    expect(g_app.metro_on && g_app.focus == FOCUS_BAR, "A starts it here too");
-    press(HidNpadButton_A);
-    press(HidNpadButton_B);
-    expect(g_app.focus == FOCUS_NONE, "B goes out of the bar");
-    press(HidNpadButton_X);
-    press(HidNpadButton_X);
-    expect(g_app.focus == FOCUS_NONE, "X too");
-    int bpm = g_app.config.bpm;
-    press(HidNpadButton_Up);
-    expect(g_app.config.bpm == bpm + 1, "then the arrows change the tempo");
-    g_app.config.bpm = bpm;
-    g_app.config.beats = 4;
-    g_app.config.beat_unit = 4;
 }
 
 static void tapTempoFlow(void)
@@ -319,13 +324,13 @@ static void tapTempoFlow(void)
         expect(g_app.config.bpm == 100, "taps 0.6 s apart are 100 bpm");
         g_app.config.bpm = 120;
     }
-    // Dragging the number up raises it.
+    // Dragging the number to the right raises it.
     draw();
-    appHandleTouch(&g_app, true, 640, 200, g_now);
-    appHandleTouch(&g_app, true, 640, 160, g_now += 16 * MS);
-    appHandleTouch(&g_app, true, 640, 120, g_now += 16 * MS);
+    appHandleTouch(&g_app, true, 360, 200, g_now);
+    appHandleTouch(&g_app, true, 400, 200, g_now += 16 * MS);
+    appHandleTouch(&g_app, true, 440, 200, g_now += 16 * MS);
     appHandleTouch(&g_app, false, 0, 0, g_now += 16 * MS);
-    expect(g_app.config.bpm == 140, "80 pixels up are 20 more beats per minute");
+    expect(g_app.config.bpm == 140, "80 pixels to the right are 20 more beats per minute");
     g_app.config.bpm = 120;
 }
 
@@ -335,10 +340,15 @@ static void tonesScenes(void)
     expect(g_app.view == VIEW_TONES, "ZR goes to Tones");
     g_app.config.instrument = INSTRUMENT_CHROMATIC;
     render("tones_chromatic");
-    sameBoth("octave up", HIT_OCTAVE, 1, HidNpadButton_Right);
-    sameBoth("octave down", HIT_OCTAVE, -1, HidNpadButton_Left);
-    sameBoth("the next note", HIT_NOTE, 10, HidNpadButton_Up);
-    sameBoth("sound", HIT_WAVE, 1, HidNpadButton_Y);
+    arrows("octave", HIT_OCTAVE);
+    arrows("note", HIT_NOTE_STEP);
+    sameBoth("the next note of the wheel", HIT_NOTE, 10, HidNpadButton_Right);
+    arrows("sound", HIT_WAVE);
+    arrows("A4", HIT_A4);
+    arrows("instrument", HIT_INSTRUMENT);
+    sameBoth("sound, its own button", HIT_WAVE, 1, HidNpadButton_Y);
+    g_app.tones_focus = TONES_NOTE;
+    ringOnly("the tones' ring, every note", &g_app.tones_focus, sizeof(g_app.tones_focus), TONES_CONTROLS - 2);
     sameBoth("A4 up", HIT_A4, 1, HidNpadButton_R);
     sameBoth("A4 down", HIT_A4, -1, HidNpadButton_L);
     sameBoth("instrument", HIT_INSTRUMENT, 1, HidNpadButton_X);
@@ -351,25 +361,32 @@ static void tonesScenes(void)
     g_app.config.instrument = INSTRUMENT_GUITAR;
     appToneSetString(&g_app, 0, g_now);
     render("tones_guitar");
-    expect(appToneWaveNow(&g_app) == WAVE_FULL && !appToneHardlyHeard(&g_app), "Automatic is full on E2");
+    g_app.tones_focus = TONES_NOTE;
+    ringOnly("the tones' ring, guitar", &g_app.tones_focus, sizeof(g_app.tones_focus), TONES_CONTROLS - 1);
+    expect(appToneWaveNow(&g_app) == WAVE_BLEND && appToneReach(&g_app) == REACH_HEARD, "Automatic on E2");
     g_app.config.tone_sound = TONE_PURE;
-    expect(appToneWaveNow(&g_app) == WAVE_SINE && appToneHardlyHeard(&g_app), "Pure stays pure, and it's said");
+    expect(appToneWaveNow(&g_app) == WAVE_SINE && appToneReach(&g_app) == REACH_HARDLY, "Pure stays pure, and it's said");
     render("tones_low_pure");
     g_app.config.tone_note = 48;
-    expect(!appToneHardlyHeard(&g_app), "C3 isn't that low");
+    expect(appToneReach(&g_app) == REACH_FAINT, "C3 isn't that low");
+    render("tones_faint_pure");
+    g_app.config.tone_note = 72;
+    expect(appToneReach(&g_app) == REACH_HEARD, "C5 is heard");
     g_app.config.tone_sound = TONE_AUTO;
-    expect(appToneWaveNow(&g_app) == WAVE_SINE, "Automatic is pure on C3");
     g_app.config.tone_note = 40;
     expect(tap(HIT_STRING, 2) && g_app.tone_on && g_app.config.tone_note == 50, "a tap on a string plays it");
     expect(tap(HIT_STRING, 2) && !g_app.tone_on, "and stops it");
-    press(HidNpadButton_Up);
-    expect(g_app.config.tone_note == 55, "up is the next string");
+    press(HidNpadButton_Right);
+    expect(g_app.tones_focus == TONES_STRINGS && g_app.config.tone_note == 55, "right is the next string");
     g_app.config.instrument = INSTRUMENT_CUSTOM;
     appToneSetString(&g_app, 1, g_now);
     render("tones_custom");
-    sameBoth("the string's note up", HIT_CUSTOM_NOTE, 1, HidNpadButton_Right);
+    arrows("the string's note", HIT_CUSTOM_NOTE);
+    g_app.tones_focus = TONES_NOTE;
+    ringOnly("the tones' ring, my tuning", &g_app.tones_focus, sizeof(g_app.tones_focus), TONES_CONTROLS);
     g_app.config.custom = (Tuning){8, {40, 45, 50, 55, 59, 64, 64, 64}};
     expect(tap(HIT_STRING, 6) && appToneString(&g_app) == 6, "of two strings alike, the one tapped");
+    press(HidNpadButton_Down);
     press(HidNpadButton_Right);
     expect(g_app.config.custom.notes[6] == 65 && g_app.config.custom.notes[5] == 64, "it's the one changed");
     render("tones_custom_8");
@@ -380,6 +397,61 @@ static void tonesScenes(void)
     appToneSetString(&g_app, 5, g_now);
     render("tones_solfege");
     g_app.config.note_names = NOTES_LETTERS;
+}
+
+// What sounds is what the screen says, after any buttons and touches: one
+// held voice, its wave and its frequency, and as loud as a tone must be.
+static void toneAgrees(const char *what, int step)
+{
+    const Voice *held = NULL;
+    int count = 0;
+    for (int i = 0; i < ENGINE_VOICES; i++) {
+        const Voice *v = &g_engine.voices[i];
+        if (v->type == VOICE_TONE && !v->releasing) {
+            held = v;
+            count++;
+        }
+    }
+    double hz = tuningHz(g_app.config.tone_note, g_app.config.a4, g_app.config.calibration);
+    bool right = count == (g_app.tone_on ? 1 : 0);
+    if (right && held)
+        right = held->wave == appToneWaveNow(&g_app) && fabs(held->step_to * ENGINE_RATE / hz - 1) < 1e-5;
+    char text[96];
+    snprintf(text, sizeof(text), "%s, step %d, note %d", what, step, g_app.config.tone_note);
+    expect(right, text);
+}
+
+static void toneFuzz(void)
+{
+    static const uint64_t BUTTONS[] = {HidNpadButton_Up, HidNpadButton_Down, HidNpadButton_Left, HidNpadButton_Right,
+                                       HidNpadButton_A, HidNpadButton_X, HidNpadButton_Y, HidNpadButton_L,
+                                       HidNpadButton_R, HidNpadButton_Minus};
+    appSetView(&g_app, VIEW_TONES, g_now);
+    for (int step = 0; step < 4000; step++) {
+        if (rand() % 2) {
+            press(BUTTONS[rand() % 10]);
+        } else {
+            static const HitKind KINDS[] = {HIT_NOTE, HIT_OCTAVE, HIT_STRING, HIT_TONE_PLAY, HIT_WAVE, HIT_INSTRUMENT};
+            if (step % 20 == 0)
+                draw();
+            int kind = KINDS[rand() % 6];
+            for (int i = rand() % (uiHitCount() + 1); i < uiHitCount(); i++) {
+                const HitRegion *r = uiHitAt(i);
+                if (r->kind == (HitKind)kind) {
+                    appTap(&g_app, r->x + r->w / 2, r->y + r->h / 2, g_now);
+                    break;
+                }
+            }
+        }
+        frame(16);
+        toneAgrees("buttons and touches", step);
+    }
+    if (g_app.metro_on)
+        press(HidNpadButton_Minus);
+    if (g_app.tone_on)
+        appToneStop(&g_app);
+    configDefaults(&g_app.config);
+    snprintf(g_app.config.language_name, sizeof(g_app.config.language_name), "%s", langName());
 }
 
 static void reading(PluckState state, float hz, bool overtones)
@@ -469,7 +541,9 @@ static void tunerReadings(void)
     render("tuner_string_unclear");
     press(HidNpadButton_Left);
     expect(g_app.tuner_string == TUNER_AUTO, "left is back to Auto");
-    sameBoth("the tuner's instrument", HIT_INSTRUMENT, 1, HidNpadButton_X);
+    arrows("the tuner's instrument", HIT_INSTRUMENT);
+    g_app.tuner_focus = TUNER_STRINGS;
+    ringOnly("the tuner's ring", &g_app.tuner_focus, sizeof(g_app.tuner_focus), TUNER_CONTROLS);
     g_app.config.instrument = INSTRUMENT_CHROMATIC;
     g_app.tuner_string = TUNER_AUTO;
     reading(PLUCK_STEADY, 311.0f, false);
@@ -627,9 +701,10 @@ int main(int argc, char **argv)
     g_app.sys = (SysInfo){true, 21, 47, true, 82, true};
     frame(16);
     metronomeScenes();
-    barFlow();
+    accentsFlow();
     tapTempoFlow();
     tonesScenes();
+    toneFuzz();
     micPrivacyFlow();
     tunerReadings();
     tunerFailures();

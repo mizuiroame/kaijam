@@ -114,9 +114,9 @@ void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns)
         appMetroSetBpm(app, bpm, now_ns);
 }
 
-void appMetroDrag(App *app, int dy, uint64_t now_ns)
+void appMetroDrag(App *app, int dx, uint64_t now_ns)
 {
-    app->drag_bpm -= (float)dy / DRAG_PIXELS;
+    app->drag_bpm += (float)dx / DRAG_PIXELS;
     int whole = (int)app->drag_bpm;
     app->drag_bpm -= (float)whole;
     appMetroSetBpm(app, app->config.bpm + whole, now_ns);
@@ -131,86 +131,44 @@ bool appMetroBeat(const App *app, uint64_t now_ns, BeatShown *out)
     return beatLightAt(&app->light, playClockHeard(&clock, now_ns), delay, out);
 }
 
-// The row of beats has the buttons: left and right pick one, A changes it.
-static void accentsButtons(App *app, uint64_t pressed, uint64_t now_ns)
+// Left and right on the control with the ring.
+static void change(App *app, int delta, uint64_t now_ns)
 {
     int beats = app->config.beats;
-    if (pressed & BUTTONS_LEFT)
-        app->accents_cursor = (app->accents_cursor + beats - 1) % beats;
-    if (pressed & BUTTONS_RIGHT)
-        app->accents_cursor = (app->accents_cursor + 1) % beats;
-    if (pressed & HidNpadButton_A)
-        appMetroAccent(app, app->accents_cursor, now_ns);
-    if (pressed & HidNpadButton_B)
-        app->focus = FOCUS_NONE;
-}
-
-// The bar has the buttons: left and right go through its beats, its note and
-// the usual bars; up and down change the one picked.
-static void barButtons(App *app, uint64_t pressed, uint64_t now_ns)
-{
-    if (pressed & BUTTONS_LEFT)
-        app->bar_field = (BarField)((app->bar_field + BAR_FIELDS - 1) % BAR_FIELDS);
-    if (pressed & BUTTONS_RIGHT)
-        app->bar_field = (BarField)((app->bar_field + 1) % BAR_FIELDS);
-    int delta = (pressed & BUTTONS_UP) ? 1 : (pressed & BUTTONS_DOWN) ? -1 : 0;
-    if (delta && app->bar_field == BAR_BEATS)
-        appMetroBeats(app, delta, now_ns);
-    else if (delta && app->bar_field == BAR_UNIT)
-        appMetroUnit(app, delta, now_ns);
-    else if (delta)
-        appMetroPreset(app, delta, now_ns);
-    if (pressed & HidNpadButton_A)
-        appMetroToggle(app);
-    if (pressed & HidNpadButton_B)
-        app->focus = FOCUS_NONE;
-}
-
-// A button that gives the arrows to something, or takes them back.
-static void switchFocus(App *app, MetroFocus focus, BarField field)
-{
-    bool same = app->focus == focus && (focus != FOCUS_BAR || app->bar_field == field);
-    app->focus = same ? FOCUS_NONE : focus;
-    if (focus == FOCUS_BAR)
-        app->bar_field = field;
-}
-
-// X: the bar's beats. The left stick pressed: its note. The right one: the accents.
-static bool focusButtons(App *app, uint64_t pressed)
-{
-    if (pressed & HidNpadButton_X)
-        switchFocus(app, FOCUS_BAR, BAR_BEATS);
-    else if (pressed & HidNpadButton_StickL)
-        switchFocus(app, FOCUS_BAR, BAR_UNIT);
-    else if (pressed & HidNpadButton_StickR)
-        switchFocus(app, FOCUS_ACCENTS, BAR_BEATS);
-    else
-        return false;
-    return true;
+    switch (app->metro_focus) {
+    case METRO_ACCENTS: app->accents_cursor = (app->accents_cursor + delta + beats) % beats; break;
+    case METRO_NUMERATOR: appMetroBeats(app, delta, now_ns); break;
+    case METRO_DENOMINATOR: appMetroUnit(app, delta, now_ns); break;
+    case METRO_USUAL: appMetroPreset(app, delta, now_ns); break;
+    case METRO_SUBDIVISION: appMetroSubdivision(app, delta, now_ns); break;
+    default: appMetroSetBpm(app, app->config.bpm + delta, now_ns); break;
+    }
 }
 
 void appMetroButtons(App *app, uint64_t pressed, uint64_t now_ns)
 {
+    int focus = (int)app->metro_focus;
+    if (pressed & BUTTONS_UP)
+        focus = (focus + METRO_CONTROLS - 1) % METRO_CONTROLS;
+    if (pressed & BUTTONS_DOWN)
+        focus = (focus + 1) % METRO_CONTROLS;
+    if (pressed & HidNpadButton_X)  // To the time signature, and back to the tempo.
+        focus = focus == METRO_NUMERATOR ? METRO_TEMPO : METRO_NUMERATOR;
+    if (pressed & HidNpadButton_B)
+        focus = METRO_TEMPO;
+    app->metro_focus = (MetroControl)focus;
+    if (pressed & BUTTONS_LEFT)
+        change(app, -1, now_ns);
+    if (pressed & BUTTONS_RIGHT)
+        change(app, 1, now_ns);
     if (pressed & HidNpadButton_L)
-        appMetroSubdivision(app, -1, now_ns);
+        appMetroSetBpm(app, app->config.bpm - STEP_BIG, now_ns);
     if (pressed & HidNpadButton_R)
-        appMetroSubdivision(app, 1, now_ns);
+        appMetroSetBpm(app, app->config.bpm + STEP_BIG, now_ns);
     if ((pressed & HidNpadButton_Y) && !app->live_taps)
         appMetroTap(app, now_ns, now_ns);
-    if (focusButtons(app, pressed))
-        return;
-    if (app->focus == FOCUS_ACCENTS) {
-        accentsButtons(app, pressed, now_ns);
-        return;
-    }
-    if (app->focus == FOCUS_BAR) {
-        barButtons(app, pressed, now_ns);
-        return;
-    }
-    int bpm = app->config.bpm;
-    bpm += (pressed & BUTTONS_UP) ? 1 : (pressed & BUTTONS_DOWN) ? -1 : 0;
-    bpm += (pressed & BUTTONS_RIGHT) ? STEP_BIG : (pressed & BUTTONS_LEFT) ? -STEP_BIG : 0;
-    appMetroSetBpm(app, bpm, now_ns);
-    if (pressed & HidNpadButton_A)
+    if ((pressed & HidNpadButton_A) && app->metro_focus == METRO_ACCENTS)
+        appMetroAccent(app, app->accents_cursor, now_ns);
+    else if (pressed & HidNpadButton_A)
         appMetroToggle(app);
 }

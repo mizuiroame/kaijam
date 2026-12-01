@@ -91,19 +91,35 @@ void appTunerSetString(App *app, int string)
     app->frozen = false;
 }
 
+static void changeInstrument(App *app, int delta, uint64_t now_ns)
+{
+    appSetInstrument(app, delta, now_ns);
+    appTunerSetString(app, TUNER_AUTO);
+}
+
+// Auto, then each string, and Auto again.
+static void stepString(App *app, int delta)
+{
+    int count = appTuning(app).count, at = app->tuner_string + 1;  // 0: Auto.
+    if (count > 0)
+        appTunerSetString(app, (at + delta + count + 1) % (count + 1) - 1);
+}
+
 void appTunerButtons(App *app, uint64_t pressed, uint64_t now_ns)
 {
-    int count = appTuning(app).count;
+    if (appTuning(app).count == 0)
+        app->tuner_focus = TUNER_INSTRUMENT;
+    else if (pressed & (BUTTONS_UP | BUTTONS_DOWN))
+        app->tuner_focus = app->tuner_focus == TUNER_STRINGS ? TUNER_INSTRUMENT : TUNER_STRINGS;
     if (pressed & HidNpadButton_A)
         appTunerAction(app, now_ns);
-    if (pressed & HidNpadButton_X) {
-        appSetInstrument(app, 1, now_ns);
-        appTunerSetString(app, TUNER_AUTO);
-    }
-    if (count > 0 && (pressed & BUTTONS_RIGHT))  // Auto, then each string, and Auto again.
-        appTunerSetString(app, app->tuner_string + 1 >= count ? TUNER_AUTO : app->tuner_string + 1);
-    if (count > 0 && (pressed & BUTTONS_LEFT))
-        appTunerSetString(app, app->tuner_string == TUNER_AUTO ? count - 1 : app->tuner_string - 1);
+    if (pressed & HidNpadButton_X)
+        changeInstrument(app, 1, now_ns);
+    int delta = (pressed & BUTTONS_RIGHT) ? 1 : (pressed & BUTTONS_LEFT) ? -1 : 0;
+    if (delta && app->tuner_focus == TUNER_INSTRUMENT)
+        changeInstrument(app, delta, now_ns);
+    else if (delta)
+        stepString(app, delta);
 }
 
 void appTunerChooseNotice(App *app, int item, uint64_t now_ns)

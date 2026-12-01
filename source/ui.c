@@ -108,13 +108,15 @@ static const char *overlayHelp(const App *app)
 
 static const char *tunerHelp(const App *app)
 {
+    bool strings = appTuning(app).count > 0;
     if (!app->config.mic_asked)
-        return T("[A] listen  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
+        return strings ? T("[A] listen  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu")
+                       : T("[A] listen  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
     if (app->mic_failed)
-        return T("[A] try again  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
-    if (appTuning(app).count > 0)
-        return T("[A] freeze  [<>] string  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
-    return T("[A] freeze  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
+        return strings ? T("[A] try again  [<>] change  [^v] next control  [-] metronome  [ZL][ZR] tabs  [+] menu")
+                       : T("[A] try again  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
+    return strings ? T("[A] freeze  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu")
+                   : T("[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
 }
 
 static const char *footerHelp(const App *app)
@@ -123,19 +125,13 @@ static const char *footerHelp(const App *app)
         return overlayHelp(app);
     switch (app->view) {
     case VIEW_METRONOME:
-        return app->focus == FOCUS_ACCENTS
-                   ? T("[<>] beat  [A] its accent  [B] back  [-] start/stop  [Y] tap  [X] bar  [+] menu")
-               : app->focus == FOCUS_BAR
-                   ? T("[<>] beats, note or usual bar  [^v] change it  [B] back  [A] start/stop  [Y] tap  [+] menu")
-                   : T("[A] start/stop  [^v] 1 bpm  [<>] 10 bpm  [Y] tap  [X] beats  [LS] note  [L][R] subdivision  "
-                       "[RS] accents  [+] menu");
+        return app->metro_focus == METRO_ACCENTS
+                   ? T("[<>] beat  [A] how loud  [^v] next control  [-] start/stop  [Y] tap  [B] tempo  [+] menu")
+                   : T("[A] start/stop  [<>] change  [^v] next control  [L][R] 10 bpm  [Y] tap  [X] time signature  "
+                       "[+] menu");
     case VIEW_TONES:
-        if (appTuning(app).count == 0)
-            return T("[A] play/stop  [^v] note  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  "
-                     "[+] menu");
-        return app->config.instrument == INSTRUMENT_CUSTOM && appToneString(app) >= 0
-                   ? T("[A] play/stop  [^v] string  [<>] its note  [X] instrument  [Y] sound  [L][R] A4  [+] menu")
-                   : T("[A] play/stop  [^v] string  [<>] octave  [X] instrument  [Y] sound  [L][R] A4  [+] menu");
+        return T("[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  "
+                 "[+] menu");
     default: return tunerHelp(app);
     }
 }

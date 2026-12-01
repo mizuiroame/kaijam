@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # tests/Dockerfile.host: Debian 12's gcc, make and python3. Its layers are
+      # kept in the Actions cache, so it's only rebuilt when the Dockerfile changes.
+      - name: Build the test image
+        uses: docker/build-push-action@v6
+        with:
+          context: tests
+          file: tests/Dockerfile.host
+          tags: kaijam-host
+          load: true
+          cache-from: type=gha,scope=kaijam-host
+          cache-to: type=gha,mode=max,scope=kaijam-host
+
+      - name: Check the vendored files, the translation and the microphone's rule
+        run: docker run --rm -v "$PWD:/w" -w /w kaijam-host sh tests/checks.sh
+
+      # ASan/UBSan and TSan with ASLR off (setarch -R in tests/Makefile), which
+      # needs seccomp=unconfined in Docker.
+      - name: Run the tests
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/w" -w /w/tests kaijam-host make coverage tsan
+
+      - name: Draw every screen and check every touch target
+        run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/w" -w /w/tests/preview kaijam-host make

@@ -23,6 +23,7 @@ typedef enum {
     HIT_TAP_TEMPO,
     // Tones.
     HIT_NOTE,          // arg: a pitch class of the wheel.
+    HIT_NOTE_STEP,     // arg: -1 or 1, a semitone.
     HIT_OCTAVE,        // arg: -1 or 1.
     HIT_STRING,        // arg: one of the instrument's strings. Plays or stops it.
     HIT_CUSTOM_NOTE,   // arg: semitones for the chosen string of My tuning.

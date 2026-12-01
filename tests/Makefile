@@ -3,6 +3,7 @@
 #   make -C tests coverage   the same, then line coverage per file
 #   make -C tests accuracy   the tuner on every string, without sanitizers (they take minutes)
 #   make -C tests weak       how faint a string the tuner reads
+#   make -C tests levels     the level of every note with every sound
 #   make -C tests tsan       the threads' tests with the thread sanitizer
 #   make -C tests speed      how long the sound and the tuner take, without sanitizers
 CC      ?= gcc
@@ -31,7 +32,12 @@ weak:
 	$(CC) $(BASE) -Wno-unused-function -O2 weak.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/weak -lm
 	./$(OBJDIR)/weak
 
-.PHONY: accuracy weak run coverage tsan speed clean
+levels:
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O2 levels.c $(addprefix $(SRC)/,spsc.c meter.c metronome.c synth.c engine.c) -o $(OBJDIR)/levels -lm
+	./$(OBJDIR)/levels
+
+.PHONY: accuracy weak levels run coverage tsan speed clean
 
 run: $(OBJDIR)/test_main
 	$(NOASLR) ./$(OBJDIR)/test_main

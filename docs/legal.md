@@ -1,0 +1,45 @@
+# Legal notice and licenses
+
+[Back to the README](../README.md)
+
+## Legal notice
+
+- **Independent project.** KaiJam is not affiliated with, endorsed by or
+  sponsored by Nintendo Co., Ltd. or its subsidiaries, or by any maker of
+  instruments.
+- **Trademarks.** "Nintendo", "Nintendo Switch" and "Switch 2" are trademarks
+  of their owners. They are used here only to say which hardware this program
+  works with. Instruments are named only by their kind.
+- **No Nintendo material.** This repository and its releases contain no
+  Nintendo code, SDK, firmware, cryptographic keys, games, or graphics or audio
+  assets. KaiJam is built only with open-source tools and libraries.
+- **Sounds.** Every click and tone is made by KaiJam's own code. It has no
+  recordings or samples.
+- **The microphone.** KaiJam listens only in the Tuner, after asking, and
+  doesn't save or send any sound. See [Security](../SECURITY.md#the-microphone).
+- **User responsibility.** Running homebrew (kaiHEN) can put your console at
+  risk, can affect its warranty and can go against the manufacturer's terms of
+  service. You do it at your own risk.
+- **No warranty.** The software is provided "as is", without warranty of any
+  kind. See [LICENSE](../LICENSE).
+
+This notice is not legal advice.
+
+## Licenses
+
+KaiJam is released under the [MIT License](../LICENSE). The interface it
+shares with KaiPlayer, KaiRadio and KaiVideo comes from them (MIT, by the same
+author). Japanese, Chinese and Korean text is drawn with the console's own
+fonts, which aren't part of KaiJam. Versions and sources are in
+[third_party/VERSIONS.md](../third_party/VERSIONS.md).
+
+| Part | What it does | License |
+|------|--------------|---------|
+| [stb](https://github.com/nothings/stb) | Images and fonts | Public domain or MIT |
+| [OunceVK](https://github.com/ouncebrew/ouncevk) (Mesa) | Drawing on the GPU (EGL and OpenGL ES) | [MIT](../third_party/Mesa-MIT.txt) ([Mesa's notes](../third_party/Mesa-license.rst)) |
+| [zlib](https://zlib.net/) | Compression, inside OunceVK | [zlib](../third_party/zlib-LICENSE.txt) |
+| libounce (libnx fork) | Switch 2 system library | ISC ([libounce](../third_party/libounce-ISC.txt), [libnx](../third_party/libnx-ISC.txt)) |
+| Noto Sans | KaiJam's font | [OFL](../third_party/NotoSans-OFL.txt) |
+
+The tuner's pitch detection is KaiJam's own code, after P. McLeod and
+G. Wyvill, "A smarter way to find pitch" (2005).

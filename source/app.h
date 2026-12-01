@@ -53,18 +53,40 @@ typedef enum {
     MIC_COUNT,
 } MicItem;
 
+// The controls of each tab, in the order up and down go through them. Left
+// and right change the one with the ring.
 typedef enum {
-    FOCUS_NONE,     // The tempo.
-    FOCUS_ACCENTS,
-    FOCUS_BAR,
-} MetroFocus;
+    METRO_TEMPO,
+    METRO_ACCENTS,      // Left and right pick a beat; A changes it.
+    METRO_NUMERATOR,
+    METRO_DENOMINATOR,
+    METRO_USUAL,        // The usual time signatures.
+    METRO_SUBDIVISION,
+    METRO_CONTROLS,
+} MetroControl;
 
 typedef enum {
-    BAR_BEATS,   // The number over the line,
-    BAR_UNIT,    // the one under it,
-    BAR_PRESET,  // and the usual bars.
-    BAR_FIELDS,
-} BarField;
+    TONES_NOTE,
+    TONES_INSTRUMENT,
+    TONES_STRINGS,      // If the instrument has them.
+    TONES_STRING_NOTE,  // Of My tuning.
+    TONES_OCTAVE,
+    TONES_SOUND,
+    TONES_A4,
+    TONES_CONTROLS,
+} TonesControl;
+
+typedef enum {
+    TUNER_STRINGS,      // If the instrument has them.
+    TUNER_INSTRUMENT,
+    TUNER_CONTROLS,
+} TunerControl;
+
+typedef enum {
+    REACH_HEARD,
+    REACH_FAINT,
+    REACH_HARDLY,
+} ToneReach;
 
 #define CONFIG_FOLDER_MAX 512
 #define TONE_ID 1                       // The engine's id for the Tones tab's tone.
@@ -82,9 +104,8 @@ typedef struct {
 
     // The metronome.
     bool metro_on;
-    MetroFocus focus;         // What the arrows change.
-    int accents_cursor;       // The beat, when they change the accents,
-    BarField bar_field;       // and the part of the bar, when they change it.
+    MetroControl metro_focus;  // With the ring.
+    int accents_cursor;       // The beat picked, for its accent.
     TapTempo tap;
     bool live_taps;           // The live input's thread counts the taps.
     BeatLight light;
@@ -92,10 +113,12 @@ typedef struct {
 
     // Tones.
     bool tone_on;
+    TonesControl tones_focus;
     int tone_string;          // The string chosen, when two have the same note.
 
     // The tuner.
     Tuner *tuner;
+    TunerControl tuner_focus;
     int tuner_string;         // Of the instrument, or TUNER_AUTO.
     TunerReading reading;     // The last one,
     bool frozen;              // or the one A kept.
@@ -152,8 +175,8 @@ void appMetroSubdivision(App *app, int delta, uint64_t now_ns);
 void appMetroAccent(App *app, int beat, uint64_t now_ns);
 void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns);
 void appMetroButtons(App *app, uint64_t pressed, uint64_t now_ns);
-// The finger moved the tempo by dy pixels (up: faster).
-void appMetroDrag(App *app, int dy, uint64_t now_ns);
+// The finger moved the tempo by dx pixels (right: faster).
+void appMetroDrag(App *app, int dx, uint64_t now_ns);
 // The beat lit now. False if none.
 bool appMetroBeat(const App *app, uint64_t now_ns, BeatShown *out);
 
@@ -170,13 +193,15 @@ void appToneSetNote(App *app, int note, uint64_t now_ns);
 void appToneSetString(App *app, int string, uint64_t now_ns);
 // Its ToneWave now: the one chosen, or what Automatic gives its note.
 int appToneWaveNow(const App *app);
-// True if it's low and, by its sound, a small speaker hardly gives it.
-bool appToneHardlyHeard(const App *app);
+// How the console's speaker gives it, by its note and its sound.
+ToneReach appToneReach(const App *app);
 void appToneSound(App *app, int delta, uint64_t now_ns);
 void appSetA4(App *app, int a4, uint64_t now_ns);
 void appSetInstrument(App *app, int delta, uint64_t now_ns);
 // The chosen string of My tuning, a semitone up or down. False if there's none.
 bool appCustomNote(App *app, int delta, uint64_t now_ns);
+// False for a control the instrument doesn't have.
+bool appTonesHas(const App *app, TonesControl control);
 void appTonesButtons(App *app, uint64_t pressed, uint64_t now_ns);
 
 // app_tuner.c

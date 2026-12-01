@@ -197,7 +197,7 @@ static void drawSettings(const App *app)
     int foot_y = y + HEAD_H + count * ROW_H;
     drawHelp(settingsRowHelp((SettingRow)app->settings_cursor), x + PAD, foot_y + 10, SETTINGS_W - 2 * PAD);
     if (page == SETTINGS_PAGE_MAIN)
-        fontDrawClipped(FONT_REGULAR, 16, x + PAD, foot_y + FOOT_H, SETTINGS_W - 2 * PAD, T("Open source (MIT)"),
+        fontDrawClipped(FONT_REGULAR, 16, x + PAD, foot_y + FOOT_H, SETTINGS_W - 2 * PAD, T("Open source (MIT)  ·  github.com/mizuiroame/kaijam"),
                         COLOR_FAINT);
 }
 

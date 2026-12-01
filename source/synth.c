@@ -28,6 +28,18 @@ static const int SHAPE_HARMONICS[] = {64, 40, 24, 16, 12, 8, 6, 4, 3, 2, 1};
 #define TOP_HARMONIC_HZ 4000.0
 #define FULL_SLOPE 0.25  // A harmonic's level: 1 / k to this.
 static float g_full[SHAPES_FULL][TABLE_SIZE + 1];
+static float g_full_peak[SHAPES_FULL];  // What each was divided by.
+
+// The blend's loudness, worked out once for each semitone: its harmonics
+// through a small speaker (as assumed here: it falls under SPEAKER_HZ, 12 dB
+// an octave) and an ear (the A curve), brought to the same for all of them.
+#define EVEN_LOW 12
+#define EVEN_COUNT 109  // Semitones, up to C9.
+#define SPEAKER_HZ 500.0
+#define EVEN_AT_HZ 110.0     // As loud as this note,
+#define EVEN_LEVEL 1.41      // at this many times its level (3 dB: it peaks far from the limit),
+#define EVEN_MAX 1.6         // or as near as this allows.
+static float g_even[EVEN_COUNT];
 
 static int shapeFor(double hz)
 {
@@ -35,6 +47,12 @@ static int shapeFor(double hz)
     while (shape < SHAPES_FULL - 1 && SHAPE_HARMONICS[shape] * hz > TOP_HARMONIC_HZ)
         shape++;
     return shape;
+}
+
+// The highest ones are softer, so it isn't harsh.
+static double harmonicLevel(int k, int count)
+{
+    return (1.0 - 0.7 * (k - 1) / count) * pow(k, -FULL_SLOPE);
 }
 
 // Their phases (Schroeder's) spread the harmonics over the cycle: louder for the same peak.
@@ -45,14 +63,59 @@ static void makeShape(int shape)
     for (int i = 0; i <= TABLE_SIZE; i++) {
         double sum = 0, turn = 2.0 * M_PI * (i % TABLE_SIZE) / TABLE_SIZE;
         for (int k = 1; k <= count; k++) {
-            double fade = 1.0 - 0.7 * (k - 1) / count;  // The highest ones softer, so it isn't harsh.
-            sum += fade * pow(k, -FULL_SLOPE) * sin(turn * k + M_PI * k * (k - 1) / count);
+            sum += harmonicLevel(k, count) * sin(turn * k + M_PI * k * (k - 1) / count);
         }
         g_full[shape][i] = (float)sum;
         peak = fmaxf(peak, fabsf(g_full[shape][i]));
     }
+    g_full_peak[shape] = peak;
     for (int i = 0; i <= TABLE_SIZE; i++)
         g_full[shape][i] /= peak;
+}
+
+float synthBlend(double hz)
+{
+    double part = log2(SYNTH_BLEND_PURE_HZ / hz) / log2(SYNTH_BLEND_PURE_HZ / SYNTH_BLEND_FULL_HZ);
+    return part <= 0 ? 0.0f : part >= 1 ? 1.0f : (float)part;
+}
+
+// How much of a frequency's power a small speaker and an ear let through.
+static double heardShare(double hz)
+{
+    double f2 = hz * hz, ratio = SPEAKER_HZ / hz;
+    double a = 1.2589 * 12194.0 * 12194.0 * f2 * f2 /
+               ((f2 + 20.6 * 20.6) * sqrt((f2 + 107.7 * 107.7) * (f2 + 737.9 * 737.9)) * (f2 + 12194.0 * 12194.0));
+    return a * a / (1 + ratio * ratio * ratio * ratio);
+}
+
+// The power heard of the blend at hz.
+static double heardPower(double hz)
+{
+    int shape = shapeFor(hz), count = SHAPE_HARMONICS[shape];
+    double blend = synthBlend(hz), power = 0;
+    for (int k = 1; k <= count; k++) {  // The first one is in phase with the pure tone.
+        double level = blend * harmonicLevel(k, count) / g_full_peak[shape] + (k == 1 ? 1 - blend : 0);
+        power += level * level * heardShare(hz * k);
+    }
+    return power;
+}
+
+static void makeEven(void)
+{
+    double target = heardPower(EVEN_AT_HZ) * EVEN_LEVEL * EVEN_LEVEL;
+    for (int i = 0; i < EVEN_COUNT; i++) {
+        double even = sqrt(target / heardPower(440.0 * pow(2.0, (i + EVEN_LOW - 69) / 12.0)));
+        g_even[i] = (float)(even > EVEN_MAX ? EVEN_MAX : even);
+    }
+}
+
+static float evenFor(double hz)
+{
+    double at = 69 + 12 * log2(hz / 440.0) - EVEN_LOW;
+    int i = at <= 0 ? 0 : at >= EVEN_COUNT - 2 ? EVEN_COUNT - 2 : (int)at;
+    float part = (float)(at - i);
+    part = part < 0 ? 0 : part > 1 ? 1 : part;
+    return g_even[i] + (g_even[i + 1] - g_even[i]) * part;
 }
 
 void synthInit(void)
@@ -61,6 +124,7 @@ void synthInit(void)
         g_sine[i] = (float)sin(2.0 * M_PI * i / TABLE_SIZE);
     for (int s = 0; s < SHAPES_FULL; s++)
         makeShape(s);
+    makeEven();
 }
 
 // A cycle kept in a table, at a phase in turns (0 to 1).
@@ -96,6 +160,8 @@ void voiceTone(Voice *v, int id, int wave, double hz)
     v->id = id;
     v->wave = wave >= 0 && wave < WAVE_COUNT ? wave : WAVE_SINE;
     v->shape = shapeFor(hz);
+    v->blend = v->blend_to = synthBlend(hz);
+    v->even = v->even_to = evenFor(hz);
     v->target = 1.0f;
     v->step = v->step_to = hz / SYNTH_RATE;
     v->overtone = FORK_OVERTONE_LEVEL;
@@ -107,11 +173,15 @@ void voiceTone(Voice *v, int id, int wave, double hz)
 void voiceRetune(Voice *v, double hz)
 {
     v->step_to = hz / SYNTH_RATE;
+    v->blend_to = synthBlend(hz);
+    v->even_to = evenFor(hz);
 }
 
 bool voiceCanRetune(const Voice *v, double hz)
 {
-    return v->wave != WAVE_FULL || v->shape == shapeFor(hz);
+    if (v->wave == WAVE_FORK)
+        return hz / SYNTH_RATE == v->step_to;  // Another note is struck: it'd be as faint as the one dying out.
+    return (v->wave != WAVE_FULL && v->wave != WAVE_BLEND) || v->shape == shapeFor(hz);
 }
 
 void voiceRelease(Voice *v)
@@ -182,6 +252,16 @@ static float tuningFork(Voice *v)
     return v->loud * (sine(v->phase) + v->overtone * sine(v->overtone_phase)) * 0.9f;
 }
 
+static float blended(Voice *v)
+{
+    v->blend += (v->blend_to - v->blend) * (float)GLIDE;
+    v->even += (v->even_to - v->even) * (float)GLIDE;
+    float s = sine(v->phase);
+    if (v->blend > 0.0005f)
+        s += (lookUp(g_full[v->shape], v->phase) - s) * v->blend;
+    return s * v->even;
+}
+
 static float toneNext(Voice *v)
 {
     if (v->gain < v->target)
@@ -197,6 +277,7 @@ static float toneNext(Voice *v)
         v->step = v->step_to;
     float s = v->wave == WAVE_TRIANGLE ? triangle(v)
               : v->wave == WAVE_FORK   ? tuningFork(v)
+              : v->wave == WAVE_BLEND  ? blended(v)
               : v->wave == WAVE_FULL   ? lookUp(g_full[v->shape], v->phase)
                                        : sine(v->phase);
     v->phase = advance(v->phase, v->step);

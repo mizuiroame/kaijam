@@ -202,7 +202,73 @@ static void testLowNotes(void)
     }
 }
 
-// From the full sound to the pure one and back, as Automatic does: no jump.
+// How loud the second before is, as heard through a small speaker (under 500
+// Hz it falls 12 dB an octave) by an ear (the A curve). In dB.
+static double heardDb(int note_hz)
+{
+    double power = 0;
+    for (int k = 1; k * note_hz < 5000; k++) {  // They end at 4000 Hz.
+        double a = 0, b = 0, f = k * note_hz, f2 = f * f;
+        for (int i = 0; i < SECOND; i++) {
+            double t = 2 * M_PI * f * i / ENGINE_RATE;
+            a += g_out[(SECOND + i) * 2] * cos(t);
+            b += g_out[(SECOND + i) * 2] * sin(t);
+        }
+        double curve = 1.2589 * 12194.0 * 12194.0 * f2 * f2 /
+                       ((f2 + 424.36) * sqrt((f2 + 11599.3) * (f2 + 544496.4)) * (f2 + 12194.0 * 12194.0));
+        power += (a * a + b * b) / ((double)SECOND * SECOND) * 2 * curve * curve / (1 + pow(500 / f, 4));
+    }
+    return 10 * log10(power + 1e-9) - 20 * log10(32768);
+}
+
+// Automatic is as loud on every note, with no note lost between a full one
+// and a pure one, whatever note it comes from while it plays.
+static void testEvenLoudness(void)
+{
+    double least = 99, most = -99, gap = 0, before = 0, pure = 99;
+    for (int note = 28; note <= 96; note += 2) {
+        int hz = (int)lround(440 * pow(2, (note - 69) / 12.0));
+        engineInit(&g_engine);
+        send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = WAVE_BLEND, .value = note % 4 ? 82 : 600});
+        render(4800, 480);
+        send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = WAVE_BLEND, .value = (float)hz});
+        render(2 * SECOND, 480);
+        double db = heardDb(hz);
+        CHECK(peak(SECOND, 2 * SECOND) < 24000);
+        least = fmin(least, db);
+        most = fmax(most, db);
+        gap = note > 28 ? fmax(gap, fabs(db - before)) : 0;
+        before = db;
+        if (note >= 48 && note <= 69) {
+            engineInit(&g_engine);
+            send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = WAVE_SINE, .value = (float)hz});
+            render(2 * SECOND, 480);
+            pure = fmin(pure, heardDb(hz));
+        }
+    }
+    printf("automatic, E1 to C7 as heard: %.1f to %.1f dB, biggest change over two semitones %.1f dB; pure, C3 to A4, at least "
+           "%.1f dB\n", least, most, gap, pure);
+    CHECK(most - least < 6 && gap < 2);
+}
+
+// The plain level of every note and sound: none is lost, alone or reached from the one before.
+static void testEveryNote(void)
+{
+    for (int wave = 0; wave < WAVE_COUNT; wave++) {
+        engineInit(&g_engine);
+        for (int note = 21; note <= 108; note++) {
+            send((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = wave, .value = (float)(440 * pow(2, (note - 69) / 12.0))});
+            render(SECOND / 4, 480);
+            double power = 0;
+            for (int i = SECOND / 8; i < SECOND / 4; i++)
+                power += (double)g_out[i * 2] * g_out[i * 2];
+            CHECK(10 * log10(power / (SECOND / 8)) - 20 * log10(32768) > -26);
+            CHECK(atomic_load(&g_engine.voices_on) == 1);
+        }
+    }
+}
+
+// From the full sound to the pure one and back: no jump.
 static void testSoundChanges(void)
 {
     engineInit(&g_engine);
@@ -331,9 +397,12 @@ void testEngine(void)
     testToneEdges(WAVE_TRIANGLE, 2500);
     testToneEdges(WAVE_FORK, 4000);
     testToneEdges(WAVE_FULL, 9000);
+    testToneEdges(WAVE_BLEND, 9000);
     testToneFrequency();
     testLowNotes();
     testSoundChanges();
+    testEvenLoudness();
+    testEveryNote();
     testLoudness();
     testStealing();
     testClickSounds();

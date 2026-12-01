@@ -9,16 +9,28 @@
 #define STEPPER_PAD 16
 #define STEPPER_LABEL 18
 #define STEPPER_VALUE 21
+#define RING 3
 #define ARROW_W 10
 #define ARROW_H 16
 #define ARROW_SPACE 34
 
 Color g_accent = GFX_RGB(0xA7, 0x8B, 0xFA);
 
+void uiFocusRing(int x, int y, int w, int h, int radius)
+{
+    gfxFillRoundRect(x - RING, y - RING, w + 2 * RING, h + 2 * RING, radius + RING, COLOR_TEXT);
+    gfxFillRoundRect(x, y, w, h, radius, COLOR_SURFACE);
+}
+
 void uiRoundButton(float cx, float cy, int r, const char *sign, HitKind kind, int arg)
 {
     gfxFillCircle((int)cx, (int)cy, r, COLOR_SURFACE_HI);
-    fontDrawCentered(FONT_BOLD, strlen(sign) > 1 ? r * 2 / 3 : r, cx, cy, sign, COLOR_TEXT);
+    if (sign[0] == '<')
+        gfxFillTriangleLeft((int)cx - 10, (int)cy - 14, 18, 28, COLOR_TEXT);
+    else if (sign[0] == '>')
+        gfxFillTriangleRight((int)cx - 8, (int)cy - 14, 18, 28, COLOR_TEXT);
+    else
+        fontDrawCentered(FONT_BOLD, r * 2 / 3, cx, cy, sign, COLOR_TEXT);
     uiHitAdd((int)cx - r - 4, (int)cy - r - 4, 2 * r + 8, 2 * r + 8, kind, arg);
 }
 
@@ -61,11 +73,14 @@ static int drawKeys(const char *keys, int x, float cy)
     return used ? used + 8 : 0;
 }
 
-void uiStepper(int x, int y, int w, const char *keys, const char *label, const char *value, HitKind kind, int step)
+void uiStepper(bool focused, int x, int y, int w, const char *keys, const char *label, const char *value, HitKind kind,
+               int step)
 {
     float cy = (float)y + STEPPER_H / 2.0f;
     int right = x + w - STEPPER_PAD, left = x + STEPPER_PAD;
     gfxFillRoundRect(x, y, w, STEPPER_H, 12, COLOR_SURFACE);
+    if (focused)
+        uiFocusRing(x, y, w, STEPPER_H, 12);
     left += drawKeys(keys, left, cy);
     int value_w = fontTextWidth(FONT_BOLD, STEPPER_VALUE, value), most = w / 2 - ARROW_SPACE;
     value_w = value_w > most ? most : value_w;

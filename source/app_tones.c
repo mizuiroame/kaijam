@@ -6,8 +6,8 @@
 #include "buttons.h"
 
 #define OCTAVE 12
-#define LOW_NOTE_HZ 130.0   // Under this (C3 is just over), Automatic adds harmonics.
-#define HARDLY_HZ 100.0     // Under this the console's speaker hardly gave a pure tone.
+#define HARDLY_HZ 100.0     // Under this the console's speaker hardly gave a pure tone,
+#define FAINT_HZ 450.0      // and under this it was said to be faint.
 
 static void send(App *app, EngineCommand c)
 {
@@ -33,17 +33,19 @@ int appToneString(const App *app)
 
 int appToneWaveNow(const App *app)
 {
-    static const int WAVES[TONE_SOUND_COUNT] = {WAVE_SINE, WAVE_SINE, WAVE_TRIANGLE, WAVE_FULL, WAVE_FORK};
+    static const int WAVES[TONE_SOUND_COUNT] = {WAVE_BLEND, WAVE_SINE, WAVE_TRIANGLE, WAVE_FULL, WAVE_FORK};
     const Config *c = &app->config;
-    if (c->tone_sound == TONE_AUTO && tuningHz(c->tone_note, c->a4, c->calibration) < LOW_NOTE_HZ)
-        return WAVE_FULL;
     return c->tone_sound >= 0 && c->tone_sound < TONE_SOUND_COUNT ? WAVES[c->tone_sound] : WAVE_SINE;
 }
 
-bool appToneHardlyHeard(const App *app)
+ToneReach appToneReach(const App *app)
 {
     const Config *c = &app->config;
-    return appToneWaveNow(app) != WAVE_FULL && tuningHz(c->tone_note, c->a4, c->calibration) < HARDLY_HZ;
+    double hz = tuningHz(c->tone_note, c->a4, c->calibration);
+    int wave = appToneWaveNow(app);
+    if (wave == WAVE_FULL || wave == WAVE_BLEND || hz >= FAINT_HZ)
+        return REACH_HEARD;
+    return hz < HARDLY_HZ ? REACH_HARDLY : REACH_FAINT;
 }
 
 void appToneSync(App *app)
@@ -128,40 +130,66 @@ void appToneSetString(App *app, int string, uint64_t now_ns)
     appToneSetNote(app, t.notes[string], now_ns);
 }
 
-// Up and down: the next note, or the next of the instrument's strings. From a
-// note that isn't a string's, the first or the last one.
-static void step(App *app, int delta, uint64_t now_ns)
+bool appTonesHas(const App *app, TonesControl control)
 {
-    Tuning t = appTuning(app);
-    int string = appToneString(app);
-    if (t.count == 0)
-        appToneSetNote(app, app->config.tone_note + delta, now_ns);
-    else if (string < 0)
-        appToneSetString(app, delta > 0 ? 0 : t.count - 1, now_ns);
-    else
-        appToneSetString(app, (string + delta + t.count) % t.count, now_ns);
+    switch (control) {
+    case TONES_STRINGS: return appTuning(app).count > 0;
+    case TONES_STRING_NOTE: return app->config.instrument == INSTRUMENT_CUSTOM && appToneString(app) >= 0;
+    default: return true;
+    }
 }
 
-// Left and right: an octave, or a semitone of My tuning's string.
-static void across(App *app, int delta, uint64_t now_ns)
+static void moveFocus(App *app, int delta)
 {
-    if (appCustomNote(app, delta, now_ns))
-        return;
+    int at = (int)app->tones_focus;
+    do
+        at = (at + delta + TONES_CONTROLS) % TONES_CONTROLS;
+    while (!appTonesHas(app, (TonesControl)at));
+    app->tones_focus = (TonesControl)at;
+}
+
+static void stepString(App *app, int delta, uint64_t now_ns)
+{
+    int count = appTuning(app).count, string = appToneString(app);
+    if (count > 0)
+        appToneSetString(app, string < 0 ? (delta > 0 ? 0 : count - 1) : (string + delta + count) % count, now_ns);
+}
+
+static void stepOctave(App *app, int delta, uint64_t now_ns)
+{
     int note = app->config.tone_note + delta * OCTAVE;
     if (note == tuningClampNote(note))
         appToneSetNote(app, note, now_ns);
 }
 
+// Left and right on the control with the ring.
+static void change(App *app, int delta, uint64_t now_ns)
+{
+    switch (app->tones_focus) {
+    case TONES_INSTRUMENT: appSetInstrument(app, delta, now_ns); break;
+    case TONES_STRINGS: stepString(app, delta, now_ns); break;
+    case TONES_STRING_NOTE: appCustomNote(app, delta, now_ns); break;
+    case TONES_OCTAVE: stepOctave(app, delta, now_ns); break;
+    case TONES_SOUND: appToneSound(app, delta, now_ns); break;
+    case TONES_A4: appSetA4(app, app->config.a4 + delta, now_ns); break;
+    default: appToneSetNote(app, app->config.tone_note + delta, now_ns); break;
+    }
+}
+
 void appTonesButtons(App *app, uint64_t pressed, uint64_t now_ns)
 {
+    if (!appTonesHas(app, app->tones_focus))  // The instrument changed.
+        app->tones_focus = TONES_NOTE;
     if (pressed & BUTTONS_UP)
-        step(app, 1, now_ns);
+        moveFocus(app, -1);
     if (pressed & BUTTONS_DOWN)
-        step(app, -1, now_ns);
+        moveFocus(app, 1);
+    if (pressed & HidNpadButton_B)
+        app->tones_focus = TONES_NOTE;
     if (pressed & BUTTONS_RIGHT)
-        across(app, 1, now_ns);
+        change(app, 1, now_ns);
     if (pressed & BUTTONS_LEFT)
-        across(app, -1, now_ns);
+        change(app, -1, now_ns);
     if (pressed & HidNpadButton_A)
         appToneToggle(app);
     if (pressed & HidNpadButton_X)

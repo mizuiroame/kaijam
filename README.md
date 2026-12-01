@@ -1,37 +1,104 @@
 # KaiJam
 
-A musician's app for **Switch 2** homebrew
-([kaiHEN](https://github.com/ouncebrew/kaihen)), in the spirit of the other
-Kai apps. Work in progress: nothing has been released.
+An **open-source musician's app** for **Switch 2** running
+[kaiHEN](https://github.com/ouncebrew/kaihen): a **metronome**, **reference
+tones** and a **tuner for plucked strings** that listens with the console's
+microphone. A sibling of [KaiPlayer](https://github.com/mizuiroame/kaiplayer),
+with nothing else to install.
 
-- **Metronome**: 20 to 300 beats per minute, bars of 1 to 16 beats of any note (the tempo
-  counts the bar's note), subdivisions, four accents for each beat, and
-  the tempo by tapping. Each click is at its exact sample.
-- **Tones**: reference tones for every note and for an instrument's strings
-  (guitar, bass, ukulele, violin... and your own tuning), A4 from 415 to 466 Hz.
-- **Tuner**, for **plucked strings**: the console's microphone takes held
-  sounds away, so it reads the start of each note. A bow, a wind instrument, a
-  held voice or a tuning fork may not be heard. The microphone is open only in
-  that tab, and no sound is saved or sent.
+| Metronome | Tones | Tuner |
+|-----------|-------|-------|
+| ![Metronome](docs/screenshots/metronome.png) | ![Tones](docs/screenshots/tones.png) | ![Tuner](docs/screenshots/tuner.png) |
 
-Every control works with buttons and by touch. English and Spanish. Every
-sound is made by KaiJam itself.
+| Any time signature | Your own tuning | Settings |
+|--------------------|-----------------|----------|
+| ![A bar of 7/8](docs/screenshots/signature.png) | ![My tuning](docs/screenshots/my_tuning.png) | ![Settings](docs/screenshots/settings.png) |
 
-## Building
+> KaiJam is an independent project. It is not affiliated with, endorsed by or
+> sponsored by Nintendo or any maker of instruments. See the
+> [legal notice](docs/legal.md).
 
-```sh
-docker build -t kaijam-devkit docker   # once, from ounce-devkit:20261127
-.\build.ps1                            # KaiJam.nro
-.\build.ps1 test                       # host tests, with sanitizers
-.\build.ps1 preview                    # screenshots, and checks of every touch target
-python tools/lang_check.py data/lang_es.txt
-```
+## What it can do
 
-`make -C tests accuracy` runs the tuner on every instrument's strings, through
-a made-up microphone like the console's.
+- **Metronome** from 20 to 300 beats per minute. Every click starts at its
+  exact sample, so the tempo doesn't drift. **Time signatures** of 1 to 16
+  beats over 1, 2, 4, 8 or 16 (the tempo counts the note below the line), four
+  degrees of **accent** for each beat, beats split in 2, 3 or 4, and the tempo
+  by **tapping**. The light can wait for a TV or Bluetooth headphones.
+- **Tones** for every note from C1 to C8, and for the strings of guitars,
+  basses, ukulele, violin, viola, cello, mandolin, banjo and **a tuning of your
+  own**. A4 from 415 to 466 Hz. *Automatic* gives low notes the harmonics a
+  small speaker needs; *Pure*, *Soft*, *Full* and *Tuning fork* too.
+- **Tuner** for plucked strings: the note, how many cents off it is and
+  which way to turn. It reads the start of each note and keeps it on screen.
+  [What it can't hear](#known-limitations)
+- **Private**: the microphone is open only in the Tuner, with a light while it
+  is. No sound is saved, and KaiJam never uses the network.
+  [More](SECURITY.md#the-microphone)
+- **Every sound is made by KaiJam itself**: no recordings.
+- **Touch and buttons** for every control. English and Spanish.
+
+## Install
+
+You need a Switch 2 with **kaiHEN** running (launch a game while holding
+**R** to open hbmenu), and OunceShell's FTP server with an FTP client such as
+[FileZilla](https://filezilla-project.org/) on a PC on the same Wi-Fi.
+
+> **Don't take the microSD card out while kaiHEN is running.** Removing it
+> means restarting the console, and kaiHEN has to be started again after
+> that.
+
+1. Download `KaiJam.nro` from the latest release on the
+   **[Releases](../../releases)** page.
+2. In hbmenu, open **OunceShell** and start its FTP server. It shows the
+   console's address and port.
+3. Connect to it from your PC, make a `kaijam` folder inside the `switch`
+   folder and copy `KaiJam.nro` into it, so it is
+   `sdmc:/switch/kaijam/KaiJam.nro`.
+4. Open hbmenu and select **KaiJam**.
+
+Settings are kept in `sdmc:/switch/kaijam/config/`.
+
+## Controls
+
+A ring marks one control. **Left** and **right** change it; **up** and
+**down** go to the next one. Everything can be touched too.
+
+| Button | Metronome | Tones | Tuner |
+|--------|-----------|-------|-------|
+| **A** | Start, stop (on the beats: how loud) | Play, stop | Freeze the reading |
+| **X** | Time signature, and back to the tempo | Instrument | Instrument |
+| **Y** | Tap the tempo | Sound | |
+| **L** / **R** | 10 beats per minute less, more | A4 | |
+| **B** | Back to the tempo | Back to the note | |
+| **−** | Start, stop | Metronome | Metronome |
+| **ZL** / **ZR** | Tabs | Tabs | Tabs |
+| **+** | Menu | Menu | Menu |
+
+Drag the tempo left or right to change it, and tap a beat to change its accent.
+
+## Known limitations
+
+- **The Tuner is for plucked strings.** The console cleans the microphone's
+  sound for voice chat and takes held sounds away, and no known call turns that
+  off: a bow, a wind instrument, a held voice or a tuning fork may not be read.
+- The lowest strings come in faint. Choose the string instead of *Auto*, and
+  play near the console. Notes under 35 Hz aren't read.
+- **The console's speaker hardly gives notes under about 100 Hz** with a pure
+  sound, and may give those up to 450 Hz faintly. *Automatic*, or headphones.
+- Bluetooth headphones and TVs sound late. Set **Delay of the beat's light**.
+- With HOME pressed the console pauses KaiJam, which closes the microphone when
+  it comes back.
+- KaiJam doesn't look for new versions of itself.
+
+## Documentation
+
+- [Building](docs/building.md)
+- [Security and privacy](SECURITY.md)
+- [Legal notice and licenses](docs/legal.md)
 
 ## License
 
-[MIT](LICENSE). Third-party parts: [third_party/VERSIONS.md](third_party/VERSIONS.md).
-Not affiliated with Nintendo or any maker of instruments. The software comes
-without warranty; running homebrew is at your own risk.
+KaiJam is released under the [MIT License](LICENSE). Copyright (c) 2026
+Mizuiro. It uses stb, Mesa, zlib, libounce and the Noto Sans font; the full
+list is in [docs/legal.md](docs/legal.md#licenses).

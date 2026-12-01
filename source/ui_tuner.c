@@ -40,6 +40,8 @@ static void drawStrings(const App *app)
     if (t.count == 0)
         return;
     int cells = t.count + 1, w = (STRINGS_W - t.count * STRING_GAP) / cells;
+    if (app->tuner_focus == TUNER_STRINGS)
+        uiFocusRing(STRINGS_X - 4, TOP_Y - 4, STRINGS_W + 8, STEPPER_H + 8, 14);
     uiChip(STRINGS_X, TOP_Y, w, STEPPER_H, T("Auto"), app->tuner_string == TUNER_AUTO, HIT_TUNER_STRING, TUNER_AUTO);
     char name[16];
     for (int i = 0; i < t.count; i++) {
@@ -148,7 +150,8 @@ static void drawAction(const App *app)
 
 void uiDrawTuner(const App *app)
 {
-    uiStepper(MARGIN, TOP_Y, INSTRUMENT_W, "X", T("Instrument"), instrumentName(app->config.instrument), HIT_INSTRUMENT, 1);
+    uiStepper(app->tuner_focus == TUNER_INSTRUMENT, MARGIN, TOP_Y, INSTRUMENT_W, "X", T("Instrument"),
+              instrumentName(app->config.instrument), HIT_INSTRUMENT, 1);
     drawStrings(app);
     drawMicrophone(app);
     drawNote(app);
