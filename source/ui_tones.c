@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "drone.h"
 #include "lang.h"
 #include "ui.h"
 #include "ui_buttons.h"
@@ -36,7 +37,26 @@ static void drawWheel(const App *app)
     }
 }
 
-// In the wheel's middle: the note, its frequency, and play or stop.
+// Under the note: its frequency, or the drone's other notes.
+static void drawChordNotes(const App *app, char *text, size_t size)
+{
+    const Config *c = &app->config;
+    int notes[DRONE_NOTES_MAX];
+    int count = droneNotes(c->tone_chord, c->tone_note, notes);
+    if (count == 1) {
+        snprintf(text, size, "%.2f Hz", tuningHz(c->tone_note, c->a4, c->calibration));
+        return;
+    }
+    size_t used = 0;
+    text[0] = '\0';
+    for (int i = 0; i < count && used < size; i++) {
+        char name[16];
+        tuningNoteName(notes[i], c->note_names, true, name, sizeof(name));
+        used += (size_t)snprintf(text + used, size - used, i ? " + %s" : "%s", name);
+    }
+}
+
+// In the wheel's middle: the note, its frequency (or its chord), and play or stop.
 static void drawPlay(const App *app)
 {
     const Config *c = &app->config;
@@ -52,7 +72,7 @@ static void drawPlay(const App *app)
     fontDrawCentered(FONT_BOLD, 64, x, y - 46, text, COLOR_TEXT);
     gfxFillTriangleLeft(WHEEL_X - 128, WHEEL_Y - 58, 14, 24, COLOR_DIM);
     gfxFillTriangleRight(WHEEL_X + 114, WHEEL_Y - 58, 14, 24, COLOR_DIM);
-    snprintf(text, sizeof(text), "%.2f Hz", tuningHz(c->tone_note, c->a4, c->calibration));
+    drawChordNotes(app, text, sizeof(text));
     fontDrawCentered(FONT_REGULAR, 22, x, y + 14, text, COLOR_DIM);
     if (app->tone_on)
         gfxFillRoundRect(WHEEL_X - 18, WHEEL_Y + 54, 36, 36, 5, COLOR_ACCENT);
@@ -128,6 +148,7 @@ void uiDrawTones(const App *app)
     snprintf(text, sizeof(text), "%d", c->tone_note / 12 - 1);
     y = drawStepper(app, TONES_OCTAVE, y, "", T("Octave"), text, HIT_OCTAVE);
     y = drawStepper(app, TONES_SOUND, y, "Y", T("Sound"), soundName(c->tone_sound), HIT_WAVE);
+    y = drawStepper(app, TONES_CHORD, y, "", T("Drone"), droneName(c->tone_chord), HIT_CHORD);
     snprintf(text, sizeof(text), "%d Hz", c->a4);
     y = drawStepper(app, TONES_A4, y, "L R", T("A4"), text, HIT_A4);
     drawHints(app, y + 8);

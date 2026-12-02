@@ -163,6 +163,7 @@ void voiceTone(Voice *v, int id, int wave, double hz)
     v->blend = v->blend_to = synthBlend(hz);
     v->even = v->even_to = evenFor(hz);
     v->target = 1.0f;
+    v->share = 1.0f;
     v->step = v->step_to = hz / SYNTH_RATE;
     v->overtone = FORK_OVERTONE_LEVEL;
     v->strike_decay = decayOf(FORK_SECONDS);

@@ -79,6 +79,7 @@ typedef struct {
 
     int tone_note;              // MIDI.
     int tone_sound;             // ToneSound.
+    int tone_chord;             // DroneChord: the note alone, with its fifth, or a chord.
     bool mic_asked;             // The Tuner's notice about the microphone was accepted.
 
     bool update_check;          // Asks GitHub once a day for a newer KaiJam.

@@ -806,3 +806,18 @@ A bar of clicks before the metronome starts, and before a tone of Tones sounds.
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 スピードトレーナー、ひとりでテンポを保つための無音小節、カウントイン。
+
+Drone
+ドローン
+
+Note alone
+単音
+
+Root and fifth
+根音と5度
+
+Major chord
+メジャーコード
+
+Minor chord
+マイナーコード

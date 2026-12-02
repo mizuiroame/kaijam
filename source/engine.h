@@ -17,6 +17,7 @@
 #define ENGINE_VOICES 32
 #define ENGINE_QUEUE 128  // Commands waiting, from each thread.
 #define ENGINE_PULSES 256  // Pulses the app hasn't taken.
+#define ENGINE_COUNT_TONES 4  // Tones that can wait for one count-in (a chord).
 
 typedef enum {
     ENGINE_FROM_APP,
@@ -46,6 +47,7 @@ typedef struct {
     int kind;    // ClickKind or ToneWave.
     int accent;  // METER_*.
     float value;
+    float level;  // A tone's, of a chord: 0 is 1 (alone).
     MetroBar bar;
     MetroPractice practice;
 } EngineCommand;
@@ -59,7 +61,8 @@ typedef struct {
     float left_over;                // What a voice cut short was worth, fading out.
     uint64_t next_age;
     bool count_only;                // The metronome plays only a count-in, for
-    EngineCommand count_tone;       // this tone to start when it ends.
+    EngineCommand count_tones[ENGINE_COUNT_TONES];  // these tones to start when it ends.
+    int count_tones_n;
 
     EngineCommand command_items[ENGINE_SOURCES][ENGINE_QUEUE];
     Spsc commands[ENGINE_SOURCES];

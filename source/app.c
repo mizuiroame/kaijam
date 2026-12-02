@@ -161,7 +161,8 @@ static void tapNotes(App *app, const HitRegion *r, uint64_t now_ns)
         HitKind kind;
         TonesControl control;
     } FOCUS[] = {{HIT_NOTE, TONES_NOTE}, {HIT_NOTE_STEP, TONES_NOTE}, {HIT_OCTAVE, TONES_OCTAVE}, {HIT_STRING, TONES_STRINGS},
-                 {HIT_CUSTOM_NOTE, TONES_STRING_NOTE}, {HIT_WAVE, TONES_SOUND}, {HIT_A4, TONES_A4}};
+                 {HIT_CUSTOM_NOTE, TONES_STRING_NOTE}, {HIT_WAVE, TONES_SOUND}, {HIT_CHORD, TONES_CHORD},
+                 {HIT_A4, TONES_A4}};
     for (size_t i = 0; i < sizeof(FOCUS) / sizeof(FOCUS[0]); i++)
         if (FOCUS[i].kind == r->kind)
             app->tones_focus = FOCUS[i].control;
@@ -189,6 +190,7 @@ static void tapNotes(App *app, const HitRegion *r, uint64_t now_ns)
     case HIT_CUSTOM_NOTE: appCustomNote(app, r->arg, now_ns); break;
     case HIT_TONE_PLAY: appToneToggle(app); break;
     case HIT_WAVE: appToneSound(app, r->arg, now_ns); break;
+    case HIT_CHORD: appToneChord(app, r->arg, now_ns); break;
     case HIT_A4: appSetA4(app, app->config.a4 + r->arg, now_ns); break;
     default: break;
     }

@@ -806,3 +806,18 @@ Um compasso de cliques antes de o metrônomo começar e antes de um tom de Tons 
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 O tempo crescente, compassos mudos para manter o andamento sozinho, e a contagem.
+
+Drone
+Bordão
+
+Note alone
+Nota só
+
+Root and fifth
+Tônica e quinta
+
+Major chord
+Acorde maior
+
+Minor chord
+Acorde menor

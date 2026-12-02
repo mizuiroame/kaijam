@@ -30,6 +30,7 @@ typedef enum {
     HIT_CUSTOM_NOTE,   // arg: semitones for the chosen string of My tuning.
     HIT_TONE_PLAY,
     HIT_WAVE,          // arg: -1 or 1.
+    HIT_CHORD,         // arg: -1 or 1.
     HIT_A4,            // arg: hertz to add.
     HIT_INSTRUMENT,    // arg: -1 or 1. In the Tuner too.
     // The tuner.

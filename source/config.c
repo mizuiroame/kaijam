@@ -8,6 +8,7 @@
 #include <sys/stat.h>
 
 #include "background.h"
+#include "drone.h"
 #include "metronome.h"
 #include "synth.h"
 #include "theme.h"
@@ -52,6 +53,7 @@ static const IntKey INTS[] = {
     {"count_in", offsetof(Config, count_in), 0, 1},
     {"tone_note", offsetof(Config, tone_note), TUNING_NOTE_MIN, TUNING_NOTE_MAX},
     {"tone_sound", offsetof(Config, tone_sound), 0, TONE_SOUND_COUNT - 1},
+    {"tone_chord", offsetof(Config, tone_chord), 0, DRONE_CHORDS - 1},
 };
 #define INT_COUNT (sizeof(INTS) / sizeof(INTS[0]))
 

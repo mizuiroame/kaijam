@@ -47,3 +47,6 @@ void previewPractice(void);
 
 // preview_setups.c
 void previewSetups(void);
+
+// preview_drone.c
+void previewDrone(void);

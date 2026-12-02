@@ -806,3 +806,18 @@ Una battuta di clic prima che parta il metronomo e prima che suoni un suono di T
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 Il tempo crescente, battute mute per tenere il tempo da soli, e un conteggio iniziale.
+
+Drone
+Bordone
+
+Note alone
+Nota sola
+
+Root and fifth
+Fondamentale e quinta
+
+Major chord
+Accordo maggiore
+
+Minor chord
+Accordo minore

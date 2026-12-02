@@ -11,6 +11,7 @@
 
 #include "app.h"
 #include "buttons.h"
+#include "drone.h"
 #include "font.h"
 #include "gfx.h"
 #include "lang.h"
@@ -421,25 +422,25 @@ static void tonesScenes(void)
 }
 
 // What sounds is what the screen says, after any buttons and touches: one
-// held voice, its wave and its frequency, and as loud as a tone must be.
+// held voice for each of the drone's notes, its wave and its frequency.
 static void toneAgrees(const char *what, int step)
 {
-    const Voice *held = NULL;
-    int count = 0;
+    const Config *c = &g_app.config;
+    int notes[DRONE_NOTES_MAX];
+    int want = g_app.tone_on ? droneNotes(c->tone_chord, c->tone_note, notes) : 0, count = 0;
+    bool right = true;
     for (int i = 0; i < ENGINE_VOICES; i++) {
         const Voice *v = &g_engine.voices[i];
-        if (v->type == VOICE_TONE && !v->releasing) {
-            held = v;
-            count++;
-        }
+        if (v->type != VOICE_TONE || v->releasing)
+            continue;
+        int part = v->id - TONE_ID;
+        count++;
+        right = right && part >= 0 && part < want && v->wave == appToneWaveNow(&g_app) &&
+                fabs(v->step_to * ENGINE_RATE / tuningHz(notes[part], c->a4, c->calibration) - 1) < 1e-5;
     }
-    double hz = tuningHz(g_app.config.tone_note, g_app.config.a4, g_app.config.calibration);
-    bool right = count == (g_app.tone_on ? 1 : 0);
-    if (right && held)
-        right = held->wave == appToneWaveNow(&g_app) && fabs(held->step_to * ENGINE_RATE / hz - 1) < 1e-5;
     char text[96];
-    snprintf(text, sizeof(text), "%s, step %d, note %d", what, step, g_app.config.tone_note);
-    expect(right, text);
+    snprintf(text, sizeof(text), "%s, step %d, note %d", what, step, c->tone_note);
+    expect(right && count == want, text);
 }
 
 static void toneFuzz(void)
@@ -452,10 +453,11 @@ static void toneFuzz(void)
         if (rand() % 2) {
             press(BUTTONS[rand() % 10]);
         } else {
-            static const HitKind KINDS[] = {HIT_NOTE, HIT_OCTAVE, HIT_STRING, HIT_TONE_PLAY, HIT_WAVE, HIT_INSTRUMENT};
+            static const HitKind KINDS[] = {HIT_NOTE, HIT_OCTAVE, HIT_STRING, HIT_TONE_PLAY, HIT_WAVE, HIT_INSTRUMENT,
+                                             HIT_CHORD};
             if (step % 20 == 0)
                 draw();
-            int kind = KINDS[rand() % 6];
+            int kind = KINDS[rand() % 7];
             for (int i = rand() % (uiHitCount() + 1); i < uiHitCount(); i++) {
                 const HitRegion *r = uiHitAt(i);
                 if (r->kind == (HitKind)kind) {
@@ -668,6 +670,7 @@ int main(int argc, char **argv)
     settingsScenes();
     previewPractice();
     previewSetups();
+    previewDrone();
     saveFlow();
     fontExit();
     printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);

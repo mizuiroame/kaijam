@@ -806,3 +806,18 @@ Une mesure de clics avant que le métronome démarre et avant qu’un son de Ton
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 Le tempo croissant, des mesures muettes pour garder le tempo seul, et un décompte.
+
+Drone
+Bourdon
+
+Note alone
+Note seule
+
+Root and fifth
+Fondamentale et quinte
+
+Major chord
+Accord majeur
+
+Minor chord
+Accord mineur

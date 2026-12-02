@@ -806,3 +806,18 @@ Ein Takt Klicks, bevor das Metronom startet und bevor ein Ton in Töne erklingt.
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 Der Tempotrainer, stumme Takte, um das Tempo allein zu halten, und Einzählen.
+
+Drone
+Bordun
+
+Note alone
+Nur der Ton
+
+Root and fifth
+Grundton und Quinte
+
+Major chord
+Durakkord
+
+Minor chord
+Mollakkord

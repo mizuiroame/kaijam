@@ -806,3 +806,18 @@ A bar of clicks before the metronome starts, and before a tone of Tones sounds.
 
 The speed trainer, silent bars to keep the time alone, and a count-in.
 速度训练、独自保持节奏的静音小节，以及预备拍。
+
+Drone
+持续音
+
+Note alone
+单音
+
+Root and fifth
+根音和五度
+
+Major chord
+大三和弦
+
+Minor chord
+小三和弦

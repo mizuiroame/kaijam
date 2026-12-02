@@ -37,7 +37,7 @@ bool engineNextPulse(Engine *e, MetroPulse *out)
 
 static float voiceGain(const Engine *e, const Voice *v)
 {
-    return v->type == VOICE_TONE ? TONE_LEVEL * e->tone_now : CLICK_LEVEL * e->click_now;
+    return v->type == VOICE_TONE ? TONE_LEVEL * v->share * e->tone_now : CLICK_LEVEL * e->click_now;
 }
 
 // A voice for a new sound: one that's off, else the oldest one fading or
@@ -73,15 +73,18 @@ static void toneOn(Engine *e, const EngineCommand *c)
 {
     if (!(c->value > 0.0f) || c->value >= ENGINE_RATE / 2.0f)
         return;
+    float level = c->level > 0.0f && c->level <= 1.0f ? c->level : 1.0f;
     Voice *v = findTone(e, c->id);
     if (v && v->wave == c->kind && voiceCanRetune(v, c->value)) {
         voiceRetune(v, c->value);
+        v->share = level;
         return;
     }
     if (v)
         voiceRelease(v);  // Another sound: one fades out as the other comes in.
     v = takeVoice(e);
     voiceTone(v, c->id, c->kind, c->value);
+    v->share = level;
     v->age = ++e->next_age;
 }
 
@@ -94,19 +97,38 @@ static void click(Engine *e, int kind, int accent, bool sub)
     v->age = ++e->next_age;
 }
 
-// A tone after a bar of clicks; if the metronome plays already, now.
+// The waiting tone with this id, or NULL.
+static EngineCommand *waiting(Engine *e, int id)
+{
+    for (int i = 0; e->count_only && i < e->count_tones_n; i++)
+        if (e->count_tones[i].id == id)
+            return &e->count_tones[i];
+    return NULL;
+}
+
+// A tone after a bar of clicks; if the metronome plays already, now. The
+// notes of a chord sent one after another all wait for the same bar.
 static void countIn(Engine *e, const EngineCommand *c)
 {
     if (e->metronome.running && !e->count_only) {
         toneOn(e, c);
         return;
     }
-    e->count_tone = *c;
-    e->count_only = true;
-    metroStartCountIn(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed), 1);
+    EngineCommand *same = waiting(e, c->id);
+    if (same) {
+        *same = *c;
+        return;
+    }
+    if (!e->count_only) {
+        e->count_tones_n = 0;
+        e->count_only = true;
+        metroStartCountIn(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed), 1);
+    }
+    if (e->count_tones_n < ENGINE_COUNT_TONES)
+        e->count_tones[e->count_tones_n++] = *c;
 }
 
-// The tone waiting comes now, and the metronome stops unless asked to go on.
+// The tones waiting come now, and the metronome stops unless asked to go on.
 static void endCountIn(Engine *e, bool keep_metronome)
 {
     if (!e->count_only)
@@ -114,14 +136,20 @@ static void endCountIn(Engine *e, bool keep_metronome)
     e->count_only = false;
     if (!keep_metronome)
         metroStop(&e->metronome);
-    toneOn(e, &e->count_tone);
+    for (int i = 0; i < e->count_tones_n; i++)
+        toneOn(e, &e->count_tones[i]);
+    e->count_tones_n = 0;
 }
 
 static void toneOff(Engine *e, int id)
 {
-    if (e->count_only && e->count_tone.id == id) {  // Stopped before it began.
-        e->count_only = false;
-        metroStop(&e->metronome);
+    EngineCommand *same = waiting(e, id);
+    if (same) {  // Stopped before it began; the count-in ends with the last one.
+        *same = e->count_tones[--e->count_tones_n];
+        if (e->count_tones_n == 0) {
+            e->count_only = false;
+            metroStop(&e->metronome);
+        }
         return;
     }
     Voice *v = findTone(e, id);
@@ -131,8 +159,9 @@ static void toneOff(Engine *e, int id)
 
 static void toneOnOrWaiting(Engine *e, const EngineCommand *c)
 {
-    if (e->count_only && e->count_tone.id == c->id)
-        e->count_tone = *c;  // Retuned while it counts in.
+    EngineCommand *same = waiting(e, c->id);
+    if (same)
+        *same = *c;  // Retuned while it counts in.
     else
         toneOn(e, c);
 }

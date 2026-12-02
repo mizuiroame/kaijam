@@ -4,6 +4,7 @@
 
 #include "app.h"
 #include "buttons.h"
+#include "drone.h"
 
 #define OCTAVE 12
 #define HARDLY_HZ 100.0     // Under this the console's speaker hardly gave a pure tone,
@@ -48,18 +49,41 @@ ToneReach appToneReach(const App *app)
     return hz < HARDLY_HZ ? REACH_HARDLY : REACH_FAINT;
 }
 
-void appToneSync(App *app)
+// Each note of the drone as type (on, or after a count-in); the ids it doesn't use, off.
+static void sendDrone(App *app, EngineCommandType type)
 {
     const Config *c = &app->config;
+    int notes[DRONE_NOTES_MAX];
+    int count = droneNotes(c->tone_chord, c->tone_note, notes);
+    for (int i = 0; i < DRONE_NOTES_MAX; i++) {
+        if (i >= count) {
+            send(app, (EngineCommand){.type = ENGINE_TONE_OFF, .id = TONE_ID + i});
+            continue;
+        }
+        send(app, (EngineCommand){.type = type, .id = TONE_ID + i, .kind = appToneWaveNow(app),
+                                  .value = (float)tuningHz(notes[i], c->a4, c->calibration),
+                                  .level = droneLevel(count)});
+    }
+}
+
+void appToneSync(App *app)
+{
     if (app->tone_on)
-        send(app, (EngineCommand){.type = ENGINE_TONE_ON, .id = TONE_ID, .kind = appToneWaveNow(app),
-                                  .value = (float)tuningHz(c->tone_note, c->a4, c->calibration)});
+        sendDrone(app, ENGINE_TONE_ON);
 }
 
 void appToneStop(App *app)
 {
     app->tone_on = false;
-    send(app, (EngineCommand){.type = ENGINE_TONE_OFF, .id = TONE_ID});
+    for (int i = 0; i < DRONE_NOTES_MAX; i++)
+        send(app, (EngineCommand){.type = ENGINE_TONE_OFF, .id = TONE_ID + i});
+}
+
+void appToneChord(App *app, int delta, uint64_t now_ns)
+{
+    app->config.tone_chord = (app->config.tone_chord + delta % DRONE_CHORDS + DRONE_CHORDS) % DRONE_CHORDS;
+    appToneSync(app);
+    appChanged(app, now_ns);
 }
 
 void appToneToggle(App *app)
@@ -69,12 +93,8 @@ void appToneToggle(App *app)
         return;
     }
     app->tone_on = true;
-    const Config *c = &app->config;
-    if (c->count_in)  // A bar of the metronome first; the engine starts the tone at its end.
-        send(app, (EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = TONE_ID, .kind = appToneWaveNow(app),
-                                  .value = (float)tuningHz(c->tone_note, c->a4, c->calibration)});
-    else
-        appToneSync(app);
+    // With a count-in, a bar of the metronome first; the engine starts the drone at its end.
+    sendDrone(app, app->config.count_in ? ENGINE_TONE_COUNT_IN : ENGINE_TONE_ON);
 }
 
 void appToneSetNote(App *app, int note, uint64_t now_ns)
@@ -176,6 +196,7 @@ static void change(App *app, int delta, uint64_t now_ns)
     case TONES_STRING_NOTE: appCustomNote(app, delta, now_ns); break;
     case TONES_OCTAVE: stepOctave(app, delta, now_ns); break;
     case TONES_SOUND: appToneSound(app, delta, now_ns); break;
+    case TONES_CHORD: appToneChord(app, delta, now_ns); break;
     case TONES_A4: appSetA4(app, app->config.a4 + delta, now_ns); break;
     default: appToneSetNote(app, app->config.tone_note + delta, now_ns); break;
     }

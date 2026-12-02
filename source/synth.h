@@ -47,6 +47,7 @@ typedef struct {
     float blend, blend_to;  // Of the blend: how much of it is full,
     float even, even_to;    // and what makes it as loud as the others; each moves to its _to.
     float gain;           // A tone's envelope; it moves to target by steps.
+    float share;          // A tone's share of a chord (1 alone).
     float target;
     double phase, step;   // In turns; step moves to step_to.
     double step_to;

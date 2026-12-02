@@ -76,6 +76,7 @@ typedef enum {
     TONES_STRING_NOTE,  // Of My tuning.
     TONES_OCTAVE,
     TONES_SOUND,
+    TONES_CHORD,        // The drone: the note alone, with its fifth, or a chord.
     TONES_A4,
     TONES_CONTROLS,
 } TonesControl;
@@ -104,7 +105,7 @@ typedef enum {
 } ToneReach;
 
 #define CONFIG_FOLDER_MAX 512
-#define TONE_ID 1                       // The engine's id for the Tones tab's tone.
+#define TONE_ID 1                       // The engine's id for the Tones tab's tone (and the next ones, a chord's).
 #define TUNER_AUTO -1                   // No string chosen: any of the instrument's (or any note).
 #define MIC_SETTLE_NS 300000000ull      // In the Tuner this long before the microphone opens.
 #define SAVE_AFTER_NS 1500000000ull     // Settings are saved this long after the last change.
@@ -224,6 +225,7 @@ int appToneWaveNow(const App *app);
 // How the console's speaker gives it, by its note and its sound.
 ToneReach appToneReach(const App *app);
 void appToneSound(App *app, int delta, uint64_t now_ns);
+void appToneChord(App *app, int delta, uint64_t now_ns);
 void appSetA4(App *app, int a4, uint64_t now_ns);
 void appSetInstrument(App *app, int delta, uint64_t now_ns);
 // The chosen string of My tuning, a semitone up or down. False if there's none.
