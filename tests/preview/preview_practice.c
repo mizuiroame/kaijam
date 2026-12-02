@@ -1,6 +1,6 @@
 // The preview's practice: the Metronome tab's Practice control and the
 // Settings page Practice, each by button and by touch, and the speed trainer
-// heard climbing while it plays.
+// heard climbing while it plays, and silent bars.
 #include <stdio.h>
 #include <string.h>
 
@@ -9,13 +9,19 @@
 #include "preview.h"
 #include "stubs.h"
 
-// The tempo the beat light has now: the one heard.
-static int heardBpm(void)
+// The beat the light has now: the one heard.
+static BeatShown heard(void)
 {
     g_stub_clock.frame = atomic_load(&g_engine.frame) - 480 * 3;
     g_stub_clock.tick_ns = g_now;
-    BeatShown shown;
-    return appMetroBeat(&g_app, g_now, &shown) ? shown.bpm : 0;
+    BeatShown shown = {0};
+    appMetroBeat(&g_app, g_now, &shown);
+    return shown;
+}
+
+static int heardBpm(void)
+{
+    return heard().bpm;
 }
 
 static void trainerFlow(void)
@@ -51,6 +57,33 @@ static void trainerFlow(void)
     g_app.metro_focus = METRO_TEMPO;
 }
 
+static void silentFlow(void)
+{
+    g_app.metro_focus = METRO_PRACTICE;
+    press(HidNpadButton_Right);
+    press(HidNpadButton_Right);
+    expect(practiceMode(&g_app.config) == PRACTICE_MUTED, "right twice: silent bars");
+    g_app.config.mute_play = 1;
+    g_app.config.mute_bars = 1;
+    appMetroSync(&g_app);
+    render("metronome_silent_set");
+    press(HidNpadButton_A);
+    frames(100);  // 1 s: the first bar (2 s at 120) has clicks.
+    expect(!heard().muted, "the first bar sounds");
+    frames(200);  // 3 s: the second is silent.
+    expect(heard().muted && g_app.metro_on, "the second is silent, and it goes on");
+    render("metronome_silent_playing");
+    frames(200);  // 5 s: the third sounds again.
+    expect(!heard().muted, "the third sounds again");
+    press(HidNpadButton_A);
+    press(HidNpadButton_Right);
+    expect(practiceMode(&g_app.config) == PRACTICE_BOTH, "then both");
+    render("metronome_practice_both");
+    press(HidNpadButton_Right);
+    expect(practiceMode(&g_app.config) == PRACTICE_OFF, "and off again");
+    g_app.metro_focus = METRO_TEMPO;
+}
+
 static void settingsFlow(void)
 {
     press(HidNpadButton_Plus);
@@ -72,5 +105,6 @@ static void settingsFlow(void)
 void previewPractice(void)
 {
     trainerFlow();
+    silentFlow();
     settingsFlow();
 }

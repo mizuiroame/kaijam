@@ -18,6 +18,7 @@
 #define VOLUME_STEP 5
 #define PRACTICE_STEP_MAX 20   // The speed trainer's step, in beats per minute,
 #define PRACTICE_EVERY_MAX 16  // and the bars between steps.
+#define PRACTICE_BARS_MAX 16   // Silent bars: those played, and those silent.
 
 typedef enum {
     LATENCY_LOW,   // 3 buffers of 10 ms.
@@ -72,6 +73,8 @@ typedef struct {
     // Practice (practice.h): the speed trainer.
     int trainer_on;             // 0 or 1.
     int trainer_to, trainer_step, trainer_every;  // Beats per minute, beats per minute, bars.
+    int mute_on;                // Silent bars: 0 or 1.
+    int mute_play, mute_bars;   // Bars played, then bars silent.
 
     int tone_note;              // MIDI.
     int tone_sound;             // ToneSound.

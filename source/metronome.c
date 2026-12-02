@@ -51,6 +51,14 @@ int metroTrainerBpm(int start, const MetroPractice *p, int32_t bar_number)
     return moved >= start - to ? to : start - (int)moved;
 }
 
+bool metroBarMuted(const MetroPractice *p, int32_t bar_number)
+{
+    if (p->mute <= 0 || bar_number < 0)
+        return false;
+    int play = p->play > 0 ? p->play : 1;
+    return bar_number % (play + p->mute) >= play;
+}
+
 void metroInit(Metronome *m)
 {
     memset(m, 0, sizeof(*m));
@@ -125,7 +133,7 @@ bool metroNext(Metronome *m, uint64_t until, MetroPulse *out)
     *out = (MetroPulse){.frame = frame, .beat = (uint8_t)m->beat, .sub = (uint8_t)m->sub,
                         .accent = m->bar.accents[m->beat], .beats = (uint8_t)m->bar.beats,
                         .subdivision = (uint8_t)m->bar.subdivision, .bpm = (uint16_t)m->bpm,
-                        .bar_number = m->bar_number};
+                        .bar_number = m->bar_number, .muted = metroBarMuted(&m->practice, m->bar_number)};
     m->n++;
     if (++m->sub >= m->bar.subdivision) {
         m->sub = 0;

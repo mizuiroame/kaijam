@@ -122,6 +122,8 @@ static void drawBeats(const App *app, uint64_t now_ns)
                       lit && shown.sub == s ? COLOR_ACCENT : COLOR_SURFACE_HI);
     if (app->metro_focus == METRO_ACCENTS)
         uiCenteredClipped(FONT_REGULAR, 18, TEMPO_X, SUB_Y + 22, BEATS_W, T("A changes how loud this beat is"), COLOR_DIM);
+    else if (lit && shown.muted)
+        uiCenteredClipped(FONT_BOLD, 20, TEMPO_X, SUB_Y + 22, BEATS_W, T("Silent bar: keep the time"), COLOR_ACCENT);
 }
 
 // One of the signature's numbers, between its arrows; a tap on either side steps it.
@@ -169,19 +171,21 @@ static void drawSteppers(const App *app)
 }
 
 // While it plays: the bar it's in and the time since Start, for practice;
-// and where the speed trainer goes, if it's on.
+// and where the speed trainer goes, or how silent bars go, if they are on.
 static void drawPractice(const App *app, uint64_t now_ns)
 {
-    char text[192] = "", trainer[96] = "";
+    char text[192] = "", plan[96] = "";
     if (app->config.trainer_on)
-        snprintf(trainer, sizeof(trainer), T("Speed trainer: up to %d bpm"), app->config.trainer_to);
+        snprintf(plan, sizeof(plan), T("Speed trainer: up to %d bpm"), app->config.trainer_to);
+    else if (app->config.mute_on)
+        snprintf(plan, sizeof(plan), T("Bars: %d played, %d silent"), app->config.mute_play, app->config.mute_bars);
     if (app->metro_on && app->metro_started_ns && app->metro_bars >= 1) {
         unsigned seconds = (unsigned)((now_ns - app->metro_started_ns) / 1000000000ull);
         snprintf(text, sizeof(text), T("Bar %d  ·  %u:%02u"), app->metro_bars, seconds / 60, seconds % 60);
     }
-    if (trainer[0]) {
+    if (plan[0]) {
         size_t used = strlen(text);
-        snprintf(text + used, sizeof(text) - used, "%s%s", used ? "  ·  " : "", trainer);
+        snprintf(text + used, sizeof(text) - used, "%s%s", used ? "  ·  " : "", plan);
     }
     if (text[0])
         uiCenteredClipped(FONT_REGULAR, 20, TEMPO_X, PRACTICE_Y, BEATS_W, text, COLOR_DIM);

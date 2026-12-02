@@ -699,9 +699,6 @@ Cada compasso
 Every %d bars
 A cada %d compassos
 
-The speed trainer: the tempo goes up by itself as you play.
-Tempo crescente: o andamento sobe sozinho enquanto você toca.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 Começa no andamento escolhido e sobe um passo a cada poucos compassos. Também na aba Metrônomo.
 
@@ -713,3 +710,33 @@ Batidas por minuto somadas a cada vez.
 
 Bars at each tempo before the next step.
 Compassos em cada andamento antes do próximo passo.
+
+Silent bars
+Compassos mudos
+
+Both
+Ambos
+
+Silent bar: keep the time
+Compasso mudo: mantenha o andamento
+
+The speed trainer, and silent bars to keep the time alone.
+O tempo crescente, e compassos mudos para manter o andamento sozinho.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+Toca alguns compassos e deixa outros mudos: mantenha o andamento sozinho. Também na aba Metrônomo.
+
+Bars with clicks before the silent ones.
+Compassos com clique antes dos mudos.
+
+Bars without clicks. The beats still light up.
+Compassos sem clique. Os tempos continuam acendendo.
+
+Bars played
+Compassos com clique
+
+Bars silent
+Compassos sem clique
+
+Bars: %d played, %d silent
+Compassos: com clique %d, mudos %d

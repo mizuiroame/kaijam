@@ -29,6 +29,7 @@ typedef struct {
     uint8_t beats, subdivision;  // The bar's and the beat's, as it was played.
     uint16_t bpm;
     int32_t bar_number;  // Since Start, from 0.
+    bool muted;          // Of a silent bar: no click, but the light goes on.
 } MetroPulse;
 
 typedef struct {
@@ -41,6 +42,7 @@ typedef struct {
     int to;      // Speed trainer: the tempo it goes to; 0 is off.
     int step;    // Beats per minute each time,
     int every;   // every so many bars.
+    int play, mute;  // Silent bars: play so many, then so many silent; mute 0 is off.
 } MetroPractice;
 
 typedef struct {
@@ -67,6 +69,9 @@ uint32_t metroInterval(int bpm, int subdivision);
 
 // The tempo bar_number has with the trainer, from start: within what there is.
 int metroTrainerBpm(int start, const MetroPractice *p, int32_t bar_number);
+
+// True for a silent bar.
+bool metroBarMuted(const MetroPractice *p, int32_t bar_number);
 
 void metroInit(Metronome *m);
 void metroSetBpm(Metronome *m, int bpm);

@@ -699,9 +699,6 @@ Cada compás
 Every %d bars
 Cada %d compases
 
-The speed trainer: the tempo goes up by itself as you play.
-Tempo creciente: el tempo sube solo mientras tocas.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 Empieza en el tempo elegido y sube un paso cada pocos compases. También en la pestaña Metrónomo.
 
@@ -713,3 +710,33 @@ Pulsos por minuto que suma cada vez.
 
 Bars at each tempo before the next step.
 Compases en cada tempo antes del siguiente paso.
+
+Silent bars
+Compases mudos
+
+Both
+Ambos
+
+Silent bar: keep the time
+Compás mudo: mantén el tempo
+
+The speed trainer, and silent bars to keep the time alone.
+El tempo creciente, y compases mudos para mantener el tempo solo.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+Suena unos compases y calla otros: mantén el tempo solo. También en la pestaña Metrónomo.
+
+Bars with clicks before the silent ones.
+Compases con clic antes de los mudos.
+
+Bars without clicks. The beats still light up.
+Compases sin clic. Los tiempos se siguen iluminando.
+
+Bars played
+Compases que suenan
+
+Bars silent
+Compases que callan
+
+Bars: %d played, %d silent
+Compases: con clic %d, mudos %d

@@ -6,6 +6,7 @@
 
 #include "check.h"
 #include "config.h"
+#include "engine.h"
 #include "metronome.h"
 #include "practice.h"
 #include "settings.h"
@@ -154,7 +155,23 @@ static void testPracticeSettings(void)
     practiceStepMode(&c, -1);
     CHECK(practiceMode(&c) == PRACTICE_OFF && !c.trainer_on && practiceOf(&c).to == 0);
     practiceStepMode(&c, -1);  // Around.
-    CHECK(practiceMode(&c) == PRACTICE_MODES - 1);
+    CHECK(practiceMode(&c) == PRACTICE_BOTH && c.trainer_on && c.mute_on);
+    practiceStepMode(&c, -1);
+    CHECK(practiceMode(&c) == PRACTICE_MUTED && !c.trainer_on && c.mute_on);
+    p = practiceOf(&c);
+    CHECK(p.to == 0 && p.play == c.mute_play && p.mute == c.mute_bars && p.mute > 0);
+    for (int i = 0; i < 100; i++) {
+        practiceChange(&c, SETTING_MUTE_PLAY, -1);
+        practiceChange(&c, SETTING_MUTE_SILENT, -1);
+    }
+    CHECK(c.mute_play == 1 && c.mute_bars == 1);
+    for (int i = 0; i < 100; i++) {
+        practiceChange(&c, SETTING_MUTE_PLAY, 1);
+        practiceChange(&c, SETTING_MUTE_SILENT, 1);
+    }
+    CHECK(c.mute_play == PRACTICE_BARS_MAX && c.mute_bars == PRACTICE_BARS_MAX);
+    practiceChange(&c, SETTING_MUTE, 1);
+    CHECK(!c.mute_on && practiceOf(&c).mute == 0);
     configDefaults(&c);
     int to = c.trainer_to;
     practiceChange(&c, SETTING_TRAINER_TO, 1);
@@ -186,6 +203,7 @@ static void testPracticeSettings(void)
     Config back;
     configLoad(&back, TMP_ROOT "/practice");
     CHECK(back.trainer_on == 1 && back.trainer_to == 185 && back.trainer_step == 3 && back.trainer_every == 6);
+    CHECK(back.mute_on == c.mute_on && back.mute_play == c.mute_play && back.mute_bars == c.mute_bars);
     char text[64];
     practiceValue(&c, SETTING_TRAINER_TO, text, sizeof(text));
     CHECK(strcmp(text, "185 bpm") == 0);
@@ -196,8 +214,75 @@ static void testPracticeSettings(void)
     CHECK(practiceModeName(PRACTICE_TRAINER)[0] && practiceModeName(PRACTICE_OFF)[0] && !practiceModeName(99)[0]);
 }
 
+static void testMutedBars(void)
+{
+    MetroPractice p = {.play = 3, .mute = 2};
+    bool want[] = {false, false, false, true, true, false, false, false, true, true};
+    bool right = true;
+    for (int bar = 0; bar < 10; bar++)
+        right = right && metroBarMuted(&p, bar) == want[bar];
+    CHECK(right);
+    CHECK(!metroBarMuted(&p, -1));  // A count-in sounds.
+    p.mute = 0;  // Off.
+    CHECK(!metroBarMuted(&p, 3) && !metroBarMuted(&p, 4));
+    p = (MetroPractice){.play = 0, .mute = 1};  // Nonsense: at least one bar played.
+    CHECK(!metroBarMuted(&p, 0) && metroBarMuted(&p, 1) && !metroBarMuted(&p, 2));
+    // On the timeline: every pulse of a silent bar says so, and the time goes on as ever.
+    Metronome m;
+    metroInit(&m);
+    MetroBar bar = {.beats = 3, .subdivision = 2, .accents = {3, 1, 1}};
+    metroSetBar(&m, &bar);
+    metroSetBpm(&m, 90);
+    p = (MetroPractice){.play = 1, .mute = 1};
+    metroSetPractice(&m, &p);
+    metroStart(&m, 500);
+    MetroPulse pulse;
+    long wrong = 0;
+    for (uint64_t n = 0; n < 6000; n++) {
+        if (!metroNext(&m, UINT64_MAX, &pulse))
+            wrong++;
+        bool silent = (n / 6) % 2 == 1;
+        if (pulse.muted != silent || pulse.frame != metroPulseFrame(500, n, 90, 2))
+            wrong++;
+    }
+    CHECK(wrong == 0);
+}
+
+// The engine: a silent bar makes no sound, and its pulses still reach the light.
+static void testMutedSound(void)
+{
+    static Engine e;
+    static int16_t out[48000 * 2 * 4];
+    engineInit(&e);
+    EngineCommand c = {.type = ENGINE_METRO_BAR, .bar = {.beats = 2, .subdivision = 1, .accents = {3, 1}}};
+    CHECK(engineSend(&e, ENGINE_FROM_APP, &c));
+    c = (EngineCommand){.type = ENGINE_METRO_BPM, .id = 120};  // A bar a second.
+    CHECK(engineSend(&e, ENGINE_FROM_APP, &c));
+    c = (EngineCommand){.type = ENGINE_METRO_PRACTICE, .practice = {.play = 1, .mute = 1}};
+    CHECK(engineSend(&e, ENGINE_FROM_APP, &c));
+    c = (EngineCommand){.type = ENGINE_METRO_START};
+    CHECK(engineSend(&e, ENGINE_FROM_APP, &c));
+    for (int at = 0; at < 48000 * 4; at += 480)
+        engineRender(&e, out + at * 2, 480);
+    int loud[8] = {0};  // By half seconds: a beat each. A click dies out in less.
+    for (int i = 0; i < 48000 * 4; i++) {
+        int v = abs(out[i * 2]), half = i / 24000;
+        loud[half] = v > loud[half] ? v : loud[half];
+    }
+    CHECK(loud[0] > 10000 && loud[1] > 1000 && loud[3] == 0 && loud[4] > 10000 && loud[7] == 0);
+    MetroPulse p;
+    int pulses = 0, muted = 0;
+    while (engineNextPulse(&e, &p)) {
+        pulses++;
+        muted += p.muted;
+    }
+    CHECK(pulses == 8 && muted == 4);
+}
+
 void testPractice(void)
 {
+    testMutedSound();
+    testMutedBars();
     testPracticeSettings();
     testTrainerBpm();
     testTrainerChanges();

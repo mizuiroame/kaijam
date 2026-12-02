@@ -699,9 +699,6 @@ Jeden Takt
 Every %d bars
 Alle %d Takte
 
-The speed trainer: the tempo goes up by itself as you play.
-Der Tempotrainer: Das Tempo steigt beim Spielen von selbst.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 Beginnt beim eingestellten Tempo und steigt alle paar Takte um einen Schritt. Auch im Tab Metronom.
 
@@ -713,3 +710,33 @@ Schläge pro Minute, die jedes Mal dazukommen.
 
 Bars at each tempo before the next step.
 Takte in jedem Tempo vor dem nächsten Schritt.
+
+Silent bars
+Stumme Takte
+
+Both
+Beides
+
+Silent bar: keep the time
+Stummer Takt: halte das Tempo
+
+The speed trainer, and silent bars to keep the time alone.
+Der Tempotrainer und stumme Takte, um das Tempo allein zu halten.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+Spielt einige Takte und lässt dann einige stumm: halte das Tempo allein. Auch im Tab Metronom.
+
+Bars with clicks before the silent ones.
+Takte mit Klicks vor den stummen.
+
+Bars without clicks. The beats still light up.
+Takte ohne Klicks. Die Schläge leuchten weiter.
+
+Bars played
+Takte mit Klick
+
+Bars silent
+Takte ohne Klick
+
+Bars: %d played, %d silent
+Takte: %d mit Klick, %d stumm

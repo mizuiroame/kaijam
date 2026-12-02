@@ -699,9 +699,6 @@ Ogni battuta
 Every %d bars
 Ogni %d battute
 
-The speed trainer: the tempo goes up by itself as you play.
-Tempo crescente: sale da solo mentre suoni.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 Parte dal tempo scelto e sale di un passo ogni poche battute. Anche nella scheda Metronomo.
 
@@ -713,3 +710,33 @@ Battiti al minuto aggiunti ogni volta.
 
 Bars at each tempo before the next step.
 Battute a ogni tempo prima del passo successivo.
+
+Silent bars
+Battute mute
+
+Both
+Entrambi
+
+Silent bar: keep the time
+Battuta muta: tieni il tempo
+
+The speed trainer, and silent bars to keep the time alone.
+Il tempo crescente, e battute mute per tenere il tempo da soli.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+Suona alcune battute, poi ne lascia mute altre: tieni il tempo da solo. Anche nella scheda Metronomo.
+
+Bars with clicks before the silent ones.
+Battute con clic prima di quelle mute.
+
+Bars without clicks. The beats still light up.
+Battute senza clic. I movimenti si illuminano ancora.
+
+Bars played
+Battute suonate
+
+Bars silent
+Battute senza clic
+
+Bars: %d played, %d silent
+Battute: %d suonate, %d mute

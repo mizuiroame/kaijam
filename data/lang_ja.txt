@@ -699,9 +699,6 @@ Every bar
 Every %d bars
 %d小節ごと
 
-The speed trainer: the tempo goes up by itself as you play.
-スピードトレーナー: 演奏中にテンポが自動で上がります。
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 設定したテンポから始まり、数小節ごとに一段ずつ上がります。メトロノームのタブでも設定できます。
 
@@ -713,3 +710,33 @@ Beats per minute added each time.
 
 Bars at each tempo before the next step.
 次に上がるまで、各テンポで演奏する小節数です。
+
+Silent bars
+無音小節
+
+Both
+両方
+
+Silent bar: keep the time
+無音小節: テンポを保って
+
+The speed trainer, and silent bars to keep the time alone.
+スピードトレーナーと、ひとりでテンポを保つための無音小節。
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+何小節か鳴らしてから何小節か無音にします。ひとりでテンポを保つ練習に。メトロノームのタブでも設定できます。
+
+Bars with clicks before the silent ones.
+無音の前に鳴らす小節数です。
+
+Bars without clicks. The beats still light up.
+音のない小節数です。拍の表示は光り続けます。
+
+Bars played
+鳴らす小節
+
+Bars silent
+無音にする小節
+
+Bars: %d played, %d silent
+小節: %d鳴らして%d無音

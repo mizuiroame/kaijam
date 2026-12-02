@@ -699,9 +699,6 @@ Every bar
 Every %d bars
 每 %d 小节
 
-The speed trainer: the tempo goes up by itself as you play.
-速度训练：演奏时速度会自动提高。
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 从设定的速度开始，每隔几小节提高一步。在节拍器标签页中也可开启。
 
@@ -713,3 +710,33 @@ Beats per minute added each time.
 
 Bars at each tempo before the next step.
 每个速度演奏的小节数，然后进入下一步。
+
+Silent bars
+静音小节
+
+Both
+两者
+
+Silent bar: keep the time
+静音小节：保持节奏
+
+The speed trainer, and silent bars to keep the time alone.
+速度训练，以及独自保持节奏的静音小节。
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+先发声几个小节，再静音几个小节：独自保持节奏。在节拍器标签页中也可开启。
+
+Bars with clicks before the silent ones.
+静音之前发声的小节数。
+
+Bars without clicks. The beats still light up.
+不发声的小节数。拍子仍会亮起。
+
+Bars played
+发声小节
+
+Bars silent
+静音小节数
+
+Bars: %d played, %d silent
+小节：发声 %d，静音 %d

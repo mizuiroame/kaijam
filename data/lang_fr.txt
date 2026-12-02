@@ -699,9 +699,6 @@ Chaque mesure
 Every %d bars
 Toutes les %d mesures
 
-The speed trainer: the tempo goes up by itself as you play.
-Tempo croissant : il monte tout seul pendant que vous jouez.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 Part du tempo choisi et monte d’un pas toutes les quelques mesures. Aussi dans l’onglet Métronome.
 
@@ -713,3 +710,33 @@ Battements par minute ajoutés à chaque fois.
 
 Bars at each tempo before the next step.
 Mesures à chaque tempo avant le pas suivant.
+
+Silent bars
+Mesures muettes
+
+Both
+Les deux
+
+Silent bar: keep the time
+Mesure muette : gardez le tempo
+
+The speed trainer, and silent bars to keep the time alone.
+Le tempo croissant, et des mesures muettes pour garder le tempo seul.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+Joue quelques mesures, puis en laisse muettes : gardez le tempo seul. Aussi dans l’onglet Métronome.
+
+Bars with clicks before the silent ones.
+Mesures avec clics avant les muettes.
+
+Bars without clicks. The beats still light up.
+Mesures sans clics. Les temps s’allument toujours.
+
+Bars played
+Mesures jouées
+
+Bars silent
+Mesures sans clic
+
+Bars: %d played, %d silent
+Mesures : %d jouées, %d muettes

@@ -699,9 +699,6 @@ Every bar
 Every %d bars
 %d마디마다
 
-The speed trainer: the tempo goes up by itself as you play.
-속도 트레이너: 연주하는 동안 템포가 저절로 올라갑니다.
-
 Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
 설정한 템포에서 시작해 몇 마디마다 한 단계씩 올라갑니다. 메트로놈 탭에서도 켤 수 있습니다.
 
@@ -713,3 +710,33 @@ Beats per minute added each time.
 
 Bars at each tempo before the next step.
 다음 단계 전까지 각 템포로 연주하는 마디 수입니다.
+
+Silent bars
+무음 마디
+
+Both
+둘 다
+
+Silent bar: keep the time
+무음 마디: 템포를 유지하세요
+
+The speed trainer, and silent bars to keep the time alone.
+속도 트레이너, 그리고 혼자 템포를 유지하는 무음 마디.
+
+Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
+몇 마디를 울린 뒤 몇 마디는 무음으로 둡니다. 혼자 템포를 유지해 보세요. 메트로놈 탭에서도 켤 수 있습니다.
+
+Bars with clicks before the silent ones.
+무음 전에 소리 나는 마디 수입니다.
+
+Bars without clicks. The beats still light up.
+소리 없는 마디 수입니다. 박자 표시는 계속 켜집니다.
+
+Bars played
+소리 나는 마디
+
+Bars silent
+무음 마디 수
+
+Bars: %d played, %d silent
+마디: 소리 %d, 무음 %d

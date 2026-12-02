@@ -12,12 +12,15 @@ static int clamp(int v, int lo, int hi)
 
 PracticeMode practiceMode(const Config *c)
 {
-    return c->trainer_on ? PRACTICE_TRAINER : PRACTICE_OFF;
+    if (c->trainer_on)
+        return c->mute_on ? PRACTICE_BOTH : PRACTICE_TRAINER;
+    return c->mute_on ? PRACTICE_MUTED : PRACTICE_OFF;
 }
 
 static void setMode(Config *c, PracticeMode mode)
 {
-    c->trainer_on = mode == PRACTICE_TRAINER;
+    c->trainer_on = mode == PRACTICE_TRAINER || mode == PRACTICE_BOTH;
+    c->mute_on = mode == PRACTICE_MUTED || mode == PRACTICE_BOTH;
 }
 
 void practiceStepMode(Config *c, int delta)
@@ -28,13 +31,15 @@ void practiceStepMode(Config *c, int delta)
 
 const char *practiceModeName(int mode)
 {
-    static const char *const NAMES[PRACTICE_MODES] = {N_("Off"), N_("Speed trainer")};
+    static const char *const NAMES[PRACTICE_MODES] = {N_("Off"), N_("Speed trainer"), N_("Silent bars"),
+                                                         N_("Both")};
     return mode >= 0 && mode < PRACTICE_MODES ? T(NAMES[mode]) : "";
 }
 
 MetroPractice practiceOf(const Config *c)
 {
-    return (MetroPractice){.to = c->trainer_on ? c->trainer_to : 0, .step = c->trainer_step, .every = c->trainer_every};
+    return (MetroPractice){.to = c->trainer_on ? c->trainer_to : 0, .step = c->trainer_step, .every = c->trainer_every,
+                           .play = c->mute_play, .mute = c->mute_on ? c->mute_bars : 0};
 }
 
 void practiceChange(Config *c, SettingRow row, int delta)
@@ -46,6 +51,9 @@ void practiceChange(Config *c, SettingRow row, int delta)
         break;
     case SETTING_TRAINER_STEP: c->trainer_step = clamp(c->trainer_step + delta, 1, PRACTICE_STEP_MAX); break;
     case SETTING_TRAINER_EVERY: c->trainer_every = clamp(c->trainer_every + delta, 1, PRACTICE_EVERY_MAX); break;
+    case SETTING_MUTE: c->mute_on = !c->mute_on; break;
+    case SETTING_MUTE_PLAY: c->mute_play = clamp(c->mute_play + delta, 1, PRACTICE_BARS_MAX); break;
+    case SETTING_MUTE_SILENT: c->mute_bars = clamp(c->mute_bars + delta, 1, PRACTICE_BARS_MAX); break;
     default: break;
     }
 }
@@ -59,6 +67,9 @@ void practiceValue(const Config *c, SettingRow row, char *out, size_t size)
     case SETTING_TRAINER_EVERY:
         snprintf(out, size, c->trainer_every == 1 ? T("Every bar") : T("Every %d bars"), c->trainer_every);
         break;
+    case SETTING_MUTE: snprintf(out, size, "%s", c->mute_on ? T("On") : T("Off")); break;
+    case SETTING_MUTE_PLAY: snprintf(out, size, "%d", c->mute_play); break;
+    case SETTING_MUTE_SILENT: snprintf(out, size, "%d", c->mute_bars); break;
     default: out[0] = '\0'; break;
     }
 }

@@ -180,7 +180,8 @@ void engineRender(Engine *e, int16_t *stereo, int frames)
         int at = (int)(p.frame - start);
         mix(e, stereo + done * 2, at - done);
         done = at;
-        click(e, e->click_kind, p.accent, p.sub != 0);
+        if (!p.muted)
+            click(e, e->click_kind, p.accent, p.sub != 0);
         spscPush(&e->pulses, &p);  // Full: the light misses it, the sound doesn't.
     }
     mix(e, stereo + done * 2, frames - done);
