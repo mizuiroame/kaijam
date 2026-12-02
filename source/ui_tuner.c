@@ -65,6 +65,15 @@ static void drawMicrophone(const App *app)
         gfxFillRoundRect(x - 8, y + 22, (int)(METER_W * (part > 1 ? 1 : part)), 8, 4, COLOR_ACCENT);
 }
 
+// The tuner isn't finished: the console's microphone silences a string plucked again and again.
+static void drawWorkInProgress(void)
+{
+    const char *text = T("Work in progress");
+    int w = fontTextWidth(FONT_BOLD, 16, text) + 28, x = GFX_WIDTH - MARGIN - w, y = 158;
+    gfxFillRoundRect(x, y, w, 30, 15, COLOR_ERROR);
+    fontDrawMiddle(FONT_BOLD, 16, x + 14, (float)(y + 15), text, COLOR_BG);
+}
+
 static void drawScale(bool has_note, double cents, Color color)
 {
     gfxFillRoundRect(CENTER_X - SCALE_HALF, SCALE_Y, 2 * SCALE_HALF, SCALE_H, 10, COLOR_SURFACE);
@@ -154,15 +163,16 @@ void uiDrawTuner(const App *app)
               instrumentName(app->config.instrument), HIT_INSTRUMENT, 1);
     drawStrings(app);
     drawMicrophone(app);
+    drawWorkInProgress();
     drawNote(app);
     drawAction(app);
     const char *limits = app->metro_on
                              ? T("The metronome is on, and the microphone hears it: press - to stop it.")
-                             : T("For plucked strings: it reads the start of each note. The console's microphone takes "
-                                 "held sounds away,");
+                             : T("For plucked strings. The console's microphone silences a string plucked again and again: "
+                                 "say a word,");
     uiCenteredClipped(FONT_REGULAR, 17, CENTER_X, LIMITS_Y, GFX_WIDTH - 2 * MARGIN, limits,
                       app->metro_on ? COLOR_ERROR : COLOR_DIM);
     if (!app->metro_on)
         uiCenteredClipped(FONT_REGULAR, 17, CENTER_X, LIMITS_Y + 25, GFX_WIDTH - 2 * MARGIN,
-                          T("so a bow, a wind instrument, a held voice or a tuning fork may not be heard."), COLOR_DIM);
+                          T("and the next pluck is heard. Held sounds (a bow, a voice, a tuning fork) are taken away too."), COLOR_DIM);
 }

@@ -29,9 +29,9 @@ with nothing else to install.
   basses, ukulele, violin, viola, cello, mandolin, banjo and **a tuning of your
   own**. A4 from 415 to 466 Hz. *Automatic* gives low notes the harmonics a
   small speaker needs; *Pure*, *Soft*, *Full* and *Tuning fork* too.
-- **Tuner** for plucked strings: the note, how many cents off it is and
-  which way to turn. It reads the start of each note and keeps it on screen.
-  [What it can't hear](#known-limitations)
+- **Tuner** for plucked strings (**work in progress**): the note, how many
+  cents off it is and which way to turn. It reads the start of each note and
+  keeps it on screen. [What it can't hear](#known-limitations)
 - **Private**: the microphone is open only in the Tuner, with a light while it
   is. No sound is saved, and KaiJam never uses the network.
   [More](SECURITY.md#the-microphone)
@@ -79,9 +79,12 @@ Drag the tempo left or right to change it, and tap a beat to change its accent.
 
 ## Known limitations
 
-- **The Tuner is for plucked strings.** The console cleans the microphone's
-  sound for voice chat and takes held sounds away, and no known call turns that
-  off: a bow, a wind instrument, a held voice or a tuning fork may not be read.
+- **The Tuner is a work in progress.** The console cleans the microphone's
+  sound for voice chat, and no known call turns that off. After the first
+  pluck it silences a string plucked again and again (measured: nothing of it
+  reaches the app) until it hears a voice: say a word, and the next pluck is
+  heard. It takes held sounds away too: a bow, a wind instrument, a held voice
+  or a tuning fork may not be read.
 - The lowest strings come in faint. Choose the string instead of *Auto*, and
   play near the console. Notes under 35 Hz aren't read.
 - **The console's speaker hardly gives notes under about 100 Hz** with a pure

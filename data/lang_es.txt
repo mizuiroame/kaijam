@@ -141,8 +141,8 @@ Falló: %s (0x%x)
 Fonts: Noto Sans (SIL OFL 1.1). Also stb, Mesa and libounce.
 Tipografía: Noto Sans (SIL OFL 1.1). También stb, Mesa y libounce.
 
-For plucked strings: it reads the start of each note. The console's microphone takes held sounds away,
-Para cuerdas pulsadas: lee el comienzo de cada nota. El micrófono de la consola borra los sonidos sostenidos,
+For plucked strings. The console's microphone silences a string plucked again and again: say a word,
+Para cuerdas pulsadas. El micrófono de la consola silencia una cuerda pulsada una y otra vez: di una palabra
 
 Freeze
 Congelar
@@ -369,8 +369,8 @@ Celeste
 Slowest buffer
 Búfer más lento
 
-so a bow, a wind instrument, a held voice or a tuning fork may not be heard.
-así que un arco, un viento, una voz sostenida o un diapasón pueden no oírse.
+and the next pluck is heard. Held sounds (a bow, a voice, a tuning fork) are taken away too.
+y la siguiente se oirá. También borra los sonidos sostenidos (un arco, una voz, un diapasón).
 
 Soft (triangle)
 Suave (triángulo)
@@ -575,3 +575,6 @@ El altavoz de la consola puede dar débil esta nota con este sonido:
 
 [A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
 [A] congelar  [<>] instrumento  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+
+Work in progress
+En desarrollo
