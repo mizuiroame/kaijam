@@ -1,7 +1,8 @@
-// The languages KaiJam can be shown in: English, Spanish (in the app), and
-// any language file put in config/lang (a .txt, see lang.h), by its name.
+// The languages KaiJam can be shown in: English and eight more in the app
+// (the other Kai apps' nine: es, fr, it, pt, de, ja, zh, ko), and any
+// language file put in config/lang (a .txt, see lang.h), by its name.
 // Chosen in Settings > Display > Language and kept as its id: "en", "es" or
-// the file's name.
+// the file's name. English is the default.
 #pragma once
 
 #include <stdbool.h>

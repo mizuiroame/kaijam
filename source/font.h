@@ -27,6 +27,10 @@ int fontTextWidth(FontFace face, int px, const char *utf8);
 int fontDraw(FontFace face, int px, int x, int y, const char *utf8, Color color);
 // Draws text cut to max_width, ending in an ellipsis when it does not fit.
 void fontDrawClipped(FontFace face, int px, int x, int y, int max_width, const char *utf8, Color color);
+// How many texts fontDrawClipped has cut so far, and the last one: the preview
+// fails on a text that doesn't fit (a translation too long).
+int fontCutCount(void);
+const char *fontLastCut(void);
 
 // Draws text from x with the middle of its capital letters at cy, so it sits
 // centered in a pill or next to an icon. Returns the width drawn.

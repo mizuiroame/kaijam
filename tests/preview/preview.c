@@ -82,6 +82,8 @@ typedef struct {
     int menu_cursor, settings_page, settings_cursor, accents_cursor, tuner_string;
     bool metro_on, tone_on, frozen, quit, mic_failed, declined;
     uint64_t tap, notices;
+    unsigned update_serial;
+    bool update_manual;
 } Snapshot;
 
 static Snapshot snapshot(const App *app)
@@ -103,6 +105,8 @@ static Snapshot snapshot(const App *app)
     s.mic_failed = app->mic_failed;
     s.declined = app->mic_declined;
     s.tap = app->tap.last_ns;
+    s.update_serial = g_stub_update.serial;
+    s.update_manual = app->update_manual;
     for (int i = 0; i < app->notices.count; i++)
         s.notices += app->notices.items[i].id + app->notices.items[i].length_ns;
     return s;
@@ -170,7 +174,10 @@ static const char *g_dir;
 static void render(const char *name)
 {
     char path[512];
+    int cuts = fontCutCount();
     draw();
+    if (fontCutCount() != cuts)
+        problem("CUT", name, fontLastCut());
     checkTouch(name);
     snprintf(path, sizeof(path), "%s/%s.ppm", g_dir, name);
     if (!writePpm(path))
@@ -270,6 +277,8 @@ static void metronomeScenes(void)
     expect(g_app.metro_on, "- starts it");
     frames(4);
     expect(atomic_load(&g_engine.metro_running), "the engine plays");
+    frames(260);  // 2.5 s of sound (a frame renders 10 ms): a bar of 4/4 at 120 is two.
+    expect(g_app.metro_bars == 2 && g_now - g_app.metro_started_ns > 2000 * MS, "the practice counter counts bars");
     g_stub_clock.frame = atomic_load(&g_engine.frame) - 480 * 3;
     g_stub_clock.tick_ns = g_now;
     render("metronome_playing");
@@ -450,7 +459,10 @@ static void toneFuzz(void)
         press(HidNpadButton_Minus);
     if (g_app.tone_on)
         appToneStop(&g_app);
+    char language[CONFIG_LANGUAGE_MAX];  // The one drawn in stays.
+    snprintf(language, sizeof(language), "%s", g_app.config.language);
     configDefaults(&g_app.config);
+    snprintf(g_app.config.language, sizeof(g_app.config.language), "%s", language);
     snprintf(g_app.config.language_name, sizeof(g_app.config.language_name), "%s", langName());
 }
 
@@ -602,6 +614,69 @@ static void settingsPage(SettingRow opener, SettingsPage page, const char *name)
     }
 }
 
+// One notice on screen, drawn, then none.
+static void renderNotice(const char *name)
+{
+    g_now += NOTICE_SLIDE_NS;
+    g_app.notice_count = noticeVisible(&g_app.notices, g_now, g_app.notice_views);
+    render(name);
+    g_app.notices = (Notices){0};
+    g_app.notice_count = 0;
+}
+
+static bool updateSays(const char *english_format, const char *arg, int percent)
+{
+    char want[256], got[256];
+    snprintf(want, sizeof(want), T(english_format), arg, percent);
+    appSettingValue(&g_app, SETTING_UPDATE_NOW, got, sizeof(got));
+    return strcmp(want, got) == 0;
+}
+
+// Settings > About > New version, in each state the update check can be in (updatefetch.h).
+static void updateFlow(void)
+{
+    g_app.notices = (Notices){0};
+    expect(g_stub_update.state == UPDATE_CHECKING, "it looked at the start (on, never asked before)");
+    stubUpdateSet(UPDATE_IDLE, UPDATE_PLACE_LOOSE, "", NULL);
+    g_app.settings_cursor = SETTING_UPDATE_NOW;
+    expect(updateSays("This is %s: A looks now", KAIJAM_VERSION, 0), "nothing asked yet");
+    render("settings_update");
+    press(HidNpadButton_A);
+    expect(g_stub_update.state == UPDATE_CHECKING && updateSays("Looking...", "", 0), "A looks now");
+    frame(16);
+    render("settings_update_looking");
+    stubUpdateSet(UPDATE_FOUND, UPDATE_PLACE_LOOSE, "v9.0.0", NULL);
+    frame(16);
+    expect(!strcmp(g_app.config.update_tag, "v9.0.0") && g_app.notices.count == 1, "what it found is said and kept");
+    renderNotice("settings_update_found");
+    expect(tap(HIT_SETTING, SETTING_UPDATE_NOW) && g_stub_update.state == UPDATE_DOWNLOADING, "a tap installs it");
+    g_stub_update.progress = 0.42f;
+    expect(updateSays("Downloading %s... %d%%", "9.0.0", 42), "the download's progress");
+    render("settings_update_downloading");
+    stubUpdateSet(UPDATE_INSTALLED, UPDATE_PLACE_LOOSE, "v9.0.0", NULL);
+    frame(16);
+    expect(!g_app.config.update_tag[0], "installed: nothing newer is kept");
+    renderNotice("settings_update_installed");
+    stubUpdateSet(UPDATE_CHECK_FAILED, UPDATE_PLACE_LOOSE, NULL, T("GitHub couldn't be reached."));
+    frame(16);
+    expect(g_app.notices.count == 1, "asked with A: its failure is said");
+    renderNotice("settings_update_failed");
+    stubUpdateSet(UPDATE_FOUND, UPDATE_PLACE_BREWSTORE, "v9.0.0", NULL);
+    frame(16);
+    g_app.notices = (Notices){0};
+    press(HidNpadButton_A);
+    expect(g_stub_update.state == UPDATE_FOUND && g_app.notices.count == 1, "from Brewstore it only says so");
+    g_app.notices = (Notices){0};  // A tap says it again: a notice that's there already wouldn't change.
+    g_app.notice_count = 0;
+    render("settings_update_brewstore");
+    g_app.settings_cursor = SETTING_UPDATE_CHECK;
+    press(HidNpadButton_Left);
+    expect(!g_app.config.update_check, "the daily look can be turned off");
+    press(HidNpadButton_Right);
+    g_app.settings_cursor = SETTING_OPEN_DIAGNOSTICS;
+    stubUpdateSet(UPDATE_IDLE, UPDATE_PLACE_LOOSE, "", NULL);
+}
+
 static void settingsScenes(void)
 {
     appSetView(&g_app, VIEW_METRONOME, g_now);
@@ -633,10 +708,12 @@ static void settingsScenes(void)
     g_app.notices = (Notices){0};
     press(HidNpadButton_B);
     settingsPage(SETTING_ABOUT, SETTINGS_PAGE_ABOUT, "settings_about");
+    g_app.settings_cursor = SETTING_CREDITS;
     press(HidNpadButton_A);
     expect(g_app.overlay == OVERLAY_ABOUT, "A on the credits opens them");
     render("about");
     press(HidNpadButton_B);
+    updateFlow();
     settingsPage(SETTING_OPEN_DIAGNOSTICS, SETTINGS_PAGE_DIAGNOSTICS, "settings_diagnostics");
     press(HidNpadButton_B);
     expect(g_app.settings_page == SETTINGS_PAGE_ABOUT && g_app.settings_cursor == SETTING_OPEN_DIAGNOSTICS,
@@ -693,10 +770,13 @@ int main(int argc, char **argv)
     engineInit(&g_engine);
     tunerInit(&g_tuner);
     appInit(&g_app, CONFIG, &g_engine, &g_tuner);
+    appStartUpdates(&g_app, "sdmc:/switch/kaijam/KaiJam.nro");
     languagesFind(NULL);
     useLanguageFile();
-    if (getenv("KAI_LANG_FILE"))
-        snprintf(g_app.config.language, sizeof(g_app.config.language), "es");
+    const char *file = getenv("KAI_LANG_FILE");  // ".../lang_de.txt": "de", in the app.
+    const char *id = file ? strstr(file, "lang_") : NULL;
+    if (id)
+        snprintf(g_app.config.language, sizeof(g_app.config.language), "%.2s", id + 5);
     snprintf(g_app.config.language_name, sizeof(g_app.config.language_name), "%s", langName());
     g_app.sys = (SysInfo){true, 21, 47, true, 82, true};
     frame(16);

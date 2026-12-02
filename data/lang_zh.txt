@@ -1,0 +1,676 @@
+# KaiJam 简体中文。
+# 每行英文后面是其译文，每对之间空一行。
+# %d、%s 等占位符保持原样，顺序不变。详见 source/lang.h。
+language = 简体中文
+
+%+.1f cents
+%+.1f 音分
+
+%+.1f cents  ·  %.2f Hz
+%+.1f 音分  ·  %.2f Hz
+
+%s installed: open KaiJam again
+%s 已安装：请重新打开 KaiJam
+
+%s is out
+%s 已发布
+
+%s is out, in Brewstore
+%s 已发布，在 Brewstore 中
+
+%s is out: A installs it
+%s 已发布：按 A 安装
+
+%s is out: A looks again
+%s 已发布：按 A 重新检查
+
+12-hour (9:47 PM)
+12小时制（9:47 PM）
+
+24-hour (21:47)
+24小时制（21:47）
+
+[<>] beat  [A] how loud  [^v] next control  [-] start/stop  [Y] tap  [B] tempo  [+] menu
+[<>] 拍  [A] 强弱  [^v] 下一项  [-] 开始/停止  [Y] 敲击  [B] 速度  [+] 菜单
+
+[^v] choose  [<>][A] change  [B] back
+[^v] 选择  [<>][A] 更改  [B] 返回
+
+[^v] choose  [>][A] open  [B] close
+[^v] 选择  [>][A] 打开  [B] 关闭
+
+[^v] choose  [A] open  [B] back
+[^v] 选择  [A] 打开  [B] 返回
+
+[^v] choose  [B] back
+[^v] 选择  [B] 返回
+
+[A] choose  [B] cancel  [+] exit
+[A] 选择  [B] 取消  [+] 退出
+
+[A] choose  [B] close  [+] exit
+[A] 选择  [B] 关闭  [+] 退出
+
+[A] choose  [B] not now
+[A] 选择  [B] 暂不
+
+[A] freeze  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 冻结  [<>] 更改  [^v] 下一项  [X] 乐器  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 冻结  [<>] 乐器  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A] listen  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 聆听  [<>] 更改  [^v] 下一项  [X] 乐器  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A] listen  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 聆听  [<>] 乐器  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  [+] menu
+[A] 播放/停止  [<>] 更改  [^v] 下一项  [X] 乐器  [Y] 音色  [L][R] A4  [-] 节拍器  [+] 菜单
+
+[A] start/stop  [<>] change  [^v] next control  [L][R] 10 bpm  [Y] tap  [X] time signature  [+] menu
+[A] 开始/停止  [<>] 更改  [^v] 下一项  [L][R] 10 BPM  [Y] 敲击  [X] 拍号  [+] 菜单
+
+[A] try again  [<>] change  [^v] next control  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 重试  [<>] 更改  [^v] 下一项  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A] try again  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 重试  [<>] 乐器  [-] 节拍器  [ZL][ZR] 标签页  [+] 菜单
+
+[A][B] back
+[A][B] 返回
+
+A changes how loud this beat is
+按 A 更改这一拍的强弱
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+按 A 立即检查，或安装找到的版本（用 GitHub 的 SHA-256 校验）。
+
+A4
+A4（la）
+
+A4, calibration, names of the notes, and the instrument.
+A4、校准、音名和乐器。
+
+About
+关于
+
+Accent color
+强调色
+
+Added to every note of Tones and the Tuner, if another tuner you trust differs.
+如果与你信任的其他调音器有偏差，会加到参考音和调音器的每个音上。
+
+All of them are made by KaiJam itself, without recordings.
+全部由 KaiJam 自己生成，没有录音。
+
+Already on it.
+已在进行中。
+
+and the next pluck is heard. Held sounds (a bow, a voice, a tuning fork) are taken away too.
+下一次拨弦就能听到。持续的声音（弓、人声、音叉）也会被消除。
+
+Apart from the console's own volume.
+与主机本身的音量分开。
+
+Asks GitHub once a day whether there's a newer KaiJam, and says so.
+每天向 GitHub 询问一次是否有更新的 KaiJam，并告诉你。
+
+Auto
+自动
+
+Automatic
+自动
+
+Back
+返回
+
+Background
+背景
+
+Background blur
+背景模糊
+
+Banjo, 5 strings
+五弦班卓琴
+
+Bar %d  ·  %u:%02u
+第 %d 小节  ·  %u:%02u
+
+Bass
+贝斯
+
+Bass, 5 strings
+五弦贝斯
+
+Beats only
+仅拍
+
+Beep
+蜂鸣
+
+Bell
+铃
+
+Blocks of sound that came late, and waits with none, the last time it was open.
+上次打开时迟到的声音块，以及没有声音的等待。
+
+Calibration
+校准
+
+Cancel
+取消
+
+Cello
+大提琴
+
+choose Automatic or Full, or use headphones.
+请选择“自动”或“饱满”，或使用耳机。
+
+Clock
+时钟
+
+Close KaiJam and open it again to use the new version.
+关闭 KaiJam 后重新打开即可使用新版本。
+
+Couldn't look: A tries again
+无法检查：按 A 重试
+
+Credits and licenses
+致谢和许可证
+
+Cuts in the sound
+声音中断
+
+Delay of the beat's light
+节拍灯延迟
+
+Diagnostics
+诊断
+
+Display
+显示
+
+Downloading %s... %d%%
+正在下载 %s... %d%%
+
+eighth notes per minute
+八分音符/分钟
+
+Every note
+所有音
+
+Every sound is made by KaiJam itself: it has no recordings.
+每个声音都由 KaiJam 自己生成：其中没有录音。
+
+Exit
+退出
+
+Exit KaiJam
+退出KaiJam
+
+Exit KaiJam?
+要退出KaiJam吗？
+
+Failed: %s (0x%x)
+失败：%s (0x%x)
+
+Fonts: Noto Sans (SIL OFL 1.1). Also stb, cJSON, curl, Mesa and libounce.
+字体：Noto Sans（SIL OFL 1.1）。另有 stb、cJSON、curl、Mesa 和 libounce。
+
+For plucked strings. The console's microphone silences a string plucked again and again: say a word,
+适用于拨弦乐器。主机麦克风会消除反复拨动的弦声：说一句话，
+
+Freeze
+冻结
+
+Frozen. Press A to go on.
+已冻结。按 A 继续。
+
+Full (harmonics)
+饱满（泛音）
+
+GitHub couldn't be reached.
+无法连接到 GitHub。
+
+GitHub's answer about the latest version couldn't be used.
+无法使用 GitHub 关于最新版本的回复。
+
+Go on
+继续
+
+Green
+绿色
+
+Guitar
+吉他
+
+Guitar, 7 strings
+七弦吉他
+
+Guitar, DADGAD
+吉他，DADGAD
+
+Guitar, drop D
+吉他，Drop D
+
+half notes per minute
+二分音符/分钟
+
+Heard only by its overtones: check it by ear too.
+只听到了泛音：请也用耳朵确认。
+
+High
+高
+
+High: loosen the string
+偏高：放松琴弦
+
+Highlights and buttons.
+高亮和按钮。
+
+How many fingers the touch screen has seen together.
+触摸屏同时识别到的手指数。
+
+How many strings My tuning has. Their notes are changed in Tones.
+我的调弦有几根弦。各弦的音在参考音中更改。
+
+How much sound waits to be played.
+等待播放的声音量。
+
+How soft the background image is.
+背景图片的模糊程度。
+
+How Tones and the Tuner name the notes.
+参考音和调音器如何称呼音名。
+
+If the light and the sound don't match: a TV or Bluetooth headphones sound late. Raise it until they do.
+如果灯光和声音不同步：电视或蓝牙耳机的声音会延迟。调高直到同步。
+
+In 2
+二分
+
+In 3 (triplets)
+三分（三连音）
+
+In 4
+四分
+
+In tune
+已调准
+
+Instrument
+乐器
+
+It's open only in this tab: leaving it, or opening a menu, closes it.
+只在此标签页中打开：离开它或打开菜单都会关闭它。
+
+Its only use of the network: asking GitHub for the latest version, once a day at most.
+网络仅用于向 GitHub 查询最新版本，每天最多一次。
+
+Its strings show in Tones and the Tuner (X there changes it too).
+它的弦显示在参考音和调音器中（在那里按 X 也能更改）。
+
+JPEG or PNG images in the Backgrounds folder of KaiJam's config folder, darkened so text stays readable.
+使用KaiJam的config文件夹中Backgrounds文件夹里的JPEG或PNG图片，并会调暗以便看清文字。
+
+KaiJam %s is installed: it runs from the next start.
+KaiJam %s 已安装：下次启动时生效。
+
+KaiJam %s is out, on its GitHub page.
+KaiJam %s 已发布，见其 GitHub 页面。
+
+KaiJam %s is out: Settings > About installs it.
+KaiJam %s 已发布：在“设置 > 关于”中安装。
+
+KaiJam %s is out: update it in Brewstore.
+KaiJam %s 已发布：请在 Brewstore 中更新。
+
+KaiJam could not start the audio output.
+KaiJam 无法启动音频输出。
+
+KaiJam is open source under the MIT License. Copyright (c) 2026 Mizuiro.
+KaiJam是基于MIT许可证的开源软件。版权所有 (c) 2026 Mizuiro。
+
+KaiJam is up to date.
+KaiJam 已是最新版本。
+
+KaiJam's version, updates, credits and licenses, and diagnostics.
+KaiJam 的版本、更新、致谢和许可证，以及诊断。
+
+Language
+语言
+
+Language, colors, background, clock and the tab KaiJam opens on.
+语言、颜色、背景、时钟以及 KaiJam 启动时打开的标签页。
+
+Latency
+延迟
+
+Listen
+聆听
+
+Listening…
+正在聆听…
+
+Look for new versions
+检查新版本
+
+Looking...
+正在检查...
+
+Low
+低
+
+Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+低：触摸后声音更快发出。安全：听到断音时使用。蓝牙耳机会额外延迟。
+
+Low: tighten the string
+偏低：拧紧琴弦
+
+Made by
+制作者
+
+Mandolin
+曼陀林
+
+Medium
+中
+
+Metronome
+节拍器
+
+Metronome's sound
+节拍器的声音
+
+Metronome's volume
+节拍器的音量
+
+Metronome, reference tones and a tuner for Switch 2 homebrew (kaiHEN).
+适用于 Switch 2 自制软件（kaiHEN）的节拍器、参考音和调音器。
+
+Microphone
+麦克风
+
+Microphone off
+麦克风已关
+
+Microphone on
+麦克风已开
+
+Microphone's late blocks
+麦克风迟到的块
+
+Most fingers at once
+同时最多手指数
+
+My tuning
+我的调弦
+
+Names of the notes
+音名
+
+New version
+新版本
+
+No sound is saved or sent anywhere.
+不会保存或发送任何声音。
+
+None
+无
+
+Not affiliated with Nintendo or any maker of instruments.
+与任天堂及任何乐器制造商无关。
+
+Not clear. Choose the string, and pluck it again.
+不清楚。请选择琴弦，再拨一次。
+
+Not clear. Pluck it again, alone and closer to the console.
+不清楚。请单独再拨一次，并靠近主机。
+
+Not installed: A tries again
+未安装：按 A 重试
+
+Not near any of these strings. Choose one, or press X for Every note.
+不接近这些弦中的任何一根。请选一根，或按 X 切换到“所有音”。
+
+Not now
+暂不
+
+Not used yet
+尚未使用
+
+Numbers about the sound, the touch screen and the microphone.
+关于声音、触摸屏和麦克风的数据。
+
+Octave
+八度
+
+Off
+关
+
+On
+开
+
+Open only in the Tuner. Here it's always closed: this is the last time.
+只在调音器中打开。这里始终是关闭的：这是上一次的数据。
+
+Open source (MIT)  ·  github.com/mizuiroame/kaijam
+开源（MIT）  ·  github.com/mizuiroame/kaijam
+
+Opening the microphone…
+正在打开麦克风…
+
+Orange
+橙色
+
+Other
+其他
+
+Pink
+粉色
+
+Play it beside your instrument: as they get closer,
+在你的乐器旁播放：两者越接近，
+
+Pluck a string near the console.
+在主机附近拨一根弦。
+
+Pure
+纯音
+
+Put JPEG or PNG images in %s/Backgrounds first.
+请先将JPEG或PNG图片放入%s/Backgrounds。
+
+quarter notes per minute
+四分音符/分钟
+
+Red
+红色
+
+Safe
+安全
+
+Settings
+设置
+
+sixteenth notes per minute
+十六分音符/分钟
+
+Sky blue
+天蓝色
+
+Slowest buffer
+最慢的缓冲区
+
+Soft (triangle)
+柔和（三角波）
+
+Sound
+声音
+
+Sound buffers
+声音缓冲区
+
+Start
+开始
+
+Start in
+启动时打开
+
+Stop
+停止
+
+Strings of My tuning
+我的调弦的弦数
+
+Subdivision
+细分
+
+Tap the tempo
+敲击定速
+
+That image couldn't be opened (too big, or not a JPEG or PNG).
+无法打开该图片（过大，或不是JPEG或PNG）。
+
+The background image couldn't be opened.
+无法打开背景图片。
+
+the beating slows, and stops when they match.
+拍音就越慢，一致时便停止。
+
+The click, volumes, the delay of the beat's light, and latency.
+滴答声、音量、节拍灯延迟和延迟设置。
+
+The clock at the top right.
+右上角的时钟。
+
+The console's speaker hardly gives a note this low with this sound:
+用这个音色，主机扬声器几乎发不出这么低的音：
+
+The console's speaker may give this note faintly with this sound:
+用这个音色，主机扬声器可能只能微弱地发出这个音：
+
+The download didn't match GitHub's checksum: nothing was changed.
+下载内容与 GitHub 的校验和不符：未做任何更改。
+
+The frequency of the A above middle C, for Tones and the Tuner.
+中央 C 上方 A 的频率，用于参考音和调音器。
+
+The language KaiJam is shown in. More can be added as files in the lang folder of KaiJam's config folder.
+KaiJam的显示语言。可在KaiJam的config文件夹中的lang文件夹里添加文件以增加语言。
+
+The longest a buffer took to make.
+生成一个缓冲区所用的最长时间。
+
+The metronome is on, and the microphone hears it: press - to stop it.
+节拍器正在响，麦克风能听到：按 - 停止它。
+
+The microphone
+麦克风
+
+The microphone couldn't be opened.
+无法打开麦克风。
+
+The microphone isn't available. Settings > About > Diagnostics says why.
+麦克风不可用。原因见“设置 > 关于 > 诊断”。
+
+The microphone stopped.
+麦克风已停止。
+
+The network can't be used.
+无法使用网络。
+
+The new version couldn't be downloaded.
+无法下载新版本。
+
+The new version couldn't be written to the card: nothing was changed.
+无法将新版本写入SD卡：未做任何更改。
+
+The settings couldn't be saved on the card.
+无法将设置保存到SD卡。
+
+The tab KaiJam opens on.
+KaiJam 启动时打开的标签页。
+
+The Tuner keeps and sends no sound.
+调音器不保存也不发送任何声音。
+
+The Tuner listens to your instrument with the console's microphone.
+调音器用主机麦克风聆听你的乐器。
+
+The Tuner listens with the console's microphone. Press A to let it.
+调音器用主机麦克风聆听。按 A 允许。
+
+This is %s: A looks now
+当前为 %s：按 A 立即检查
+
+This string's note
+这根弦的音
+
+Tick
+滴答
+
+Time signature
+拍号
+
+Times the sound ran out since KaiJam opened. 0 is right.
+自 KaiJam 打开以来声音中断的次数。0 为正常。
+
+Tones
+参考音
+
+Tones' volume
+参考音的音量
+
+Try again
+重试
+
+Tuner
+调音器
+
+Tuning
+调音
+
+Tuning fork
+音叉
+
+Ukulele
+尤克里里
+
+Up to date
+已是最新
+
+Update it in Brewstore.
+请在 Brewstore 中更新。
+
+Use the microphone
+使用麦克风
+
+Usual ones
+常用拍号
+
+Viola
+中提琴
+
+Violet
+紫色
+
+Violin
+小提琴
+
+Who made KaiJam and what it's built with, and their licenses.
+KaiJam 的作者、所用的组件及其许可证。
+
+whole notes per minute
+全音符/分钟
+
+Wood
+木鱼
+
+Work in progress
+开发中
+
+Worked: %d s
+已运行：%d 秒

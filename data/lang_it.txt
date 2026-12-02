@@ -1,0 +1,676 @@
+# KaiJam in italiano.
+# Ogni riga in inglese è seguita dalla sua traduzione, con una riga vuota
+# tra le coppie. %d, %s e simili restano uguali e nello stesso ordine. Vedi source/lang.h.
+language = Italiano
+
+%+.1f cents
+%+.1f cent
+
+%+.1f cents  ·  %.2f Hz
+%+.1f cent  ·  %.2f Hz
+
+%s installed: open KaiJam again
+%s installata: riapri KaiJam
+
+%s is out
+È uscita la %s
+
+%s is out, in Brewstore
+È uscita la %s, in Brewstore
+
+%s is out: A installs it
+È uscita la %s: A la installa
+
+%s is out: A looks again
+È uscita la %s: A cerca di nuovo
+
+12-hour (9:47 PM)
+12 ore (9:47 PM)
+
+24-hour (21:47)
+24 ore (21:47)
+
+[<>] beat  [A] how loud  [^v] next control  [-] start/stop  [Y] tap  [B] tempo  [+] menu
+[<>] battito  [A] intensità  [^v] controllo successivo  [-] avvia/ferma  [Y] batti  [B] tempo  [+] menu
+
+[^v] choose  [<>][A] change  [B] back
+[^v] scegli  [<>][A] cambia  [B] indietro
+
+[^v] choose  [>][A] open  [B] close
+[^v] scegli  [>][A] apri  [B] chiudi
+
+[^v] choose  [A] open  [B] back
+[^v] scegli  [A] apri  [B] indietro
+
+[^v] choose  [B] back
+[^v] scegli  [B] indietro
+
+[A] choose  [B] cancel  [+] exit
+[A] scegli  [B] annulla  [+] esci
+
+[A] choose  [B] close  [+] exit
+[A] scegli  [B] chiudi  [+] esci
+
+[A] choose  [B] not now
+[A] scegli  [B] non ora
+
+[A] freeze  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] blocca  [<>] cambia  [^v] controllo successivo  [X] strumento  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] blocca  [<>] strumento  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] listen  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] ascolta  [<>] cambia  [^v] controllo successivo  [X] strumento  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] listen  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] ascolta  [<>] strumento  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  [+] menu
+[A] suona/ferma  [<>] cambia  [^v] controllo successivo  [X] strumento  [Y] suono  [L][R] La4  [-] metronomo  [+] menu
+
+[A] start/stop  [<>] change  [^v] next control  [L][R] 10 bpm  [Y] tap  [X] time signature  [+] menu
+[A] avvia/ferma  [<>] cambia  [^v] controllo successivo  [L][R] 10 bpm  [Y] batti  [X] tempo  [+] menu
+
+[A] try again  [<>] change  [^v] next control  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] riprova  [<>] cambia  [^v] controllo successivo  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] try again  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] riprova  [<>] strumento  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A][B] back
+[A][B] indietro
+
+A changes how loud this beat is
+A cambia l'intensità di questo battito
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A ne cerca una ora, o installa quella trovata (controllata con lo SHA-256 di GitHub).
+
+A4
+La4
+
+A4, calibration, names of the notes, and the instrument.
+La4, calibrazione, nomi delle note e lo strumento.
+
+About
+Informazioni
+
+Accent color
+Colore d'accento
+
+Added to every note of Tones and the Tuner, if another tuner you trust differs.
+Si aggiunge a ogni nota di Toni e dell'Accordatore, se un altro accordatore affidabile segna diverso.
+
+All of them are made by KaiJam itself, without recordings.
+Li crea tutti KaiJam, senza registrazioni.
+
+Already on it.
+È già in corso.
+
+and the next pluck is heard. Held sounds (a bow, a voice, a tuning fork) are taken away too.
+e il pizzico successivo si sentirà. Toglie anche i suoni tenuti (un arco, una voce, un diapason).
+
+Apart from the console's own volume.
+In più del volume della console.
+
+Asks GitHub once a day whether there's a newer KaiJam, and says so.
+Chiede a GitHub una volta al giorno se c'è un KaiJam più nuovo, e lo dice.
+
+Auto
+Auto
+
+Automatic
+Automatico
+
+Back
+Indietro
+
+Background
+Sfondo
+
+Background blur
+Sfocatura sfondo
+
+Banjo, 5 strings
+Banjo, 5 corde
+
+Bar %d  ·  %u:%02u
+Battuta %d  ·  %u:%02u
+
+Bass
+Basso
+
+Bass, 5 strings
+Basso, 5 corde
+
+Beats only
+Solo i movimenti
+
+Beep
+Bip
+
+Bell
+Campana
+
+Blocks of sound that came late, and waits with none, the last time it was open.
+Blocchi di suono arrivati in ritardo, e attese senza nessuno, l'ultima volta che era aperto.
+
+Calibration
+Calibrazione
+
+Cancel
+Annulla
+
+Cello
+Violoncello
+
+choose Automatic or Full, or use headphones.
+scegli Automatico o Pieno, o usa le cuffie.
+
+Clock
+Orologio
+
+Close KaiJam and open it again to use the new version.
+Chiudi KaiJam e riaprilo per usare la nuova versione.
+
+Couldn't look: A tries again
+Impossibile cercare: A riprova
+
+Credits and licenses
+Riconoscimenti e licenze
+
+Cuts in the sound
+Interruzioni del suono
+
+Delay of the beat's light
+Ritardo della luce del battito
+
+Diagnostics
+Diagnostica
+
+Display
+Schermo
+
+Downloading %s... %d%%
+Download della %s... %d%%
+
+eighth notes per minute
+crome al minuto
+
+Every note
+Tutte le note
+
+Every sound is made by KaiJam itself: it has no recordings.
+KaiJam crea ogni suono da sé: non ha registrazioni.
+
+Exit
+Esci
+
+Exit KaiJam
+Esci da KaiJam
+
+Exit KaiJam?
+Uscire da KaiJam?
+
+Failed: %s (0x%x)
+Non riuscito: %s (0x%x)
+
+Fonts: Noto Sans (SIL OFL 1.1). Also stb, cJSON, curl, Mesa and libounce.
+Caratteri: Noto Sans (SIL OFL 1.1). Inoltre stb, cJSON, curl, Mesa e libounce.
+
+For plucked strings. The console's microphone silences a string plucked again and again: say a word,
+Per corde pizzicate. Il microfono della console zittisce una corda pizzicata più e più volte: di' una parola,
+
+Freeze
+Blocca
+
+Frozen. Press A to go on.
+Bloccato. Premi A per continuare.
+
+Full (harmonics)
+Pieno (armonici)
+
+GitHub couldn't be reached.
+Impossibile raggiungere GitHub.
+
+GitHub's answer about the latest version couldn't be used.
+La risposta di GitHub sull'ultima versione non è utilizzabile.
+
+Go on
+Continua
+
+Green
+Verde
+
+Guitar
+Chitarra
+
+Guitar, 7 strings
+Chitarra, 7 corde
+
+Guitar, DADGAD
+Chitarra, DADGAD
+
+Guitar, drop D
+Chitarra, drop D
+
+half notes per minute
+minime al minuto
+
+Heard only by its overtones: check it by ear too.
+Sentita solo dai suoi armonici: controllala anche a orecchio.
+
+High
+Alta
+
+High: loosen the string
+Alta: allenta la corda
+
+Highlights and buttons.
+Evidenziazioni e pulsanti.
+
+How many fingers the touch screen has seen together.
+Quante dita ha visto insieme il touch screen.
+
+How many strings My tuning has. Their notes are changed in Tones.
+Quante corde ha La mia accordatura. Le loro note si cambiano in Toni.
+
+How much sound waits to be played.
+Quanto suono aspetta di essere riprodotto.
+
+How soft the background image is.
+Quanto è sfocata l'immagine di sfondo.
+
+How Tones and the Tuner name the notes.
+Come Toni e l'Accordatore chiamano le note.
+
+If the light and the sound don't match: a TV or Bluetooth headphones sound late. Raise it until they do.
+Se la luce e il suono non coincidono: una TV o cuffie Bluetooth suonano in ritardo. Alzalo finché coincidono.
+
+In 2
+In 2
+
+In 3 (triplets)
+In 3 (terzine)
+
+In 4
+In 4
+
+In tune
+Intonata
+
+Instrument
+Strumento
+
+It's open only in this tab: leaving it, or opening a menu, closes it.
+È aperto solo in questa scheda: uscirne, o aprire un menu, lo chiude.
+
+Its only use of the network: asking GitHub for the latest version, once a day at most.
+Unico uso della rete: chiedere a GitHub l'ultima versione, al massimo una volta al giorno.
+
+Its strings show in Tones and the Tuner (X there changes it too).
+Le sue corde appaiono in Toni e nell'Accordatore (lì anche X lo cambia).
+
+JPEG or PNG images in the Backgrounds folder of KaiJam's config folder, darkened so text stays readable.
+Immagini JPEG o PNG nella cartella Backgrounds della cartella config di KaiJam, scurite perché il testo resti leggibile.
+
+KaiJam %s is installed: it runs from the next start.
+KaiJam %s è installata: si usa dal prossimo avvio.
+
+KaiJam %s is out, on its GitHub page.
+È uscito KaiJam %s, sulla sua pagina GitHub.
+
+KaiJam %s is out: Settings > About installs it.
+È uscito KaiJam %s: Impostazioni > Informazioni lo installa.
+
+KaiJam %s is out: update it in Brewstore.
+È uscito KaiJam %s: aggiornalo in Brewstore.
+
+KaiJam could not start the audio output.
+KaiJam non è riuscito ad avviare l'uscita audio.
+
+KaiJam is open source under the MIT License. Copyright (c) 2026 Mizuiro.
+KaiJam è open source con licenza MIT. Copyright (c) 2026 Mizuiro.
+
+KaiJam is up to date.
+KaiJam è aggiornato.
+
+KaiJam's version, updates, credits and licenses, and diagnostics.
+Versione di KaiJam, aggiornamenti, riconoscimenti e licenze, e diagnostica.
+
+Language
+Lingua
+
+Language, colors, background, clock and the tab KaiJam opens on.
+Lingua, colori, sfondo, orologio e la scheda con cui si apre KaiJam.
+
+Latency
+Latenza
+
+Listen
+Ascolta
+
+Listening…
+In ascolto…
+
+Look for new versions
+Cerca nuove versioni
+
+Looking...
+Ricerca...
+
+Low
+Bassa
+
+Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+Bassa: il suono esce prima dopo un tocco. Sicura: se lo senti interrompersi. Le cuffie Bluetooth aggiungono il loro ritardo.
+
+Low: tighten the string
+Bassa: tendi la corda
+
+Made by
+Creato da
+
+Mandolin
+Mandolino
+
+Medium
+Media
+
+Metronome
+Metronomo
+
+Metronome's sound
+Suono del metronomo
+
+Metronome's volume
+Volume del metronomo
+
+Metronome, reference tones and a tuner for Switch 2 homebrew (kaiHEN).
+Metronomo, toni di riferimento e accordatore per l'homebrew di Switch 2 (kaiHEN).
+
+Microphone
+Microfono
+
+Microphone off
+Microfono spento
+
+Microphone on
+Microfono acceso
+
+Microphone's late blocks
+Blocchi in ritardo del microfono
+
+Most fingers at once
+Massimo di dita insieme
+
+My tuning
+La mia accordatura
+
+Names of the notes
+Nomi delle note
+
+New version
+Nuova versione
+
+No sound is saved or sent anywhere.
+Nessun suono viene salvato o inviato.
+
+None
+Nessuno
+
+Not affiliated with Nintendo or any maker of instruments.
+Non affiliato con Nintendo né con alcun produttore di strumenti.
+
+Not clear. Choose the string, and pluck it again.
+Non chiara. Scegli la corda e pizzicala di nuovo.
+
+Not clear. Pluck it again, alone and closer to the console.
+Non chiara. Pizzicala di nuovo, da sola e più vicino alla console.
+
+Not installed: A tries again
+Non installata: A riprova
+
+Not near any of these strings. Choose one, or press X for Every note.
+Non è vicina a nessuna di queste corde. Scegline una, o premi X fino a Tutte le note.
+
+Not now
+Non ora
+
+Not used yet
+Non ancora usato
+
+Numbers about the sound, the touch screen and the microphone.
+Numeri sul suono, sul touch screen e sul microfono.
+
+Octave
+Ottava
+
+Off
+No
+
+On
+Sì
+
+Open only in the Tuner. Here it's always closed: this is the last time.
+Aperto solo nell'Accordatore. Qui è sempre chiuso: questa è l'ultima volta.
+
+Open source (MIT)  ·  github.com/mizuiroame/kaijam
+Open source (MIT)  ·  github.com/mizuiroame/kaijam
+
+Opening the microphone…
+Apertura del microfono…
+
+Orange
+Arancione
+
+Other
+Altro
+
+Pink
+Rosa
+
+Play it beside your instrument: as they get closer,
+Suonalo accanto al tuo strumento: più si avvicinano,
+
+Pluck a string near the console.
+Pizzica una corda vicino alla console.
+
+Pure
+Puro
+
+Put JPEG or PNG images in %s/Backgrounds first.
+Prima metti immagini JPEG o PNG in %s/Backgrounds.
+
+quarter notes per minute
+semiminime al minuto
+
+Red
+Rosso
+
+Safe
+Sicura
+
+Settings
+Impostazioni
+
+sixteenth notes per minute
+semicrome al minuto
+
+Sky blue
+Azzurro
+
+Slowest buffer
+Buffer più lento
+
+Soft (triangle)
+Morbido (triangolo)
+
+Sound
+Suono
+
+Sound buffers
+Buffer audio
+
+Start
+Avvia
+
+Start in
+All'avvio
+
+Stop
+Ferma
+
+Strings of My tuning
+Corde di La mia accordatura
+
+Subdivision
+Suddivisione
+
+Tap the tempo
+Batti il tempo
+
+That image couldn't be opened (too big, or not a JPEG or PNG).
+Impossibile aprire quell'immagine (troppo grande, o non JPEG o PNG).
+
+The background image couldn't be opened.
+Impossibile aprire l'immagine di sfondo.
+
+the beating slows, and stops when they match.
+più i battimenti rallentano, e si fermano quando coincidono.
+
+The click, volumes, the delay of the beat's light, and latency.
+Il clic, i volumi, il ritardo della luce e la latenza.
+
+The clock at the top right.
+L'orologio in alto a destra.
+
+The console's speaker hardly gives a note this low with this sound:
+L'altoparlante della console riproduce a stento una nota così grave con questo suono:
+
+The console's speaker may give this note faintly with this sound:
+L'altoparlante della console può riprodurre questa nota debolmente con questo suono:
+
+The download didn't match GitHub's checksum: nothing was changed.
+Il download non corrisponde al checksum di GitHub: non è stato cambiato nulla.
+
+The frequency of the A above middle C, for Tones and the Tuner.
+La frequenza del La sopra il Do centrale, per Toni e l'Accordatore.
+
+The language KaiJam is shown in. More can be added as files in the lang folder of KaiJam's config folder.
+La lingua di KaiJam. Se ne possono aggiungere altre come file nella cartella lang della cartella config di KaiJam.
+
+The longest a buffer took to make.
+Il tempo più lungo impiegato a preparare un buffer.
+
+The metronome is on, and the microphone hears it: press - to stop it.
+Il metronomo suona e il microfono lo sente: premi - per fermarlo.
+
+The microphone
+Il microfono
+
+The microphone couldn't be opened.
+Impossibile aprire il microfono.
+
+The microphone isn't available. Settings > About > Diagnostics says why.
+Il microfono non è disponibile. Impostazioni > Informazioni > Diagnostica dice perché.
+
+The microphone stopped.
+Il microfono si è fermato.
+
+The network can't be used.
+Impossibile usare la rete.
+
+The new version couldn't be downloaded.
+Impossibile scaricare la nuova versione.
+
+The new version couldn't be written to the card: nothing was changed.
+Impossibile scrivere la nuova versione sulla scheda: non è stato cambiato nulla.
+
+The settings couldn't be saved on the card.
+Impossibile salvare le impostazioni sulla scheda.
+
+The tab KaiJam opens on.
+La scheda con cui si apre KaiJam.
+
+The Tuner keeps and sends no sound.
+L'Accordatore non conserva né invia alcun suono.
+
+The Tuner listens to your instrument with the console's microphone.
+L'Accordatore ascolta il tuo strumento con il microfono della console.
+
+The Tuner listens with the console's microphone. Press A to let it.
+L'Accordatore ascolta con il microfono della console. Premi A per permetterlo.
+
+This is %s: A looks now
+Questa è la %s: A cerca ora
+
+This string's note
+Nota di questa corda
+
+Tick
+Tic
+
+Time signature
+Indicazione di tempo
+
+Times the sound ran out since KaiJam opened. 0 is right.
+Volte in cui è mancato il suono da quando si è aperto KaiJam. 0 è giusto.
+
+Tones
+Toni
+
+Tones' volume
+Volume dei toni
+
+Try again
+Riprova
+
+Tuner
+Accordatore
+
+Tuning
+Accordatura
+
+Tuning fork
+Diapason
+
+Ukulele
+Ukulele
+
+Up to date
+Aggiornato
+
+Update it in Brewstore.
+Aggiornalo in Brewstore.
+
+Use the microphone
+Usa il microfono
+
+Usual ones
+Comuni
+
+Viola
+Viola
+
+Violet
+Violetto
+
+Violin
+Violino
+
+Who made KaiJam and what it's built with, and their licenses.
+Chi ha fatto KaiJam, con cosa è costruito e le licenze.
+
+whole notes per minute
+semibrevi al minuto
+
+Wood
+Legno
+
+Work in progress
+In sviluppo
+
+Worked: %d s
+Ha funzionato: %d s

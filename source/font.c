@@ -1,5 +1,7 @@
 #include "font.h"
 
+#include <stdio.h>
+
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -297,6 +299,19 @@ int fontDraw(FontFace face, int px, int x, int y, const char *utf8, Color color)
     return (int)ceilf(drawRun(face, px, (float)x, y, utf8, (float)GFX_WIDTH * 4, color));
 }
 
+static int g_cuts;            // Texts drawn cut, for the preview's check.
+static char g_last_cut[160];
+
+int fontCutCount(void)
+{
+    return g_cuts;
+}
+
+const char *fontLastCut(void)
+{
+    return g_last_cut;
+}
+
 void fontDrawClipped(FontFace face, int px, int x, int y, int max_width, const char *utf8, Color color)
 {
     if (!g_faces[face].ok || max_width <= 0)
@@ -305,6 +320,8 @@ void fontDrawClipped(FontFace face, int px, int x, int y, int max_width, const c
         fontDraw(face, px, x, y, utf8, color);
         return;
     }
+    g_cuts++;
+    snprintf(g_last_cut, sizeof(g_last_cut), "%s", utf8);
     float ellipsis = (float)fontTextWidth(face, px, ELLIPSIS);
     if (ellipsis > (float)max_width)
         return;

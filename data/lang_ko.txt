@@ -1,0 +1,676 @@
+# KaiJam 한국어.
+# 영어 줄 다음에 번역 줄이 오고, 쌍 사이에는 빈 줄이 하나 있습니다.
+# %d, %s 등은 그대로, 같은 순서로 둡니다. source/lang.h 참고.
+language = 한국어
+
+%+.1f cents
+%+.1f 센트
+
+%+.1f cents  ·  %.2f Hz
+%+.1f 센트  ·  %.2f Hz
+
+%s installed: open KaiJam again
+%s 설치됨: KaiJam를 다시 여세요
+
+%s is out
+%s 출시됨
+
+%s is out, in Brewstore
+%s 출시됨, Brewstore에서
+
+%s is out: A installs it
+%s 출시됨: A로 설치
+
+%s is out: A looks again
+%s 출시됨: A로 다시 확인
+
+12-hour (9:47 PM)
+12시간제 (오후 9:47)
+
+24-hour (21:47)
+24시간제 (21:47)
+
+[<>] beat  [A] how loud  [^v] next control  [-] start/stop  [Y] tap  [B] tempo  [+] menu
+[<>] 박  [A] 세기  [^v] 다음 항목  [-] 시작/정지  [Y] 탭  [B] 템포  [+] 메뉴
+
+[^v] choose  [<>][A] change  [B] back
+[^v] 선택  [<>][A] 변경  [B] 뒤로
+
+[^v] choose  [>][A] open  [B] close
+[^v] 선택  [>][A] 열기  [B] 닫기
+
+[^v] choose  [A] open  [B] back
+[^v] 선택  [A] 열기  [B] 뒤로
+
+[^v] choose  [B] back
+[^v] 선택  [B] 뒤로
+
+[A] choose  [B] cancel  [+] exit
+[A] 선택  [B] 취소  [+] 종료
+
+[A] choose  [B] close  [+] exit
+[A] 선택  [B] 닫기  [+] 종료
+
+[A] choose  [B] not now
+[A] 선택  [B] 나중에
+
+[A] freeze  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 고정  [<>] 변경  [^v] 다음 항목  [X] 악기  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 고정  [<>] 악기  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] listen  [<>] change  [^v] next control  [X] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 듣기  [<>] 변경  [^v] 다음 항목  [X] 악기  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] listen  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 듣기  [<>] 악기  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  [+] menu
+[A] 재생/정지  [<>] 변경  [^v] 다음 항목  [X] 악기  [Y] 소리  [L][R] A4  [-] 메트로놈  [+] 메뉴
+
+[A] start/stop  [<>] change  [^v] next control  [L][R] 10 bpm  [Y] tap  [X] time signature  [+] menu
+[A] 시작/정지  [<>] 변경  [^v] 다음 항목  [L][R] 10 BPM  [Y] 탭  [X] 박자표  [+] 메뉴
+
+[A] try again  [<>] change  [^v] next control  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 다시 시도  [<>] 변경  [^v] 다음 항목  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] try again  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 다시 시도  [<>] 악기  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A][B] back
+[A][B] 뒤로
+
+A changes how loud this beat is
+A로 이 박의 세기를 바꿉니다
+
+A looks for one now, or installs the one found (checked against GitHub's SHA-256).
+A로 지금 확인하거나, 찾은 버전을 설치합니다(GitHub의 SHA-256으로 확인).
+
+A4
+A4(라)
+
+A4, calibration, names of the notes, and the instrument.
+A4, 보정, 음 이름, 악기.
+
+About
+정보
+
+Accent color
+강조 색상
+
+Added to every note of Tones and the Tuner, if another tuner you trust differs.
+믿을 만한 다른 튜너와 다를 때 기준음과 튜너의 모든 음에 더합니다.
+
+All of them are made by KaiJam itself, without recordings.
+모두 KaiJam이 직접 만든 소리이며, 녹음은 없습니다.
+
+Already on it.
+이미 진행 중입니다.
+
+and the next pluck is heard. Held sounds (a bow, a voice, a tuning fork) are taken away too.
+다음에 튕긴 소리가 들립니다. 지속음(활, 목소리, 소리굽쇠)도 지워집니다.
+
+Apart from the console's own volume.
+본체 음량과는 별도입니다.
+
+Asks GitHub once a day whether there's a newer KaiJam, and says so.
+하루에 한 번 GitHub에 더 새로운 KaiJam이 있는지 확인하고 알려 줍니다.
+
+Auto
+자동
+
+Automatic
+자동
+
+Back
+뒤로
+
+Background
+배경
+
+Background blur
+배경 흐림
+
+Banjo, 5 strings
+5현 밴조
+
+Bar %d  ·  %u:%02u
+%d마디  ·  %u:%02u
+
+Bass
+베이스
+
+Bass, 5 strings
+5현 베이스
+
+Beats only
+박만
+
+Beep
+비프
+
+Bell
+벨
+
+Blocks of sound that came late, and waits with none, the last time it was open.
+마지막으로 열렸을 때 늦게 온 소리 블록과, 아무것도 오지 않은 대기.
+
+Calibration
+보정
+
+Cancel
+취소
+
+Cello
+첼로
+
+choose Automatic or Full, or use headphones.
+자동이나 풍부를 고르거나, 헤드폰을 사용하세요.
+
+Clock
+시계
+
+Close KaiJam and open it again to use the new version.
+새 버전을 쓰려면 KaiJam를 닫고 다시 여세요.
+
+Couldn't look: A tries again
+확인하지 못했습니다: A로 다시 시도
+
+Credits and licenses
+크레딧과 라이선스
+
+Cuts in the sound
+소리 끊김
+
+Delay of the beat's light
+박 표시등 지연
+
+Diagnostics
+진단
+
+Display
+표시
+
+Downloading %s... %d%%
+%s 내려받는 중... %d%%
+
+eighth notes per minute
+8분음표/분
+
+Every note
+모든 음
+
+Every sound is made by KaiJam itself: it has no recordings.
+모든 소리는 KaiJam이 직접 만듭니다. 녹음은 들어 있지 않습니다.
+
+Exit
+종료
+
+Exit KaiJam
+KaiJam 종료
+
+Exit KaiJam?
+KaiJam를 종료하시겠습니까?
+
+Failed: %s (0x%x)
+실패: %s (0x%x)
+
+Fonts: Noto Sans (SIL OFL 1.1). Also stb, cJSON, curl, Mesa and libounce.
+글꼴: Noto Sans(SIL OFL 1.1). 그 밖에 stb, cJSON, curl, Mesa, libounce.
+
+For plucked strings. The console's microphone silences a string plucked again and again: say a word,
+튕기는 현악기용입니다. 본체 마이크는 계속 튕기는 현의 소리를 지웁니다. 한마디 말하면
+
+Freeze
+고정
+
+Frozen. Press A to go on.
+고정됨. A를 누르면 계속합니다.
+
+Full (harmonics)
+풍부(배음)
+
+GitHub couldn't be reached.
+GitHub에 연결할 수 없었습니다.
+
+GitHub's answer about the latest version couldn't be used.
+최신 버전에 대한 GitHub의 응답을 쓸 수 없었습니다.
+
+Go on
+계속
+
+Green
+초록색
+
+Guitar
+기타
+
+Guitar, 7 strings
+7현 기타
+
+Guitar, DADGAD
+기타, DADGAD
+
+Guitar, drop D
+기타, 드롭 D
+
+half notes per minute
+2분음표/분
+
+Heard only by its overtones: check it by ear too.
+배음으로만 들립니다. 귀로도 확인하세요.
+
+High
+높음
+
+High: loosen the string
+높음: 줄을 푸세요
+
+Highlights and buttons.
+강조 표시와 버튼.
+
+How many fingers the touch screen has seen together.
+터치스크린이 한 번에 인식한 손가락 수.
+
+How many strings My tuning has. Their notes are changed in Tones.
+내 튜닝의 현 수. 각 음은 기준음 탭에서 바꿉니다.
+
+How much sound waits to be played.
+재생을 기다리는 소리의 양.
+
+How soft the background image is.
+배경 이미지를 얼마나 흐리게 할지 정합니다.
+
+How Tones and the Tuner name the notes.
+기준음과 튜너에서 음 이름을 표시하는 방법.
+
+If the light and the sound don't match: a TV or Bluetooth headphones sound late. Raise it until they do.
+표시등과 소리가 맞지 않으면: TV나 블루투스 헤드폰은 소리가 늦습니다. 맞을 때까지 올리세요.
+
+In 2
+2분할
+
+In 3 (triplets)
+3분할(셋잇단음표)
+
+In 4
+4분할
+
+In tune
+맞음
+
+Instrument
+악기
+
+It's open only in this tab: leaving it, or opening a menu, closes it.
+이 탭에서만 열립니다. 탭을 떠나거나 메뉴를 열면 닫힙니다.
+
+Its only use of the network: asking GitHub for the latest version, once a day at most.
+네트워크는 GitHub에 최신 버전을 묻는 데만, 하루 한 번까지 사용합니다.
+
+Its strings show in Tones and the Tuner (X there changes it too).
+현이 기준음과 튜너에 표시됩니다(거기서 X로도 바꿀 수 있음).
+
+JPEG or PNG images in the Backgrounds folder of KaiJam's config folder, darkened so text stays readable.
+KaiJam config 폴더 안 Backgrounds 폴더의 JPEG 또는 PNG 이미지입니다. 글자가 잘 보이도록 어둡게 표시합니다.
+
+KaiJam %s is installed: it runs from the next start.
+KaiJam %s 설치됨: 다음 실행부터 쓰입니다.
+
+KaiJam %s is out, on its GitHub page.
+KaiJam %s 출시됨, GitHub 페이지에서.
+
+KaiJam %s is out: Settings > About installs it.
+KaiJam %s 출시됨: 설정 > 정보에서 설치합니다.
+
+KaiJam %s is out: update it in Brewstore.
+KaiJam %s 출시됨: Brewstore에서 업데이트하세요.
+
+KaiJam could not start the audio output.
+KaiJam이 소리 출력을 시작하지 못했습니다.
+
+KaiJam is open source under the MIT License. Copyright (c) 2026 Mizuiro.
+KaiJam는 MIT 라이선스의 오픈 소스입니다. Copyright (c) 2026 Mizuiro.
+
+KaiJam is up to date.
+KaiJam는 최신입니다.
+
+KaiJam's version, updates, credits and licenses, and diagnostics.
+KaiJam 버전, 업데이트, 크레딧과 라이선스, 진단.
+
+Language
+언어
+
+Language, colors, background, clock and the tab KaiJam opens on.
+언어, 색상, 배경, 시계, KaiJam이 처음 여는 탭.
+
+Latency
+지연 시간
+
+Listen
+듣기
+
+Listening…
+듣는 중…
+
+Look for new versions
+새 버전 확인
+
+Looking...
+확인 중...
+
+Low
+낮음
+
+Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+낮음: 터치 후 소리가 더 빨리 납니다. 안전: 소리가 끊기면. 블루투스 헤드폰은 자체 지연이 있습니다.
+
+Low: tighten the string
+낮음: 줄을 조이세요
+
+Made by
+제작
+
+Mandolin
+만돌린
+
+Medium
+보통
+
+Metronome
+메트로놈
+
+Metronome's sound
+메트로놈 소리
+
+Metronome's volume
+메트로놈 음량
+
+Metronome, reference tones and a tuner for Switch 2 homebrew (kaiHEN).
+Switch 2 홈브루(kaiHEN)용 메트로놈, 기준음, 튜너.
+
+Microphone
+마이크
+
+Microphone off
+마이크 꺼짐
+
+Microphone on
+마이크 켜짐
+
+Microphone's late blocks
+마이크의 늦은 블록
+
+Most fingers at once
+동시 최대 손가락 수
+
+My tuning
+내 튜닝
+
+Names of the notes
+음 이름
+
+New version
+새 버전
+
+No sound is saved or sent anywhere.
+어떤 소리도 저장하거나 보내지 않습니다.
+
+None
+없음
+
+Not affiliated with Nintendo or any maker of instruments.
+닌텐도 및 악기 제조사와 관련이 없습니다.
+
+Not clear. Choose the string, and pluck it again.
+분명하지 않습니다. 현을 고르고 다시 튕기세요.
+
+Not clear. Pluck it again, alone and closer to the console.
+분명하지 않습니다. 그 현만 본체 가까이에서 다시 튕기세요.
+
+Not installed: A tries again
+설치하지 못했습니다: A로 다시 시도
+
+Not near any of these strings. Choose one, or press X for Every note.
+어느 현에도 가깝지 않습니다. 하나를 고르거나, X로 모든 음을 선택하세요.
+
+Not now
+나중에
+
+Not used yet
+아직 사용 안 함
+
+Numbers about the sound, the touch screen and the microphone.
+소리, 터치스크린, 마이크에 관한 수치.
+
+Octave
+옥타브
+
+Off
+끔
+
+On
+켬
+
+Open only in the Tuner. Here it's always closed: this is the last time.
+튜너에서만 열립니다. 여기서는 항상 닫혀 있으며, 지난번 값입니다.
+
+Open source (MIT)  ·  github.com/mizuiroame/kaijam
+오픈 소스(MIT)  ·  github.com/mizuiroame/kaijam
+
+Opening the microphone…
+마이크를 여는 중…
+
+Orange
+주황색
+
+Other
+기타 박자
+
+Pink
+분홍색
+
+Play it beside your instrument: as they get closer,
+악기 옆에서 울리세요. 가까워질수록
+
+Pluck a string near the console.
+본체 가까이에서 현을 튕기세요.
+
+Pure
+순음
+
+Put JPEG or PNG images in %s/Backgrounds first.
+먼저 %s/Backgrounds 폴더에 JPEG 또는 PNG 이미지를 넣으세요.
+
+quarter notes per minute
+4분음표/분
+
+Red
+빨간색
+
+Safe
+안전
+
+Settings
+설정
+
+sixteenth notes per minute
+16분음표/분
+
+Sky blue
+하늘색
+
+Slowest buffer
+가장 느린 버퍼
+
+Soft (triangle)
+부드러움(삼각파)
+
+Sound
+소리
+
+Sound buffers
+소리 버퍼
+
+Start
+시작
+
+Start in
+시작 탭
+
+Stop
+중지
+
+Strings of My tuning
+내 튜닝의 현
+
+Subdivision
+세분
+
+Tap the tempo
+템포 탭
+
+That image couldn't be opened (too big, or not a JPEG or PNG).
+이미지를 열 수 없었습니다 (너무 크거나 JPEG 또는 PNG가 아닙니다).
+
+The background image couldn't be opened.
+배경 이미지를 열 수 없었습니다.
+
+the beating slows, and stops when they match.
+맥놀이가 느려지고, 맞으면 멈춥니다.
+
+The click, volumes, the delay of the beat's light, and latency.
+클릭, 음량, 박 표시등 지연, 지연 시간.
+
+The clock at the top right.
+오른쪽 위에 표시되는 시계입니다.
+
+The console's speaker hardly gives a note this low with this sound:
+이 소리로는 본체 스피커가 이렇게 낮은 음을 거의 내지 못합니다:
+
+The console's speaker may give this note faintly with this sound:
+이 소리로는 본체 스피커가 이 음을 약하게 낼 수 있습니다:
+
+The download didn't match GitHub's checksum: nothing was changed.
+내려받은 파일이 GitHub의 체크섬과 맞지 않습니다: 아무것도 바꾸지 않았습니다.
+
+The frequency of the A above middle C, for Tones and the Tuner.
+가온 다 위의 라 주파수(기준음과 튜너용).
+
+The language KaiJam is shown in. More can be added as files in the lang folder of KaiJam's config folder.
+KaiJam의 표시 언어입니다. KaiJam config 폴더 안 lang 폴더에 파일을 넣어 언어를 추가할 수 있습니다.
+
+The longest a buffer took to make.
+버퍼 하나를 만드는 데 걸린 가장 긴 시간.
+
+The metronome is on, and the microphone hears it: press - to stop it.
+메트로놈이 울리고 있어 마이크에 들립니다: -를 눌러 멈추세요.
+
+The microphone
+마이크
+
+The microphone couldn't be opened.
+마이크를 열 수 없습니다.
+
+The microphone isn't available. Settings > About > Diagnostics says why.
+마이크를 사용할 수 없습니다. 설정 > 정보 > 진단에서 이유를 볼 수 있습니다.
+
+The microphone stopped.
+마이크가 멈췄습니다.
+
+The network can't be used.
+네트워크를 사용할 수 없습니다.
+
+The new version couldn't be downloaded.
+새 버전을 내려받을 수 없었습니다.
+
+The new version couldn't be written to the card: nothing was changed.
+새 버전을 SD 카드에 쓸 수 없었습니다: 아무것도 바꾸지 않았습니다.
+
+The settings couldn't be saved on the card.
+설정을 SD 카드에 저장할 수 없었습니다.
+
+The tab KaiJam opens on.
+KaiJam이 처음 여는 탭.
+
+The Tuner keeps and sends no sound.
+튜너는 소리를 저장하거나 보내지 않습니다.
+
+The Tuner listens to your instrument with the console's microphone.
+튜너는 본체 마이크로 악기 소리를 듣습니다.
+
+The Tuner listens with the console's microphone. Press A to let it.
+튜너는 본체 마이크로 듣습니다. A를 눌러 허용하세요.
+
+This is %s: A looks now
+현재 %s: A로 지금 확인
+
+This string's note
+이 현의 음
+
+Tick
+틱
+
+Time signature
+박자표
+
+Times the sound ran out since KaiJam opened. 0 is right.
+KaiJam을 연 뒤 소리가 끊긴 횟수. 0이 정상입니다.
+
+Tones
+기준음
+
+Tones' volume
+기준음 음량
+
+Try again
+다시 시도
+
+Tuner
+튜너
+
+Tuning
+튜닝
+
+Tuning fork
+소리굽쇠
+
+Ukulele
+우쿨렐레
+
+Up to date
+최신
+
+Update it in Brewstore.
+Brewstore에서 업데이트하세요.
+
+Use the microphone
+마이크 사용
+
+Usual ones
+자주 쓰는 박자
+
+Viola
+비올라
+
+Violet
+보라
+
+Violin
+바이올린
+
+Who made KaiJam and what it's built with, and their licenses.
+KaiJam를 만든 사람, 사용한 것들과 그 라이선스입니다.
+
+whole notes per minute
+온음표/분
+
+Wood
+우드
+
+Work in progress
+개발 중
+
+Worked: %d s
+작동함: %d초
