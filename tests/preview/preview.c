@@ -262,6 +262,11 @@ static void metronomeScenes(void)
     expect(g_app.metro_focus == METRO_TEMPO, "the tempo has the ring first");
     render("metronome");
     arrows("bpm by 1", HIT_BPM_STEP);
+    int bpm = g_app.config.bpm;
+    press(HidNpadButton_StickRRight);
+    expect(g_app.config.bpm == bpm + 1, "the right stick's right does as the d-pad's");
+    press(HidNpadButton_StickRLeft);
+    expect(g_app.config.bpm == bpm, "and its left");
     sameBoth("bpm + 10", HIT_BPM_STEP, 10, HidNpadButton_R);
     sameBoth("bpm - 10", HIT_BPM_STEP, -10, HidNpadButton_L);
     arrows("beats in the bar", HIT_BAR_BEATS);

@@ -33,13 +33,14 @@ enum {
 };
 #endif
 
-#define BUTTONS_UP (HidNpadButton_Up | HidNpadButton_StickLUp)
-#define BUTTONS_DOWN (HidNpadButton_Down | HidNpadButton_StickLDown)
-#define BUTTONS_LEFT (HidNpadButton_Left | HidNpadButton_StickLLeft)
-#define BUTTONS_RIGHT (HidNpadButton_Right | HidNpadButton_StickLRight)
-// Left and right, and the right stick up and down, move a list by a page.
-#define BUTTONS_PAGE_UP (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRUp)
-#define BUTTONS_PAGE_DOWN (HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRDown)
+// The d-pad and both sticks, as KaiPlayer and KaiRadio: KaiJam gives the right stick nothing of its own.
+#define BUTTONS_UP (HidNpadButton_Up | HidNpadButton_StickLUp | HidNpadButton_StickRUp)
+#define BUTTONS_DOWN (HidNpadButton_Down | HidNpadButton_StickLDown | HidNpadButton_StickRDown)
+#define BUTTONS_LEFT (HidNpadButton_Left | HidNpadButton_StickLLeft | HidNpadButton_StickRLeft)
+#define BUTTONS_RIGHT (HidNpadButton_Right | HidNpadButton_StickLRight | HidNpadButton_StickRRight)
+// Left and right move a list by a page.
+#define BUTTONS_PAGE_UP (HidNpadButton_Left | HidNpadButton_StickLLeft)
+#define BUTTONS_PAGE_DOWN (HidNpadButton_Right | HidNpadButton_StickLRight)
 // Stick directions, which drift and are never "let go" exactly.
 #define BUTTONS_STICKS (HidNpadButton_StickLLeft | HidNpadButton_StickLUp | HidNpadButton_StickLRight | \
                         HidNpadButton_StickLDown | HidNpadButton_StickRLeft | HidNpadButton_StickRUp | \
