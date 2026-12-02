@@ -94,8 +94,58 @@ static void click(Engine *e, int kind, int accent, bool sub)
     v->age = ++e->next_age;
 }
 
+// A tone after a bar of clicks; if the metronome plays already, now.
+static void countIn(Engine *e, const EngineCommand *c)
+{
+    if (e->metronome.running && !e->count_only) {
+        toneOn(e, c);
+        return;
+    }
+    e->count_tone = *c;
+    e->count_only = true;
+    metroStartCountIn(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed), 1);
+}
+
+// The tone waiting comes now, and the metronome stops unless asked to go on.
+static void endCountIn(Engine *e, bool keep_metronome)
+{
+    if (!e->count_only)
+        return;
+    e->count_only = false;
+    if (!keep_metronome)
+        metroStop(&e->metronome);
+    toneOn(e, &e->count_tone);
+}
+
+static void toneOff(Engine *e, int id)
+{
+    if (e->count_only && e->count_tone.id == id) {  // Stopped before it began.
+        e->count_only = false;
+        metroStop(&e->metronome);
+        return;
+    }
+    Voice *v = findTone(e, id);
+    if (v)
+        voiceRelease(v);
+}
+
+static void toneOnOrWaiting(Engine *e, const EngineCommand *c)
+{
+    if (e->count_only && e->count_tone.id == c->id)
+        e->count_tone = *c;  // Retuned while it counts in.
+    else
+        toneOn(e, c);
+}
+
+static void metroStartNow(Engine *e)
+{
+    endCountIn(e, true);
+    metroStart(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed));
+}
+
 static void silence(Engine *e)
 {
+    e->count_only = false;
     metroStop(&e->metronome);
     for (int i = 0; i < ENGINE_VOICES; i++)
         voiceRelease(&e->voices[i]);
@@ -108,16 +158,16 @@ static float unit(float v)
 
 static void obey(Engine *e, const EngineCommand *c)
 {
-    Voice *v;
     switch (c->type) {
-    case ENGINE_TONE_ON: toneOn(e, c); break;
-    case ENGINE_TONE_OFF:
-        if ((v = findTone(e, c->id)) != NULL)
-            voiceRelease(v);
-        break;
+    case ENGINE_TONE_ON: toneOnOrWaiting(e, c); break;
+    case ENGINE_TONE_OFF: toneOff(e, c->id); break;
+    case ENGINE_TONE_COUNT_IN: countIn(e, c); break;
     case ENGINE_CLICK: click(e, c->kind, c->accent, false); break;
-    case ENGINE_METRO_START: metroStart(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed)); break;
-    case ENGINE_METRO_STOP: metroStop(&e->metronome); break;
+    case ENGINE_METRO_START: metroStartNow(e); break;
+    case ENGINE_METRO_STOP:
+        if (!e->count_only)  // Tones' count-in isn't the metronome the app started.
+            metroStop(&e->metronome);
+        break;
     case ENGINE_METRO_BPM: metroSetBpm(&e->metronome, c->id); break;
     case ENGINE_METRO_BAR: metroSetBar(&e->metronome, &c->bar); break;
     case ENGINE_METRO_PRACTICE: metroSetPractice(&e->metronome, &c->practice); break;
@@ -164,6 +214,7 @@ static void publish(Engine *e, uint64_t frame)
         on += e->voices[i].type != VOICE_OFF;
     atomic_store_explicit(&e->voices_on, on, memory_order_relaxed);
     atomic_store_explicit(&e->metro_running, e->metronome.running, memory_order_relaxed);
+    atomic_store_explicit(&e->counting_in, e->count_only, memory_order_relaxed);
     atomic_store_explicit(&e->frame, frame, memory_order_release);
 }
 
@@ -180,6 +231,10 @@ void engineRender(Engine *e, int16_t *stereo, int frames)
         int at = (int)(p.frame - start);
         mix(e, stereo + done * 2, at - done);
         done = at;
+        if (e->count_only && p.bar_number >= 0) {  // Tones' count-in is over: its tone, from this sample.
+            endCountIn(e, false);
+            break;
+        }
         if (!p.muted)
             click(e, e->click_kind, p.accent, p.sub != 0);
         spscPush(&e->pulses, &p);  // Full: the light misses it, the sound doesn't.

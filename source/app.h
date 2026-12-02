@@ -125,8 +125,8 @@ typedef struct {
     bool live_taps;           // The live input's thread counts the taps.
     BeatLight light;
     float drag_bpm;           // What's left of a beat per minute from a drag.
-    int metro_bars;           // Bars begun since it started (their first pulse rendered).
-    uint64_t metro_started_ns;  // When it started; 0 until the first frame after Start.
+    int metro_bars;           // Bars begun since it started (their first pulse rendered), not a count-in's.
+    uint64_t metro_started_ns;  // When bar 1 began; 0 until then.
 
     // Tones.
     bool tone_on;

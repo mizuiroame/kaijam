@@ -9,7 +9,7 @@ static const struct {
     const char *label, *help;
 } ROWS[SETTING_COUNT] = {
     [SETTING_OPEN_SOUND] = {N_("Sound"), N_("The click, volumes, the delay of the beat's light, and latency.")},
-    [SETTING_OPEN_PRACTICE] = {N_("Practice"), N_("The speed trainer, and silent bars to keep the time alone.")},
+    [SETTING_OPEN_PRACTICE] = {N_("Practice"), N_("The speed trainer, silent bars to keep the time alone, and a count-in.")},
     [SETTING_OPEN_TUNING] = {N_("Tuning"), N_("A4, calibration, names of the notes, and the instrument.")},
     [SETTING_OPEN_DISPLAY] = {N_("Display"), N_("Language, colors, background, clock and the tab KaiJam opens on.")},
     [SETTING_ABOUT] = {N_("About"), N_("KaiJam's version, updates, credits and licenses, and diagnostics.")},
@@ -48,6 +48,8 @@ static const struct {
                       N_("Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.")},
     [SETTING_MUTE_PLAY] = {N_("Bars played"), N_("Bars with clicks before the silent ones.")},
     [SETTING_MUTE_SILENT] = {N_("Bars silent"), N_("Bars without clicks. The beats still light up.")},
+    [SETTING_COUNT_IN] = {N_("Count-in"),
+                          N_("A bar of clicks before the metronome starts, and before a tone of Tones sounds.")},
     [SETTING_CREDITS] = {N_("Credits and licenses"),
                          N_("Who made KaiJam and what it's built with, and their licenses.")},
     [SETTING_UPDATE_CHECK] = {N_("Look for new versions"),
@@ -78,7 +80,7 @@ static const struct {
                               SETTING_LATENCY, SETTING_COUNT}},
     [SETTINGS_PAGE_PRACTICE] = {N_("Practice"), SETTING_OPEN_PRACTICE, SETTINGS_PAGE_MAIN,
                                 {SETTING_TRAINER, SETTING_TRAINER_TO, SETTING_TRAINER_STEP, SETTING_TRAINER_EVERY,
-                                 SETTING_MUTE, SETTING_MUTE_PLAY, SETTING_MUTE_SILENT, SETTING_COUNT}},
+                                 SETTING_MUTE, SETTING_MUTE_PLAY, SETTING_MUTE_SILENT, SETTING_COUNT_IN, SETTING_COUNT}},
     [SETTINGS_PAGE_TUNING] = {N_("Tuning"), SETTING_OPEN_TUNING, SETTINGS_PAGE_MAIN,
                               {SETTING_A4, SETTING_CALIBRATION, SETTING_NOTE_NAMES, SETTING_INSTRUMENT,
                                SETTING_CUSTOM_STRINGS, SETTING_COUNT}},

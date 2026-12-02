@@ -720,9 +720,6 @@ Entrambi
 Silent bar: keep the time
 Battuta muta: tieni il tempo
 
-The speed trainer, and silent bars to keep the time alone.
-Il tempo crescente, e battute mute per tenere il tempo da soli.
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 Suona alcune battute, poi ne lascia mute altre: tieni il tempo da solo. Anche nella scheda Metronomo.
 
@@ -791,3 +788,21 @@ Non è stato possibile scrivere le impostazioni salvate sulla scheda.
 
 X again takes it out
 X di nuovo la toglie
+
+Count-in
+Conteggio iniziale
+
+One bar
+Una battuta
+
+Count-in: a bar of clicks,
+Conteggio: una battuta di clic,
+
+and then the tone.
+e poi il suono.
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+Una battuta di clic prima che parta il metronomo e prima che suoni un suono di Toni.
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+Il tempo crescente, battute mute per tenere il tempo da soli, e un conteggio iniziale.

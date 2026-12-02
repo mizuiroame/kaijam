@@ -92,12 +92,16 @@ static void drawHints(const App *app, int y)
     const char *one = T("Play it beside your instrument: as they get closer,");
     const char *two = T("the beating slows, and stops when they match.");
     ToneReach reach = appToneReach(app);
-    if (reach != REACH_HEARD) {
+    bool counting = app->tone_on && atomic_load_explicit(&app->engine->counting_in, memory_order_relaxed);
+    if (counting) {
+        one = T("Count-in: a bar of clicks,");
+        two = T("and then the tone.");
+    } else if (reach != REACH_HEARD) {
         one = reach == REACH_HARDLY ? T("The console's speaker hardly gives a note this low with this sound:")
                                     : T("The console's speaker may give this note faintly with this sound:");
         two = T("choose Automatic or Full, or use headphones.");
     }
-    Color color = reach == REACH_HARDLY ? COLOR_ERROR : COLOR_DIM;
+    Color color = counting ? COLOR_ACCENT : reach == REACH_HARDLY ? COLOR_ERROR : COLOR_DIM;
     fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y, COLUMN_W, one, color);
     fontDrawClipped(FONT_REGULAR, 18, COLUMN_X, y + HINT_LINE, COLUMN_W, two, color);
 }

@@ -720,9 +720,6 @@ Ambos
 Silent bar: keep the time
 Compás mudo: mantén el tempo
 
-The speed trainer, and silent bars to keep the time alone.
-El tempo creciente, y compases mudos para mantener el tempo solo.
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 Suena unos compases y calla otros: mantén el tempo solo. También en la pestaña Metrónomo.
 
@@ -791,3 +788,21 @@ No se pudieron escribir los ajustes guardados en la tarjeta.
 
 X again takes it out
 X otra vez lo quita
+
+Count-in
+Cuenta previa
+
+One bar
+Un compás
+
+Count-in: a bar of clicks,
+Cuenta previa: un compás de clics,
+
+and then the tone.
+y luego el tono.
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+Un compás de clics antes de que empiece el metrónomo y antes de que suene un tono de Tonos.
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+El tempo creciente, compases mudos para mantener el tempo solo, y la cuenta previa.

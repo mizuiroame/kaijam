@@ -720,9 +720,6 @@ Beides
 Silent bar: keep the time
 Stummer Takt: halte das Tempo
 
-The speed trainer, and silent bars to keep the time alone.
-Der Tempotrainer und stumme Takte, um das Tempo allein zu halten.
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 Spielt einige Takte und lässt dann einige stumm: halte das Tempo allein. Auch im Tab Metronom.
 
@@ -791,3 +788,21 @@ Die gespeicherten Einstellungen konnten nicht auf die Karte geschrieben werden.
 
 X again takes it out
 Nochmals X entfernt sie
+
+Count-in
+Einzählen
+
+One bar
+Ein Takt
+
+Count-in: a bar of clicks,
+Einzählen: ein Takt Klicks,
+
+and then the tone.
+dann der Ton.
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+Ein Takt Klicks, bevor das Metronom startet und bevor ein Ton in Töne erklingt.
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+Der Tempotrainer, stumme Takte, um das Tempo allein zu halten, und Einzählen.

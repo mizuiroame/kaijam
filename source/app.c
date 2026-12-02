@@ -87,10 +87,10 @@ void appUpdate(App *app, uint64_t now_ns)
     MetroPulse pulse;
     while (engineNextPulse(app->engine, &pulse)) {
         beatLightPush(&app->light, &pulse);
-        app->metro_bars += app->metro_on && pulse.beat == 0 && pulse.sub == 0;
+        app->metro_bars += app->metro_on && pulse.beat == 0 && pulse.sub == 0 && pulse.bar_number >= 0;
     }
-    if (app->metro_on && !app->metro_started_ns)
-        app->metro_started_ns = now_ns;
+    if (app->metro_on && !app->metro_started_ns && app->metro_bars > 0)
+        app->metro_started_ns = now_ns;  // From bar 1, after a count-in.
     appTunerUpdate(app, now_ns);
     appUpdatesTick(app, now_ns);
     saveSoon(app, now_ns);

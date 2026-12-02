@@ -69,7 +69,12 @@ void appToneToggle(App *app)
         return;
     }
     app->tone_on = true;
-    appToneSync(app);
+    const Config *c = &app->config;
+    if (c->count_in)  // A bar of the metronome first; the engine starts the tone at its end.
+        send(app, (EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = TONE_ID, .kind = appToneWaveNow(app),
+                                  .value = (float)tuningHz(c->tone_note, c->a4, c->calibration)});
+    else
+        appToneSync(app);
 }
 
 void appToneSetNote(App *app, int note, uint64_t now_ns)

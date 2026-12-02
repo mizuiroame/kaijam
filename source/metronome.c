@@ -91,10 +91,16 @@ void metroStart(Metronome *m, uint64_t frame)
     m->bpm = m->bpm_next;
     m->bar = m->bar_next;
     m->practice = m->practice_next;
-    m->bars_begun = 0;
+    m->bars_begun = m->practice.count_in > 0 ? -m->practice.count_in : 0;
     m->anchor = frame;
     m->n = 0;
     m->beat = m->sub = 0;
+}
+
+void metroStartCountIn(Metronome *m, uint64_t frame, int bars)
+{
+    metroStart(m, frame);
+    m->bars_begun = -bars;
 }
 
 void metroStop(Metronome *m)

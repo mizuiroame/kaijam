@@ -39,6 +39,7 @@ typedef enum {
     SETTING_MUTE,
     SETTING_MUTE_PLAY,
     SETTING_MUTE_SILENT,
+    SETTING_COUNT_IN,
     // About.
     SETTING_CREDITS,
     SETTING_UPDATE_CHECK,
@@ -67,7 +68,7 @@ typedef enum {
 
 #define SETTINGS_PAGE_MAX_ROWS 9
 #define SETTING_PRACTICE_FIRST SETTING_TRAINER
-#define SETTING_PRACTICE_LAST SETTING_MUTE_SILENT
+#define SETTING_PRACTICE_LAST SETTING_COUNT_IN
 
 // The rows of a page, in order. Returns how many.
 int settingsPageRows(SettingsPage page, SettingRow rows[SETTINGS_PAGE_MAX_ROWS]);

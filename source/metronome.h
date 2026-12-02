@@ -28,7 +28,7 @@ typedef struct {
     uint8_t accent;   // Accent of the beat (METER_*); a subdivision has its beat's.
     uint8_t beats, subdivision;  // The bar's and the beat's, as it was played.
     uint16_t bpm;
-    int32_t bar_number;  // Since Start, from 0.
+    int32_t bar_number;  // Since Start, from 0; a count-in's are below 0.
     bool muted;          // Of a silent bar: no click, but the light goes on.
 } MetroPulse;
 
@@ -43,6 +43,7 @@ typedef struct {
     int step;    // Beats per minute each time,
     int every;   // every so many bars.
     int play, mute;  // Silent bars: play so many, then so many silent; mute 0 is off.
+    int count_in;    // Bars before bar 0 (numbered from -count_in): 0 or 1.
 } MetroPractice;
 
 typedef struct {
@@ -77,8 +78,10 @@ void metroInit(Metronome *m);
 void metroSetBpm(Metronome *m, int bpm);
 void metroSetBar(Metronome *m, const MetroBar *bar);
 void metroSetPractice(Metronome *m, const MetroPractice *practice);
-// The first pulse is at frame.
+// The first pulse is at frame: a count-in's, if the practice has one.
 void metroStart(Metronome *m, uint64_t frame);
+// Only a count-in of bars bars: bar 0 is where it ends (the caller stops it there).
+void metroStartCountIn(Metronome *m, uint64_t frame, int bars);
 void metroStop(Metronome *m);
 // The next pulse before sample until, if there is one; it's then gone from the timeline.
 bool metroNext(Metronome *m, uint64_t until, MetroPulse *out);

@@ -720,9 +720,6 @@ Both
 Silent bar: keep the time
 무음 마디: 템포를 유지하세요
 
-The speed trainer, and silent bars to keep the time alone.
-속도 트레이너, 그리고 혼자 템포를 유지하는 무음 마디.
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 몇 마디를 울린 뒤 몇 마디는 무음으로 둡니다. 혼자 템포를 유지해 보세요. 메트로놈 탭에서도 켤 수 있습니다.
 
@@ -791,3 +788,21 @@ The saved setups couldn't be written on the card.
 
 X again takes it out
 X를 한 번 더 누르면 삭제
+
+Count-in
+카운트인
+
+One bar
+1마디
+
+Count-in: a bar of clicks,
+카운트인: 한 마디의 클릭 후
+
+and then the tone.
+음이 울립니다.
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+메트로놈이 시작되기 전과 기준음 탭의 음이 울리기 전에 한 마디의 클릭을 냅니다.
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+속도 트레이너, 혼자 템포를 유지하는 무음 마디, 그리고 카운트인.

@@ -122,6 +122,8 @@ static void drawBeats(const App *app, uint64_t now_ns)
                       lit && shown.sub == s ? COLOR_ACCENT : COLOR_SURFACE_HI);
     if (app->metro_focus == METRO_ACCENTS)
         uiCenteredClipped(FONT_REGULAR, 18, TEMPO_X, SUB_Y + 22, BEATS_W, T("A changes how loud this beat is"), COLOR_DIM);
+    else if (lit && shown.bar_number < 0)
+        uiCenteredClipped(FONT_BOLD, 20, TEMPO_X, SUB_Y + 22, BEATS_W, T("Count-in"), COLOR_ACCENT);
     else if (lit && shown.muted)
         uiCenteredClipped(FONT_BOLD, 20, TEMPO_X, SUB_Y + 22, BEATS_W, T("Silent bar: keep the time"), COLOR_ACCENT);
 }

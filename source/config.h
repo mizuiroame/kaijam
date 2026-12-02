@@ -75,6 +75,7 @@ typedef struct {
     int trainer_to, trainer_step, trainer_every;  // Beats per minute, beats per minute, bars.
     int mute_on;                // Silent bars: 0 or 1.
     int mute_play, mute_bars;   // Bars played, then bars silent.
+    int count_in;               // 0 or 1: a bar of clicks before the metronome or a tone starts.
 
     int tone_note;              // MIDI.
     int tone_sound;             // ToneSound.

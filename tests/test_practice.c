@@ -53,6 +53,7 @@ static uint64_t modelNext(Model *mo, int bpm, int sub)
 // sample from its tempo's.
 static long trainerHourErrors(int start_bpm, MetroPractice practice, int beats, int sub, int size)
 {
+    int count_in = practice.count_in;
     Metronome m;
     metroInit(&m);
     MetroBar bar = {.beats = beats, .subdivision = sub, .accents = {3}};
@@ -69,13 +70,15 @@ static long trainerHourErrors(int start_bpm, MetroPractice practice, int beats, 
         uint64_t until = at + (uint64_t)(size ? size : 1 + rand() % 2000);
         MetroPulse p;
         while (metroNext(&m, until, &p)) {
-            long bar_number = n / (beats * sub);
+            long bar_number = n / (beats * sub) - count_in;
             int bpm = metroTrainerBpm(start_bpm, &practice, bar_number);
             uint64_t want = modelNext(&mo, bpm, sub);
             // From the pulse before, at that one's tempo: less than a sample from the exact interval.
             int64_t den = (int64_t)last_bpm * sub;
             bool interval_ok = n == 0 || llabs((int64_t)(p.frame - last) * den - (int64_t)SPM) < den;
+            bool muted = metroBarMuted(&practice, (int32_t)bar_number);
             if (p.frame != want || p.frame < at || p.frame >= until || p.bpm != bpm || p.bar_number != bar_number ||
+                p.muted != muted || (bar_number < 0 && p.muted) ||
                 p.beat != n / sub % beats || p.sub != n % sub || !interval_ok)
                 errors++;
             last = p.frame;
@@ -95,14 +98,16 @@ static void testTrainerHours(void)
     for (int i = 0; i < 48; i++, runs++) {
         int start = METRO_BPM_MIN + rand() % (METRO_BPM_MAX - METRO_BPM_MIN + 1);
         MetroPractice p = {.to = METRO_BPM_MIN + rand() % (METRO_BPM_MAX - METRO_BPM_MIN + 1),
-                           .step = 1 + rand() % 10, .every = 1 + rand() % 8};
+                           .step = 1 + rand() % 10, .every = 1 + rand() % 8, .play = 1 + rand() % 4,
+                           .mute = rand() % 3, .count_in = i % 2};
         errors += trainerHourErrors(start, p, 1 + rand() % METER_BEATS_MAX, 1 + i % METRO_SUBDIVISION_MAX, SIZES[i % 4]);
     }
     // The longest climb there is: one bpm every bar of one beat, from 20 to 300, and back down.
     errors += trainerHourErrors(METRO_BPM_MIN, (MetroPractice){.to = METRO_BPM_MAX, .step = 1, .every = 1}, 1, 4, 0);
     errors += trainerHourErrors(METRO_BPM_MAX, (MetroPractice){.to = METRO_BPM_MIN, .step = 1, .every = 1}, 1, 3, 0);
     runs += 2;
-    printf("speed trainer: %d hours simulated (random tempos, steps, bars, buffers), %ld pulses wrong\n", runs, errors);
+    printf("speed trainer: %d hours simulated (random tempos, steps, bars, buffers, silent bars, count-ins), "
+           "%ld pulses wrong\n", runs, errors);
     CHECK(errors == 0);
 }
 
@@ -211,6 +216,14 @@ static void testPracticeSettings(void)
     CHECK(strcmp(text, "+3 bpm") == 0);
     practiceValue(&c, SETTING_CLICK_SOUND, text, sizeof(text));  // Not one of its rows.
     CHECK(!text[0]);
+    CHECK(practiceOf(&c).count_in == 0);
+    practiceChange(&c, SETTING_COUNT_IN, 1);
+    CHECK(c.count_in == 1 && practiceOf(&c).count_in == 1);
+    practiceValue(&c, SETTING_COUNT_IN, text, sizeof(text));
+    CHECK(text[0]);
+    CHECK(configSave(&c, TMP_ROOT "/practice"));
+    configLoad(&back, TMP_ROOT "/practice");
+    CHECK(back.count_in == 1);
     CHECK(practiceModeName(PRACTICE_TRAINER)[0] && practiceModeName(PRACTICE_OFF)[0] && !practiceModeName(99)[0]);
 }
 
@@ -279,8 +292,100 @@ static void testMutedSound(void)
     CHECK(pulses == 8 && muted == 4);
 }
 
+// The engine's count-in for Tones: a bar of clicks, then the tone from the
+// next bar's first sample, and the metronome stops; cancelled, nothing comes.
+static Engine g_count;
+static int16_t g_count_out[48000 * 2 * 4];
+
+static void countSend(EngineCommand c)
+{
+    CHECK(engineSend(&g_count, ENGINE_FROM_APP, &c));
+}
+
+static void countRender(int frames)
+{
+    for (int at = 0; at < frames; at += 480)
+        engineRender(&g_count, g_count_out + at * 2, 480);
+}
+
+static void testToneCountIn(void)
+{
+    engineInit(&g_count);
+    countSend((EngineCommand){.type = ENGINE_METRO_BAR, .bar = {.beats = 4, .subdivision = 1, .accents = {3, 1, 1, 1}}});
+    countSend((EngineCommand){.type = ENGINE_METRO_BPM, .id = 240});  // A bar a second.
+    countSend((EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = 1, .kind = WAVE_SINE, .value = 440.0f});
+    countRender(4800);
+    CHECK(atomic_load(&g_count.counting_in) && atomic_load(&g_count.metro_running));
+    countSend((EngineCommand){.type = ENGINE_TONE_ON, .id = 1, .kind = WAVE_SINE, .value = 220.0f});  // Retuned meanwhile.
+    countRender(48000 * 2 - 4800);
+    // Clicks at 0, 0.25, 0.5 and 0.75 s; no tone before 1 s; from 1 s a 220 Hz tone and no fifth click.
+    int crossings = 0;
+    for (int i = 48000 + 4800; i < 48000 * 2; i++)
+        crossings += (g_count_out[i * 2 - 2] < 0) != (g_count_out[i * 2] < 0);
+    CHECK(g_count_out[0] != 0);  // The count-in's first click.
+    CHECK(crossings > 2 * 220 * 0.9 * 0.85 && crossings < 2 * 220 * 0.9 * 1.15);
+    CHECK(!atomic_load(&g_count.counting_in) && !atomic_load(&g_count.metro_running) && atomic_load(&g_count.voices_on) == 1);
+    MetroPulse p;
+    int pulses = 0;
+    while (engineNextPulse(&g_count, &p))
+        pulses += p.bar_number < 0;
+    CHECK(pulses == 4);
+
+    // Stopped during the count-in: no tone after it.
+    engineInit(&g_count);
+    countSend((EngineCommand){.type = ENGINE_METRO_BPM, .id = 240});
+    countSend((EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = 1, .kind = WAVE_SINE, .value = 440.0f});
+    countRender(24000);
+    countSend((EngineCommand){.type = ENGINE_TONE_OFF, .id = 1});
+    countRender(48000 * 2);
+    int loud = 0;
+    for (int i = 48000; i < 48000 * 2; i++)
+        loud = abs(g_count_out[i * 2]) > loud ? abs(g_count_out[i * 2]) : loud;
+    CHECK(loud == 0 && !atomic_load(&g_count.metro_running) && !atomic_load(&g_count.counting_in));
+
+    // The metronome started during the count-in: the tone comes now, and the metronome goes on.
+    engineInit(&g_count);
+    countSend((EngineCommand){.type = ENGINE_METRO_BPM, .id = 240});
+    countSend((EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = 1, .kind = WAVE_SINE, .value = 440.0f});
+    countRender(4800);
+    countSend((EngineCommand){.type = ENGINE_METRO_START});
+    countRender(48000 * 2);
+    CHECK(atomic_load(&g_count.metro_running) && !atomic_load(&g_count.counting_in));
+    CHECK(atomic_load(&g_count.voices_on) >= 1);
+
+    // With the metronome already playing, the tone doesn't wait.
+    countSend((EngineCommand){.type = ENGINE_TONE_OFF, .id = 1});
+    countRender(48000);
+    countSend((EngineCommand){.type = ENGINE_TONE_COUNT_IN, .id = 2, .kind = WAVE_SINE, .value = 440.0f});
+    countRender(480);
+    CHECK(!atomic_load(&g_count.counting_in) && atomic_load(&g_count.metro_running));
+}
+
+// The metronome's count-in: a bar numbered -1 before bar 0, never silent, at the tempo set.
+static void testMetronomeCountIn(void)
+{
+    Metronome m;
+    metroInit(&m);
+    MetroBar bar = {.beats = 3, .subdivision = 1, .accents = {3, 1, 1}};
+    metroSetBar(&m, &bar);
+    metroSetBpm(&m, 60);
+    MetroPractice p = {.to = 120, .step = 10, .every = 1, .play = 1, .mute = 1, .count_in = 1};
+    metroSetPractice(&m, &p);
+    metroStart(&m, 0);
+    MetroPulse pulse;
+    for (int i = 0; i < 3; i++)
+        CHECK(metroNext(&m, UINT64_MAX, &pulse) && pulse.bar_number == -1 && !pulse.muted && pulse.bpm == 60 &&
+              pulse.frame == (uint64_t)i * 48000);
+    CHECK(metroNext(&m, UINT64_MAX, &pulse) && pulse.bar_number == 0 && pulse.bpm == 60 && pulse.frame == 144000);
+    for (int i = 0; i < 3; i++)
+        CHECK(metroNext(&m, UINT64_MAX, &pulse));
+    CHECK(pulse.bar_number == 1 && pulse.bpm == 70 && pulse.muted);
+}
+
 void testPractice(void)
 {
+    testMetronomeCountIn();
+    testToneCountIn();
     testMutedSound();
     testMutedBars();
     testPracticeSettings();

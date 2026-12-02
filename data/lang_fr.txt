@@ -720,9 +720,6 @@ Les deux
 Silent bar: keep the time
 Mesure muette : gardez le tempo
 
-The speed trainer, and silent bars to keep the time alone.
-Le tempo croissant, et des mesures muettes pour garder le tempo seul.
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 Joue quelques mesures, puis en laisse muettes : gardez le tempo seul. Aussi dans l’onglet Métronome.
 
@@ -791,3 +788,21 @@ Les réglages enregistrés n’ont pas pu être écrits sur la carte.
 
 X again takes it out
 X encore le retire
+
+Count-in
+Décompte
+
+One bar
+Une mesure
+
+Count-in: a bar of clicks,
+Décompte : une mesure de clics,
+
+and then the tone.
+puis le son.
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+Une mesure de clics avant que le métronome démarre et avant qu’un son de Tons retentisse.
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+Le tempo croissant, des mesures muettes pour garder le tempo seul, et un décompte.

@@ -102,9 +102,47 @@ static void settingsFlow(void)
     expect(g_app.overlay == OVERLAY_NONE, "+ closes Settings");
 }
 
+// The count-in: a bar of clicks before the metronome's bar 1, and before a tone of Tones.
+static void countInFlow(void)
+{
+    press(HidNpadButton_Plus);
+    press(HidNpadButton_A);
+    settingsPage(SETTING_OPEN_PRACTICE, SETTINGS_PAGE_PRACTICE, "settings_practice");
+    g_app.settings_cursor = SETTING_COUNT_IN;
+    press(HidNpadButton_A);
+    expect(g_app.config.count_in == 1, "A on Count-in turns it on");
+    render("settings_count_in");
+    press(HidNpadButton_Plus);
+    g_app.config.bpm = 120;
+    appMetroSync(&g_app);
+    press(HidNpadButton_A);
+    frames(100);  // 1 s: inside the count-in bar (2 s at 120).
+    BeatShown shown = heard();
+    expect(shown.bar_number < 0 && !shown.muted, "Start plays a count-in bar first");
+    render("metronome_count_in");
+    frames(200);  // 3 s: bar 1.
+    expect(heard().bar_number == 0, "then bar 1");
+    press(HidNpadButton_A);
+    appSetView(&g_app, VIEW_TONES, g_now);
+    g_app.tones_focus = TONES_NOTE;
+    press(HidNpadButton_A);
+    frames(10);
+    expect(g_app.tone_on && atomic_load(&g_engine.counting_in), "a tone waits for its count-in");
+    render("tones_count_in");
+    frames(250);
+    expect(!atomic_load(&g_engine.counting_in) && atomic_load(&g_engine.voices_on) >= 1 &&
+               !atomic_load(&g_engine.metro_running), "then it sounds, and the clicks stop");
+    press(HidNpadButton_A);
+    expect(!g_app.tone_on, "A stops it");
+    g_app.config.count_in = 0;
+    appMetroSync(&g_app);
+    appSetView(&g_app, VIEW_METRONOME, g_now);
+}
+
 void previewPractice(void)
 {
     trainerFlow();
     silentFlow();
     settingsFlow();
+    countInFlow();
 }

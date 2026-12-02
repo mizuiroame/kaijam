@@ -720,9 +720,6 @@ Both
 Silent bar: keep the time
 無音小節: テンポを保って
 
-The speed trainer, and silent bars to keep the time alone.
-スピードトレーナーと、ひとりでテンポを保つための無音小節。
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 何小節か鳴らしてから何小節か無音にします。ひとりでテンポを保つ練習に。メトロノームのタブでも設定できます。
 
@@ -791,3 +788,21 @@ The saved setups couldn't be written on the card.
 
 X again takes it out
 もう一度Xで削除
+
+Count-in
+カウントイン
+
+One bar
+1小節
+
+Count-in: a bar of clicks,
+カウントイン: 1小節のクリックのあと、
+
+and then the tone.
+音が鳴ります。
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+メトロノームの開始前と、基準音のタブの音が鳴る前に、1小節のクリックを鳴らします。
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+スピードトレーナー、ひとりでテンポを保つための無音小節、カウントイン。

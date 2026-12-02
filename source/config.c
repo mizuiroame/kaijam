@@ -49,6 +49,7 @@ static const IntKey INTS[] = {
     {"mute_on", offsetof(Config, mute_on), 0, 1},
     {"mute_play", offsetof(Config, mute_play), 1, PRACTICE_BARS_MAX},
     {"mute_bars", offsetof(Config, mute_bars), 1, PRACTICE_BARS_MAX},
+    {"count_in", offsetof(Config, count_in), 0, 1},
     {"tone_note", offsetof(Config, tone_note), TUNING_NOTE_MIN, TUNING_NOTE_MAX},
     {"tone_sound", offsetof(Config, tone_sound), 0, TONE_SOUND_COUNT - 1},
 };

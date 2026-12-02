@@ -27,6 +27,7 @@ typedef enum {
 typedef enum {
     ENGINE_TONE_ON,       // id, wave, value: hertz. The same id again: retuned, not struck.
     ENGINE_TONE_OFF,      // id.
+    ENGINE_TONE_COUNT_IN, // As ENGINE_TONE_ON, after a bar of the metronome (at once if it plays).
     ENGINE_CLICK,         // kind, accent: one click now.
     ENGINE_METRO_START,
     ENGINE_METRO_STOP,
@@ -57,6 +58,8 @@ typedef struct {
     float click_now, tone_now;      // and what's in use, moving to it without a jump.
     float left_over;                // What a voice cut short was worth, fading out.
     uint64_t next_age;
+    bool count_only;                // The metronome plays only a count-in, for
+    EngineCommand count_tone;       // this tone to start when it ends.
 
     EngineCommand command_items[ENGINE_SOURCES][ENGINE_QUEUE];
     Spsc commands[ENGINE_SOURCES];
@@ -66,6 +69,7 @@ typedef struct {
     // For any thread to read.
     _Atomic uint64_t frame;         // Samples rendered so far.
     _Atomic bool metro_running;
+    _Atomic bool counting_in;       // A tone waits for its count-in.
     _Atomic int voices_on;
 } Engine;
 

@@ -720,9 +720,6 @@ Both
 Silent bar: keep the time
 静音小节：保持节奏
 
-The speed trainer, and silent bars to keep the time alone.
-速度训练，以及独自保持节奏的静音小节。
-
 Plays some bars, then leaves some silent: keep the time alone. Also in the Metronome tab.
 先发声几个小节，再静音几个小节：独自保持节奏。在节拍器标签页中也可开启。
 
@@ -791,3 +788,21 @@ The saved setups couldn't be written on the card.
 
 X again takes it out
 再按 X 删除
+
+Count-in
+预备拍
+
+One bar
+一小节
+
+Count-in: a bar of clicks,
+预备拍：先响一小节节拍，
+
+and then the tone.
+然后发出音。
+
+A bar of clicks before the metronome starts, and before a tone of Tones sounds.
+节拍器开始前以及参考音中的音响起前，先响一小节节拍。
+
+The speed trainer, silent bars to keep the time alone, and a count-in.
+速度训练、独自保持节奏的静音小节，以及预备拍。
