@@ -75,3 +75,47 @@ void practiceValue(const Config *c, SettingRow row, char *out, size_t size)
     default: out[0] = '\0'; break;
     }
 }
+
+int practiceCross(const Config *c)
+{
+    return metroCrossFits(c->cross, c->beats) ? c->cross : 0;
+}
+
+// The choices: a subdivision (1 to METRO_SUBDIVISION_MAX) or minus a polyrhythm.
+static int subdivisionChoices(const Config *c, int out[METRO_SUBDIVISION_MAX + METRO_CROSS_MAX])
+{
+    int n = 0;
+    for (int s = 1; s <= METRO_SUBDIVISION_MAX; s++)
+        out[n++] = s;
+    for (int x = 2; x <= METRO_CROSS_MAX; x++)
+        if (metroCrossFits(x, c->beats))
+            out[n++] = -x;
+    return n;
+}
+
+void practiceStepSubdivision(Config *c, int delta)
+{
+    int choices[METRO_SUBDIVISION_MAX + METRO_CROSS_MAX];
+    int n = subdivisionChoices(c, choices), cross = practiceCross(c), at = 0;
+    for (int i = 0; i < n; i++)
+        if (choices[i] == (cross ? -cross : c->subdivision))
+            at = i;
+    int next = choices[((at + delta) % n + n) % n];
+    if (next < 0) {
+        c->cross = -next;
+        return;
+    }
+    c->cross = 0;
+    c->subdivision = next;
+}
+
+void practiceSubdivisionName(const Config *c, char *out, size_t size)
+{
+    static const char *const NAMES[METRO_SUBDIVISION_MAX] = {N_("Beats only"), N_("In 2"), N_("In 3 (triplets)"),
+                                                             N_("In 4")};
+    int cross = practiceCross(c), s = c->subdivision;
+    if (cross)
+        snprintf(out, size, T("Polyrhythm %d:%d"), cross, c->beats);
+    else
+        snprintf(out, size, "%s", s >= 1 && s <= METRO_SUBDIVISION_MAX ? T(NAMES[s - 1]) : "");
+}

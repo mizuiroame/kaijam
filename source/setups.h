@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Saved setups: the metronome's tempo, bar, accents and subdivision with a
 // name, in the order chosen (a set list). Kept in setups.txt in KaiJam's
-// folder, one "setup=name|bpm|beats|unit|subdivision|accents" a line. Pure.
+// folder, one "setup=name|bpm|beats|unit|subdivision|accents|cross" a line
+// (older ones have no cross). Pure.
 #pragma once
 
 #include <stdbool.h>
@@ -16,6 +17,7 @@
 typedef struct {
     char name[SETUP_NAME_MAX + 1];
     int bpm, beats, unit, subdivision;
+    int cross;  // A polyrhythm, or 0; an optional last field in the file.
     uint8_t accents[METER_BEATS_MAX];
 } Setup;
 

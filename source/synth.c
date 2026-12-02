@@ -12,6 +12,7 @@
 #define GLIDE 0.004                    // How much of a new pitch is taken each sample.
 #define CLICK_ATTACK 24                // Half a millisecond.
 #define CLICK_SILENT 0.0003f           // Under this (-70 dB) a click is over.
+#define CROSS_PITCH 0.7                // A polyrhythm's click, under the beats'.
 #define TRIANGLE_TOP_HZ 18000.0        // No harmonic over this: they'd fold back.
 #define FORK_OVERTONE 6.27             // A fork's second mode, about 6.27 times the first.
 #define FORK_OVERTONE_LEVEL 0.12f
@@ -204,6 +205,15 @@ static const ClickShape SHAPES[CLICK_COUNT] = {
     [CLICK_TICK] = {{3200, 5100}, {0.004f, 0.003f, 0.006f}, {0.30f, 0.25f, 0.55f}},
     [CLICK_BELL] = {{587, 845}, {0.090f, 0.070f, 0.002f}, {0.50f, 0.45f, 0.10f}},
 };
+
+void voiceCross(Voice *v, int kind)
+{
+    voiceClick(v, kind, METER_MEDIUM, false);
+    for (int i = 0; i < 2; i++) {
+        v->partial_step[i] *= CROSS_PITCH;
+        v->partial[i] = v->partial_step[i];
+    }
+}
 
 void voiceClick(Voice *v, int kind, int accent, bool sub)
 {

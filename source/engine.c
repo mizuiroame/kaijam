@@ -97,6 +97,23 @@ static void click(Engine *e, int kind, int accent, bool sub)
     v->age = ++e->next_age;
 }
 
+// A pulse's clicks: the beat's, a subdivision's, or a polyrhythm's (whose
+// grid pulses in between are silent; on the bar's first both sound).
+static void clicks(Engine *e, const MetroPulse *p)
+{
+    if (!p->cross) {
+        click(e, e->click_kind, p->accent, p->sub != 0);
+        return;
+    }
+    if (p->sub == 0)
+        click(e, e->click_kind, p->accent, false);
+    if (p->on_cross) {
+        Voice *v = takeVoice(e);
+        voiceCross(v, e->click_kind);
+        v->age = ++e->next_age;
+    }
+}
+
 // The waiting tone with this id, or NULL.
 static EngineCommand *waiting(Engine *e, int id)
 {
@@ -265,7 +282,7 @@ void engineRender(Engine *e, int16_t *stereo, int frames)
             break;
         }
         if (!p.muted)
-            click(e, e->click_kind, p.accent, p.sub != 0);
+            clicks(e, &p);
         spscPush(&e->pulses, &p);  // Full: the light misses it, the sound doesn't.
     }
     mix(e, stereo + done * 2, frames - done);

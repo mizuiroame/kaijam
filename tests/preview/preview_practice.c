@@ -139,10 +139,49 @@ static void countInFlow(void)
     appSetView(&g_app, VIEW_METRONOME, g_now);
 }
 
+// Polyrhythms in the Subdivision control: 3:2 in 2/4, heard as beats and
+// cross clicks; by button and by touch, and plain again where it doesn't fit.
+static void polyFlow(void)
+{
+    appSetView(&g_app, VIEW_METRONOME, g_now);
+    g_app.config.beats = 2;
+    g_app.config.beat_unit = 4;
+    g_app.config.subdivision = 4;
+    g_app.config.bpm = 60;
+    appMetroSync(&g_app);
+    g_app.metro_focus = METRO_SUBDIVISION;
+    press(HidNpadButton_Right);
+    expect(practiceCross(&g_app.config) == 3, "after In 4: Polyrhythm 3:2");
+    press(HidNpadButton_A);
+    frames(40);  // 0.4 s: past the grid's second pulse (1/3 s), before the second cross click (2/3 s).
+    BeatShown shown = heard();
+    expect(shown.beat == 0 && shown.sub == 1, "the grid of 2 by 3 under it");
+    render("metronome_poly_3_2");
+    press(HidNpadButton_A);
+    g_app.metro_focus = METRO_TEMPO;
+    expect(tap(HIT_SUBDIVISION, 1) && practiceCross(&g_app.config) == 5, "its right arrow: 5:2");
+    expect(tap(HIT_SUBDIVISION, -1) && tap(HIT_SUBDIVISION, -1) && g_app.config.cross == 0 &&
+               g_app.config.subdivision == 4, "left, left: In 4");
+    g_app.config.beats = 3;
+    press(HidNpadButton_Right);
+    expect(practiceCross(&g_app.config) == 2, "in 3/4, 2:3 first");
+    press(HidNpadButton_Right);
+    expect(practiceCross(&g_app.config) == 4, "then 4:3");
+    render("metronome_poly_4_3");
+    g_app.config.beats = 4;
+    expect(practiceCross(&g_app.config) == 0, "4/4: 4:3 doesn't fit, so it plays plain");
+    g_app.config.cross = 0;
+    g_app.config.subdivision = 1;
+    g_app.config.bpm = 120;
+    appMetroSync(&g_app);
+    g_app.metro_focus = METRO_TEMPO;
+}
+
 void previewPractice(void)
 {
     trainerFlow();
     silentFlow();
     settingsFlow();
     countInFlow();
+    polyFlow();
 }

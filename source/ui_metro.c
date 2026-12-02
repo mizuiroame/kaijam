@@ -100,6 +100,18 @@ static void drawBeat(const App *app, int i, int x, int w, int gap, unsigned glow
     uiHitAdd(x - gap / 2, BEATS_Y - 10, w + gap, BEAT_H + 20, HIT_BEAT, i);
 }
 
+// Under the beats: the subdivision's dots, or a polyrhythm's, the last one
+// played lit (its k-th pulse of beats * cross is the k / beats-th cross click).
+static void drawSubs(const App *app, bool lit, const BeatShown *shown)
+{
+    int cross = practiceCross(&app->config), beats = app->config.beats;
+    int dots = cross ? cross : app->config.subdivision;
+    int at = !lit ? -1 : cross ? (shown->beat * cross + shown->sub) / beats : shown->sub;
+    Color on = cross ? COLOR_TEXT : COLOR_ACCENT;
+    for (int s = 0; dots > 1 && s < dots; s++)
+        gfxFillCircle(TEMPO_X + s * 30 - (dots - 1) * 15, SUB_Y, 8, at == s ? on : COLOR_SURFACE_HI);
+}
+
 static void drawBeats(const App *app, uint64_t now_ns)
 {
     int beats = app->config.beats, gap = beats > MANY_BEATS ? BEAT_GAP_MANY : BEAT_GAP;
@@ -116,10 +128,7 @@ static void drawBeats(const App *app, uint64_t now_ns)
         if (on)
             gfxFillRoundRect(x + i * (w + gap), BEATS_Y + BEAT_H + 6, w, 4, 2, COLOR_ACCENT);
     }
-    int subs = app->config.subdivision;
-    for (int s = 0; subs > 1 && s < subs; s++)
-        gfxFillCircle(TEMPO_X + s * 30 - (subs - 1) * 15, SUB_Y, 8,
-                      lit && shown.sub == s ? COLOR_ACCENT : COLOR_SURFACE_HI);
+    drawSubs(app, lit, &shown);
     if (app->metro_focus == METRO_ACCENTS)
         uiCenteredClipped(FONT_REGULAR, 18, TEMPO_X, SUB_Y + 22, BEATS_W, T("A changes how loud this beat is"), COLOR_DIM);
     else if (lit && shown.bar_number < 0)
@@ -153,21 +162,16 @@ static void drawSignature(const App *app)
     gfxFillRoundRect(SIDE_CX - 62, NUMERATOR_Y + NUMBER_H + 4, 124, 5, 2, COLOR_TEXT);
 }
 
-static const char *subdivisionName(int subdivision)
-{
-    static const char *const NAMES[METRO_SUBDIVISION_MAX] = {N_("Beats only"), N_("In 2"), N_("In 3 (triplets)"), N_("In 4")};
-    return subdivision >= 1 && subdivision <= METRO_SUBDIVISION_MAX ? T(NAMES[subdivision - 1]) : "";
-}
-
 static void drawSteppers(const App *app)
 {
     Meter meter = {app->config.beats, app->config.beat_unit};
-    char text[16];
+    char text[16], subdivision[48];
+    practiceSubdivisionName(&app->config, subdivision, sizeof(subdivision));
     meterName(meter, text, sizeof(text));
     uiStepper(app->metro_focus == METRO_USUAL, SIDE_X, STEPPERS_Y, SIDE_W, "", T("Usual ones"),
               meterPresetOf(meter) >= 0 ? text : T("Other"), HIT_BAR_PRESET, 1);
     uiStepper(app->metro_focus == METRO_SUBDIVISION, SIDE_X, STEPPERS_Y + STEPPER_H + 14, SIDE_W, "", T("Subdivision"),
-              subdivisionName(app->config.subdivision), HIT_SUBDIVISION, 1);
+              subdivision, HIT_SUBDIVISION, 1);
     uiStepper(app->metro_focus == METRO_PRACTICE, SIDE_X, STEPPERS_Y + 2 * (STEPPER_H + 14), SIDE_W, "", T("Practice"),
               practiceModeName(practiceMode(&app->config)), HIT_PRACTICE, 1);
 }

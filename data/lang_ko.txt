@@ -821,3 +821,6 @@ Major chord
 
 Minor chord
 단화음
+
+Polyrhythm %d:%d
+폴리리듬 %d:%d

@@ -67,6 +67,7 @@ typedef struct {
     int bpm;
     int beats, beat_unit;       // The bar: 6/8 is 6 and 8.
     int subdivision;            // 1 to METRO_SUBDIVISION_MAX.
+    int cross;                  // A polyrhythm against the bar's beats (metroCrossFits), else 0; over subdivision.
     // Each number of beats' accents (1 to METER_BEATS_MAX), as they were left.
     uint8_t accents[METER_BEATS_MAX + 1][METER_BEATS_MAX];
 

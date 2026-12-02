@@ -821,3 +821,6 @@ Acorde maior
 
 Minor chord
 Acorde menor
+
+Polyrhythm %d:%d
+Polirritmo %d:%d

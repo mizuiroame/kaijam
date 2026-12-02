@@ -65,6 +65,8 @@ typedef struct {
 // Once, before any voice.
 void synthInit(void);
 void voiceTone(Voice *v, int id, int wave, double hz);
+// A polyrhythm's click: the same sound, lower, to be told from the beats.
+void voiceCross(Voice *v, int kind);
 void voiceRetune(Voice *v, double hz);
 // How much of the blend is full at hz (1 to 0).
 float synthBlend(double hz);

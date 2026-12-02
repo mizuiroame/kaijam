@@ -821,3 +821,6 @@ Accord majeur
 
 Minor chord
 Accord mineur
+
+Polyrhythm %d:%d
+Polyrythme %d:%d

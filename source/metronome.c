@@ -73,11 +73,31 @@ void metroSetBpm(Metronome *m, int bpm)
     m->bpm_next = metroClampBpm(bpm);
 }
 
+static int commonFactor(int a, int b)
+{
+    while (b) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+bool metroCrossFits(int cross, int beats)
+{
+    return cross >= 2 && cross <= METRO_CROSS_MAX && beats >= 2 && beats <= METER_BEATS_MAX &&
+           commonFactor(cross, beats) == 1;
+}
+
 void metroSetBar(Metronome *m, const MetroBar *bar)
 {
     m->bar_next = *bar;
     m->bar_next.beats = clampInt(bar->beats, 1, METER_BEATS_MAX);
     m->bar_next.subdivision = clampInt(bar->subdivision, 1, METRO_SUBDIVISION_MAX);
+    // A polyrhythm's grid: with no common factor, cross pulses a beat.
+    m->bar_next.cross = metroCrossFits(bar->cross, m->bar_next.beats) ? bar->cross : 0;
+    if (m->bar_next.cross)
+        m->bar_next.subdivision = m->bar_next.cross;
 }
 
 void metroSetPractice(Metronome *m, const MetroPractice *practice)
@@ -139,7 +159,10 @@ bool metroNext(Metronome *m, uint64_t until, MetroPulse *out)
     *out = (MetroPulse){.frame = frame, .beat = (uint8_t)m->beat, .sub = (uint8_t)m->sub,
                         .accent = m->bar.accents[m->beat], .beats = (uint8_t)m->bar.beats,
                         .subdivision = (uint8_t)m->bar.subdivision, .bpm = (uint16_t)m->bpm,
-                        .bar_number = m->bar_number, .muted = metroBarMuted(&m->practice, m->bar_number)};
+                        .bar_number = m->bar_number, .muted = metroBarMuted(&m->practice, m->bar_number),
+                        .cross = (uint8_t)m->bar.cross,
+                        // The k-th pulse of beats * cross in the bar is a cross click when k is a multiple of beats.
+                        .on_cross = m->bar.cross && (m->beat * m->bar.subdivision + m->sub) % m->bar.beats == 0};
     m->n++;
     if (++m->sub >= m->bar.subdivision) {
         m->sub = 0;

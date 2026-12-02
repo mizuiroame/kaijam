@@ -821,3 +821,6 @@ Major chord
 
 Minor chord
 マイナーコード
+
+Polyrhythm %d:%d
+ポリリズム %d:%d

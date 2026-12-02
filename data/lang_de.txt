@@ -821,3 +821,6 @@ Durakkord
 
 Minor chord
 Mollakkord
+
+Polyrhythm %d:%d
+Polyrhythmus %d:%d

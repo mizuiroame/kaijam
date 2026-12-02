@@ -821,3 +821,6 @@ Major chord
 
 Minor chord
 小三和弦
+
+Polyrhythm %d:%d
+复节奏 %d:%d

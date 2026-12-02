@@ -43,6 +43,7 @@ static const IntKey INTS[] = {
     {"beats", offsetof(Config, beats), 1, METER_BEATS_MAX},
     {"beat_unit", offsetof(Config, beat_unit), 1, 16},
     {"subdivision", offsetof(Config, subdivision), 1, METRO_SUBDIVISION_MAX},
+    {"cross", offsetof(Config, cross), 0, METRO_CROSS_MAX},
     {"trainer_on", offsetof(Config, trainer_on), 0, 1},
     {"trainer_to", offsetof(Config, trainer_to), METRO_BPM_MIN, METRO_BPM_MAX},
     {"trainer_step", offsetof(Config, trainer_step), 1, PRACTICE_STEP_MAX},

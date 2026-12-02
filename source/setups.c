@@ -20,7 +20,8 @@ static int clamp(int v, int lo, int hi)
 
 Setup setupFromConfig(const Config *c)
 {
-    Setup s = {.bpm = c->bpm, .beats = c->beats, .unit = c->beat_unit, .subdivision = c->subdivision};
+    Setup s = {.bpm = c->bpm, .beats = c->beats, .unit = c->beat_unit, .subdivision = c->subdivision,
+               .cross = c->cross};
     memcpy(s.accents, c->accents[clamp(c->beats, 1, METER_BEATS_MAX)], METER_BEATS_MAX);
     snprintf(s.name, sizeof(s.name), "%s", DEFAULT_NAME);
     return s;
@@ -32,6 +33,7 @@ void setupApply(const Setup *s, Config *c)
     c->beats = clamp(s->beats, 1, METER_BEATS_MAX);
     c->beat_unit = meterUnitValid(s->unit) ? s->unit : METER_UNIT_DEFAULT;
     c->subdivision = clamp(s->subdivision, 1, METRO_SUBDIVISION_MAX);
+    c->cross = clamp(s->cross, 0, METRO_CROSS_MAX);
     memcpy(c->accents[c->beats], s->accents, METER_BEATS_MAX);
 }
 
@@ -57,7 +59,9 @@ void setupSetName(Setup *s, const char *name)
 
 void setupSummary(const Setup *s, char *out, size_t size)
 {
-    snprintf(out, size, "%d bpm  ·  %d/%d", s->bpm, s->beats, s->unit);
+    int used = snprintf(out, size, "%d bpm  ·  %d/%d", s->bpm, s->beats, s->unit);
+    if (metroCrossFits(s->cross, s->beats) && used >= 0 && (size_t)used < size)
+        snprintf(out + used, size - (size_t)used, "  ·  %d:%d", s->cross, s->beats);
 }
 
 bool setupsAdd(SetupList *list, Setup s)
@@ -89,8 +93,8 @@ void setupsMove(SetupList *list, int index, int delta)
 // "name|bpm|beats|unit|subdivision|accents". False if a field is missing.
 static bool readLine(char *value, Setup *s)
 {
-    char *fields[6];
-    for (int i = 0; i < 6; i++) {
+    char *fields[7] = {0};
+    for (int i = 0; i < 7 && value; i++) {
         fields[i] = value;
         char *bar = strchr(value, '|');
         if (i < 5 && !bar)
@@ -98,6 +102,8 @@ static bool readLine(char *value, Setup *s)
         if (bar) {
             *bar = '\0';
             value = bar + 1;
+        } else {
+            value = NULL;
         }
     }
     memset(s, 0, sizeof(*s));
@@ -106,6 +112,7 @@ static bool readLine(char *value, Setup *s)
     s->beats = clamp(atoi(fields[2]), 1, METER_BEATS_MAX);
     s->unit = meterUnitValid(atoi(fields[3])) ? atoi(fields[3]) : METER_UNIT_DEFAULT;
     s->subdivision = clamp(atoi(fields[4]), 1, METRO_SUBDIVISION_MAX);
+    s->cross = fields[6] ? clamp(atoi(fields[6]), 0, METRO_CROSS_MAX) : 0;
     meterAccents(s->beats, s->accents);
     for (int i = 0; i < s->beats && fields[5][i] >= '0' && fields[5][i] < '0' + METER_ACCENTS; i++)
         s->accents[i] = (uint8_t)(fields[5][i] - '0');
@@ -148,7 +155,7 @@ bool setupsSave(const SetupList *list, const char *folder)
         fprintf(f, "setup=%s|%d|%d|%d|%d|", s->name, s->bpm, s->beats, s->unit, s->subdivision);
         for (int b = 0; b < s->beats && b < METER_BEATS_MAX; b++)
             fputc('0' + (s->accents[b] < METER_ACCENTS ? s->accents[b] : METER_NORMAL), f);
-        fputc('\n', f);
+        fprintf(f, "|%d\n", s->cross);
     }
     bool written = !ferror(f);
     return fclose(f) == 0 && written;

@@ -20,6 +20,7 @@
 #define METRO_BPM_MIN 20
 #define METRO_BPM_MAX 300
 #define METRO_SUBDIVISION_MAX 4  // 1 beats, 2 eighths, 3 triplets, 4 sixteenths.
+#define METRO_CROSS_MAX 7        // A polyrhythm's clicks across the bar, at most.
 
 typedef struct {
     uint64_t frame;   // The sample it starts at.
@@ -30,11 +31,14 @@ typedef struct {
     uint16_t bpm;
     int32_t bar_number;  // Since Start, from 0; a count-in's are below 0.
     bool muted;          // Of a silent bar: no click, but the light goes on.
+    uint8_t cross;       // The bar's polyrhythm (its subdivision is then the grid of both): 0 is none.
+    bool on_cross;       // One of the polyrhythm's clicks.
 } MetroPulse;
 
 typedef struct {
     int beats;
     int subdivision;
+    int cross;  // A polyrhythm: so many even clicks across the bar against its beats; 0 is none.
     uint8_t accents[METER_BEATS_MAX];
 } MetroBar;
 
@@ -77,6 +81,9 @@ bool metroBarMuted(const MetroPractice *p, int32_t bar_number);
 void metroInit(Metronome *m);
 void metroSetBpm(Metronome *m, int bpm);
 void metroSetBar(Metronome *m, const MetroBar *bar);
+// Whether cross clicks against beats make a polyrhythm KaiJam plays: 2 to
+// METRO_CROSS_MAX, beats 2 or more, and no common factor (3:2, 4:3, 5:4...).
+bool metroCrossFits(int cross, int beats);
 void metroSetPractice(Metronome *m, const MetroPractice *practice);
 // The first pulse is at frame: a count-in's, if the practice has one.
 void metroStart(Metronome *m, uint64_t frame);

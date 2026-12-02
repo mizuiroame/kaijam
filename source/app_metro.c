@@ -20,7 +20,7 @@ static void sendBar(App *app)
 {
     const Config *c = &app->config;
     EngineCommand command = {.type = ENGINE_METRO_BAR,
-                             .bar = {.beats = c->beats, .subdivision = c->subdivision}};
+                             .bar = {.beats = c->beats, .subdivision = c->subdivision, .cross = practiceCross(c)}};
     memcpy(command.bar.accents, c->accents[c->beats], METER_BEATS_MAX);
     send(app, command);
 }
@@ -102,7 +102,7 @@ void appMetroPreset(App *app, int delta, uint64_t now_ns)
 void appMetroSubdivision(App *app, int delta, uint64_t now_ns)
 {
     Config *c = &app->config;
-    c->subdivision = (c->subdivision - 1 + delta + METRO_SUBDIVISION_MAX) % METRO_SUBDIVISION_MAX + 1;
+    practiceStepSubdivision(c, delta);
     sendBar(app);
     appChanged(app, now_ns);
 }
