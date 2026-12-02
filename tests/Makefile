@@ -4,6 +4,7 @@
 #   make -C tests accuracy   the tuner on every string, without sanitizers (they take minutes)
 #   make -C tests weak       how faint a string the tuner reads
 #   make -C tests ringing    how steady it is while a string rings, and how soon it follows
+#   make -C tests session    a minute of tuning in Auto: which plucks were never shown
 #   make -C tests levels     the level of every note with every sound
 #   make -C tests tsan       the threads' tests with the thread sanitizer
 #   make -C tests speed      how long the sound and the tuner take, without sanitizers
@@ -38,12 +39,17 @@ ringing:
 	$(CC) $(BASE) -O2 ringing_main.c ringing.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/ringing -lm
 	for m in 0 1 2 3; do ./$(OBJDIR)/ringing $$m > $(OBJDIR)/ringing$$m.txt & done; wait; cat $(OBJDIR)/ringing?.txt
 
+session:
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O2 -DRING_SECONDS=70 session.c ringing.c signals.c $(addprefix $(SRC)/,micring.c pitch.c pluck.c tuner.c tuning.c spsc.c lang.c) -o $(OBJDIR)/session -lm
+	for m in 0 1 2 3; do for l in 0 1; do ./$(OBJDIR)/session $$m $(or $(SESSIONS),6) $$l > $(OBJDIR)/session$$m$$l.txt & done; done; wait; cat $(OBJDIR)/session??.txt
+
 levels:
 	@mkdir -p $(OBJDIR)
 	$(CC) $(BASE) -O2 levels.c $(addprefix $(SRC)/,spsc.c meter.c metronome.c synth.c engine.c) -o $(OBJDIR)/levels -lm
 	./$(OBJDIR)/levels
 
-.PHONY: accuracy weak ringing levels run coverage tsan speed clean
+.PHONY: accuracy weak ringing session levels run coverage tsan speed clean
 
 run: $(OBJDIR)/test_main
 	$(NOASLR) ./$(OBJDIR)/test_main

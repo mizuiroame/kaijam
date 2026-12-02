@@ -50,20 +50,25 @@ static void fillNsdf(PitchWork *w)
     }
 }
 
-// The next hump: the highest point of the next stretch above zero from *at
-// on, and *at moved past it. 0 if there are no more.
-static int nextHump(const float *nsdf, int *at)
+// The next hump before lag last: the highest point of the next stretch above
+// zero from *at on, and *at moved past it. 0 if there are no more.
+static int nextHumpBefore(const float *nsdf, int *at, int last)
 {
     int i = *at, best = 0;
-    while (i < LAG_MAX && !best) {
-        while (i < LAG_MAX && nsdf[i] <= 0)
+    while (i < last && !best) {
+        while (i < last && nsdf[i] <= 0)
             i++;
-        for (; i < LAG_MAX && nsdf[i] > 0; i++)
+        for (; i < last && nsdf[i] > 0; i++)
             if (i >= LAG_MIN && nsdf[i] > nsdf[i - 1] && nsdf[i] >= nsdf[i + 1] && (!best || nsdf[i] > nsdf[best]))
                 best = i;
     }
     *at = i;
     return best;
+}
+
+static int nextHump(const float *nsdf, int *at)
+{
+    return nextHumpBefore(nsdf, at, LAG_MAX);
 }
 
 // Past the first stretch, around lag 0, which is always a peak.
@@ -75,16 +80,16 @@ static int humpsStart(const float *nsdf)
     return i;
 }
 
-// The tone's period: the first hump near the highest of all. 0 if none is.
-static int findPeriod(const float *nsdf, float clarity_min, float *highest)
+// The tone's period, not longer than last: the first hump near the highest of all. 0 if none is.
+static int findPeriod(const float *nsdf, float clarity_min, int last, float *highest)
 {
     *highest = 0;
     int start = humpsStart(nsdf), lag;
-    for (int at = start; (lag = nextHump(nsdf, &at)) != 0;)
+    for (int at = start; (lag = nextHumpBefore(nsdf, &at, last)) != 0;)
         *highest = fmaxf(*highest, nsdf[lag]);
     if (*highest < clarity_min)
         return 0;
-    for (int at = start; (lag = nextHump(nsdf, &at)) != 0;)
+    for (int at = start; (lag = nextHumpBefore(nsdf, &at, last)) != 0;)
         if (nsdf[lag] >= *highest * PEAK_RATIO)
             return lag;
     return 0;
@@ -152,12 +157,18 @@ static Pitch pitchAt(const PitchWork *w, int lag, int detail_lag)
 
 Pitch pitchDetect(PitchWork *w, const float *samples)
 {
+    return pitchDetectAbove(w, samples, PITCH_MIN_HZ);
+}
+
+Pitch pitchDetectAbove(PitchWork *w, const float *samples, float lowest_hz)
+{
     Pitch none = {0};
     if (!prepare(w, samples, QUIET))
         return none;
     fillNsdf(w);
     float highest;
-    int lag = findPeriod(w->nsdf, CLARITY_MIN, &highest);
+    int last = lowest_hz > PITCH_MIN_HZ ? (int)ceilf(PITCH_RATE / lowest_hz) : LAG_MAX;
+    int lag = findPeriod(w->nsdf, CLARITY_MIN, last < LAG_MAX ? last : LAG_MAX, &highest);
     return lag ? pitchAt(w, lag, lag) : none;
 }
 
@@ -168,7 +179,7 @@ Pitch pitchDetectNear(PitchWork *w, const float *samples, float target_hz, float
         return none;
     fillNsdf(w);
     float highest;
-    int period = findPeriod(w->nsdf, NEAR_CLARITY_MIN, &highest);
+    int period = findPeriod(w->nsdf, NEAR_CLARITY_MIN, LAG_MAX, &highest);
     int lag = period ? findNear(w->nsdf, target_hz, reach, highest) : 0;
     if (!lag)
         return none;

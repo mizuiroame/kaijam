@@ -17,6 +17,12 @@ static Tuner g_tuner;
 static float g_sound[RING_SECONDS * SIGNAL_RATE];
 static RingShown g_shown[RING_FRAMES];
 static int g_frames;
+static double g_lowest;
+
+void ringSetLowest(double lowest)
+{
+    g_lowest = lowest;
+}
 
 static double cents(double hz, double right)
 {
@@ -57,6 +63,13 @@ void ringPluck(const RingString *s, double start_s, double stop_s)
     }
 }
 
+void ringClick(double at_s, double level)
+{
+    int start = (int)(at_s * SIGNAL_RATE), n = RING_SECONDS * SIGNAL_RATE;
+    for (int i = start; i < start + SIGNAL_RATE * 6 / 1000 && i < n; i++)
+        g_sound[i] += (float)(level * signalNoise() * (1 - (double)(i - start) / (SIGNAL_RATE * 6 / 1000)));
+}
+
 void ringThroughMic(int mic, unsigned seed)
 {
     static const MicModel MICS[RING_MICS] = {
@@ -76,6 +89,7 @@ const RingShown *ringListen(double target, int *frames)
     micRingClear(&g_mic);
     tunerInit(&g_tuner);
     tunerSetTarget(&g_tuner, (float)target);
+    tunerSetLowest(&g_tuner, (float)g_lowest);
     g_frames = 0;
     for (int at = 0; at + 480 <= RING_SECONDS * SIGNAL_RATE; at += 480) {
         for (int i = 0; i < 480; i++)

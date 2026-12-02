@@ -197,8 +197,9 @@ static void decide(Pluck *p, float level_db, float cents, const Pitch *pitch)
     if (!agree(&p->other, MIN_AGREE, &a))
         return;
     // One that's an overtone of the note ringing: only if it was surely plucked, and it stays.
+    // After a quiet second nothing rings, so it's another string.
     float off = a.cents - p->shown;
-    bool overtone = isOvertone(off) || isOvertone(-off);
+    bool overtone = !p->released && (isOvertone(off) || isOvertone(-off));
     if (overtone && weakAttack(p)) {
         p->attacked = false;
     } else if (!overtone || (p->other.count >= PLUCK_READINGS && a.clarity >= INSIST_CLARITY)) {
@@ -267,6 +268,7 @@ static void onset(Pluck *p, bool attack)
         return;
     p->before = p->state == PLUCK_STEADY ? PLUCK_HELD : p->state;
     p->attacked = true;
+    p->released = p->since_loud >= RELEASED_HOPS;
     p->since_attack = 0;
     p->attack_high_db = SILENCE_DB;
     readingsClear(&p->other);

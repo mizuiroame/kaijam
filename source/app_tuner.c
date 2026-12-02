@@ -2,11 +2,14 @@
 // The Tuner tab: when the microphone is open, and what was heard. It's open
 // only here, with no panel over it and KaiJam in front, after its notice was
 // accepted; anything else closes it.
+#include <math.h>
+
 #include "app.h"
 #include "buttons.h"
 #include "lang.h"
 
 #define STRING_REACH 150.0  // Cents from a string that a note is still taken for it, with none chosen.
+#define LOWEST_REACH 350.0  // Cents under the lowest string that are still looked for, with none chosen.
 
 static bool mayListen(const App *app)
 {
@@ -20,6 +23,18 @@ static float target(const App *app)
     if (app->tuner_string < 0 || app->tuner_string >= t.count)
         return 0.0f;
     return (float)tuningHz(t.notes[app->tuner_string], app->config.a4, app->config.calibration);
+}
+
+// Under the lowest string, what's heard is two strings together, not a note (0: the chromatic tuner's, any).
+static float lowest(const App *app)
+{
+    Tuning t = appTuning(app);
+    double low = 0;
+    for (int i = 0; i < t.count; i++) {
+        double hz = tuningHz(t.notes[i], app->config.a4, app->config.calibration);
+        low = i == 0 || hz < low ? hz : low;
+    }
+    return (float)(low * pow(2.0, -LOWEST_REACH / 1200));
 }
 
 void appTunerClose(App *app)
@@ -64,6 +79,7 @@ void appTunerUpdate(App *app, uint64_t now_ns)
         return;
     }
     tunerSetTarget(app->tuner, target(app));
+    tunerSetLowest(app->tuner, lowest(app));
     TunerReading r;
     while (tunerNext(app->tuner, &r))
         if (!app->frozen && r.target_hz == target(app))

@@ -46,6 +46,7 @@ typedef struct {
     bool fresh;          // It was found with no other note sounding before;
     float previous;      // else that one, over 440 Hz.
     float high_peak_db;  // The most over the notes' range at its attack.
+    bool released;       // After a second of quiet: the note's string isn't heard any more.
     bool attacked;       // Plucked again: it may be another note,
     int since_attack;    // for a while. Alert: it made the same note again,
     bool alert;          // but another is still to be taken easily (two strings sound).

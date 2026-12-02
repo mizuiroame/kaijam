@@ -26,5 +26,8 @@ typedef struct {
 
 // samples: PITCH_WINDOW of them, -1 to 1.
 Pitch pitchDetect(PitchWork *w, const float *samples);
+// The same, with no period longer than lowest_hz's: two strings together
+// repeat like a lower note, which isn't one of them.
+Pitch pitchDetectAbove(PitchWork *w, const float *samples, float lowest_hz);
 // The same within reach cents of target_hz.
 Pitch pitchDetectNear(PitchWork *w, const float *samples, float target_hz, float reach);

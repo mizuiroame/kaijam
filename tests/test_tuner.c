@@ -80,6 +80,17 @@ void testPitch(void)
     CHECK(fabs(cents(p.hz, 84)) < 2 && !p.overtones);
     tone(110, 8, 1, 0.1, 0.001);
     CHECK(pitchDetectNear(&g_work, g_x, 82.41f, 200).hz == 0);
+    // D3 and G3 together repeat like G1 (49 Hz): with a guitar's lowest note, one of them is read.
+    tone(146.83, 6, 1, 0.1, 0.001);
+    float both[PITCH_WINDOW];
+    memcpy(both, g_x, sizeof(both));
+    tone(196.0, 6, 1, 0.1, 0);
+    for (int i = 0; i < PITCH_WINDOW; i++)
+        g_x[i] += both[i];
+    double alone = pitchDetect(&g_work, g_x).hz, hz = pitchDetectAbove(&g_work, g_x, 82.41f * powf(2, -350 / 1200.0f)).hz;
+    printf("two strings: %.2f Hz alone, %.2f Hz above E2's reach\n", alone, hz);
+    CHECK(alone > 0 && alone < 60);
+    CHECK(hz == 0 || fabs(cents(hz, 146.83)) < 3 || fabs(cents(hz, 196.0)) < 3);  // Unclear, or one of them.
 }
 
 // --- The plucked note ---
@@ -329,6 +340,24 @@ static void testRinging(void)
         followed = ringReached(r.hz * pow(2, 30 / 1200.0), 0.5 + 0.6 + RING_TURN_S, 8);
         CHECK(followed >= 0 && followed < 0.3);
     }
+    // A low string picked hard and damped; after a quiet second, a high one that is its overtone, plucked gently, shows.
+    int missed = 0;
+    for (int k = 0; k < 8; k++) {
+        RingString low = {.hz = k % 2 ? 82.41 : 110, .level = 0.06 + 0.04 * (k % 3), .stiff = 0.00008, .life = 1.5,
+                          .beat_hz = 0.5, .sharp = 6, .where = 0.15 + 0.03 * (k % 4), .seed = k};
+        RingString high = low;
+        high.hz = k % 4 == 3 ? 246.9 : 329.6, high.level = 0.03 + 0.02 * (k % 3), high.seed = k + 13;
+        ringClear();
+        ringPluck(&low, 0.3, 1.8);
+        ringClick(0.3, 0.3);
+        ringPluck(&high, 3.2, 9);
+        ringThroughMic(k % 4, (unsigned)k + 1);
+        ringListen(0, &frames);
+        double followed = ringReached(high.hz, 3.2, 15);
+        missed += followed < 0 || followed > 1.0;
+    }
+    printf("a gentle high string after a quiet second: %d of 8 missed\n", missed);
+    CHECK(missed == 0);
 }
 
 void testPluck(void)

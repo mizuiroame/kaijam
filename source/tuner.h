@@ -34,6 +34,7 @@ typedef struct {
     float target;     // As it was last time.
     // Shared.
     _Atomic float target_hz;
+    _Atomic float lowest_hz;
     Spsc readings;
     TunerReading items[TUNER_READINGS];
 } Tuner;
@@ -42,6 +43,8 @@ typedef struct {
 void tunerInit(Tuner *t);
 // The app's thread: the chosen string's frequency, or 0 for any note.
 void tunerSetTarget(Tuner *t, float hz);
+// The app's thread: the lowest note looked for with none chosen (its lowest string's, less some), or 0 for any.
+void tunerSetLowest(Tuner *t, float hz);
 // The app's thread: the next reading. False if there's none.
 bool tunerNext(Tuner *t, TunerReading *out);
 // The listening thread: every whole hop that came. How many it read.

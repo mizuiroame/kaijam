@@ -17,12 +17,18 @@ void tunerInit(Tuner *t)
     t->next = PITCH_WINDOW;
     t->target = 0;
     atomic_store(&t->target_hz, 0.0f);
+    atomic_store(&t->lowest_hz, 0.0f);
     spscInit(&t->readings, t->items, sizeof(TunerReading), TUNER_READINGS);
 }
 
 void tunerSetTarget(Tuner *t, float hz)
 {
     atomic_store_explicit(&t->target_hz, hz, memory_order_relaxed);
+}
+
+void tunerSetLowest(Tuner *t, float hz)
+{
+    atomic_store_explicit(&t->lowest_hz, hz, memory_order_relaxed);
 }
 
 bool tunerNext(Tuner *t, TunerReading *out)
@@ -75,7 +81,7 @@ static void readHop(Tuner *t)
     Pitch p = {0};
     if (pluckNeedsPitch(&t->pluck, level))
         p = target > 0 ? pitchDetectNear(&t->work, t->window, target, TUNER_REACH_CENTS)
-                       : pitchDetect(&t->work, t->window);
+                       : pitchDetectAbove(&t->work, t->window, atomic_load_explicit(&t->lowest_hz, memory_order_relaxed));
     pluckFeed(&t->pluck, level, high, &p);
     TunerReading r = {t->pluck.state, t->pluck.hz, t->pluck.spread, level, t->pluck.by_overtones, target};
     spscPush(&t->readings, &r);  // Full: nobody is looking.
