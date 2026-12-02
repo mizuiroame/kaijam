@@ -38,6 +38,8 @@ void appMetroToggle(App *app)
 {
     app->metro_on = !app->metro_on;
     beatLightReset(&app->light);
+    app->metro_bars = 0;  // The practice counter starts again.
+    app->metro_started_ns = 0;
     if (app->metro_on)
         sendBar(app);
     send(app, (EngineCommand){.type = app->metro_on ? ENGINE_METRO_START : ENGINE_METRO_STOP});

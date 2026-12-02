@@ -42,6 +42,10 @@ typedef struct {
 } Metronome;
 
 int metroClampBpm(int bpm);
+// The Italian tempo marking a bpm is usually given ("Andante", "Allegro"), as
+// printed scores and most metronomes name them. Not translated: musicians
+// read them in Italian everywhere.
+const char *metroTempoName(int bpm);
 // The sample pulse n is at.
 uint64_t metroPulseFrame(uint64_t anchor, uint64_t n, int bpm, int subdivision);
 // Samples from a pulse to the next one, rounded.

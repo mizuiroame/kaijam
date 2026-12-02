@@ -15,6 +15,19 @@ int metroClampBpm(int bpm)
     return clampInt(bpm, METRO_BPM_MIN, METRO_BPM_MAX);
 }
 
+const char *metroTempoName(int bpm)
+{
+    static const struct {
+        int below;  // From the row before up to this bpm, not included.
+        const char *name;
+    } NAMES[] = {{40, "Grave"},     {60, "Largo"},  {66, "Larghetto"}, {76, "Adagio"}, {108, "Andante"},
+                 {120, "Moderato"}, {168, "Allegro"}, {177, "Vivace"}, {200, "Presto"}};
+    for (size_t i = 0; i < sizeof(NAMES) / sizeof(NAMES[0]); i++)
+        if (bpm < NAMES[i].below)
+            return NAMES[i].name;
+    return "Prestissimo";
+}
+
 uint64_t metroPulseFrame(uint64_t anchor, uint64_t n, int bpm, int subdivision)
 {
     uint64_t per_minute = (uint64_t)bpm * (uint64_t)subdivision;

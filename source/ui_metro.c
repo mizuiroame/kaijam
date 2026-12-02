@@ -26,6 +26,7 @@
 #define BEATS_W (LEFT_W - 2 * MARGIN)
 #define SUB_Y (BEATS_Y + BEAT_H + 26)
 #define BUTTONS_Y 556
+#define PRACTICE_Y (BUTTONS_Y - 44)  // The practice counter, over the buttons.
 #define BUTTON_W 364
 #define BUTTON_H 76
 #define SIDE_X 836
@@ -61,7 +62,9 @@ static void drawTempo(const App *app)
         uiFocusRing(TEMPO_X - TEMPO_RING_W / 2, TEMPO_RING_Y, TEMPO_RING_W, TEMPO_RING_H, 24);
     uiHitAdd(TEMPO_X - TEMPO_HIT_W / 2, TEMPO_RING_Y, TEMPO_HIT_W, TEMPO_RING_H, HIT_BPM, 0);  // Under its buttons.
     fontDrawCentered(FONT_BOLD, TEMPO_PX, TEMPO_X, TEMPO_CY, text, COLOR_TEXT);
-    fontDrawCentered(FONT_REGULAR, 22, TEMPO_X, TEMPO_CY + 92, unitPerMinute(app->config.beat_unit), COLOR_DIM);
+    char under[128];  // "quarter notes per minute · Allegro"
+    snprintf(under, sizeof(under), "%s  ·  %s", unitPerMinute(app->config.beat_unit), metroTempoName(app->config.bpm));
+    fontDrawCentered(FONT_REGULAR, 22, TEMPO_X, TEMPO_CY + 92, under, COLOR_DIM);
     uiRoundButton(TEMPO_X - 212, TEMPO_CY, 36, "<", HIT_BPM_STEP, -1);
     uiRoundButton(TEMPO_X + 212, TEMPO_CY, 36, ">", HIT_BPM_STEP, 1);
     uiRoundButton(TEMPO_X - 300, TEMPO_CY, 36, "-10", HIT_BPM_STEP, -10);
@@ -151,8 +154,20 @@ static void drawSteppers(const App *app)
               subdivisionName(app->config.subdivision), HIT_SUBDIVISION, 1);
 }
 
+// While it plays: the bar it's in and the time since Start, for practice.
+static void drawPractice(const App *app, uint64_t now_ns)
+{
+    if (!app->metro_on || !app->metro_started_ns || app->metro_bars < 1)
+        return;
+    unsigned seconds = (unsigned)((now_ns - app->metro_started_ns) / 1000000000ull);
+    char text[96];
+    snprintf(text, sizeof(text), T("Bar %d  ·  %u:%02u"), app->metro_bars, seconds / 60, seconds % 60);
+    uiCenteredClipped(FONT_REGULAR, 20, TEMPO_X, PRACTICE_Y, BEATS_W, text, COLOR_DIM);
+}
+
 void uiDrawMetronome(const App *app, uint64_t now_ns)
 {
+    drawPractice(app, now_ns);
     drawTempo(app);
     drawBeats(app, now_ns);
     drawSignature(app);

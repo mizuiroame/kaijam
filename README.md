@@ -33,10 +33,18 @@ with nothing else to install.
   cents off it is and which way to turn. It reads the start of each note and
   keeps it on screen. [What it can't hear](#known-limitations)
 - **Private**: the microphone is open only in the Tuner, with a light while it
-  is. No sound is saved, and KaiJam never uses the network.
+  is. No sound is saved or sent. The only use of the network is asking GitHub
+  for the latest version, at most once a day (it can be turned off).
   [More](SECURITY.md#the-microphone)
 - **Every sound is made by KaiJam itself**: no recordings.
-- **Touch and buttons** for every control. English and Spanish.
+- **Practice**: the tempo's marking (*Andante*, *Allegro*...) under it, and
+  while it plays, the bar it's in and the time since you started.
+- **Touch and buttons** for every control. In English, Español, Deutsch,
+  Français, Italiano, Português, 日本語, 한국어 and 简体中文 (Settings > Display >
+  Language).
+- **Updates**: once a day it asks GitHub whether there's a newer KaiJam. Run
+  from `sdmc:/switch/`, Settings > About > **New version** installs it (checked
+  against GitHub's SHA-256); installed from Brewstore, Brewstore updates it.
 
 ## Install
 
@@ -92,7 +100,7 @@ Drag the tempo left or right to change it, and tap a beat to change its accent.
 - Bluetooth headphones and TVs sound late. Set **Delay of the beat's light**.
 - With HOME pressed the console pauses KaiJam, which closes the microphone when
   it comes back.
-- KaiJam doesn't look for new versions of itself.
+- Japanese, Korean and Chinese are drawn with the console's own fonts.
 
 ## Documentation
 
@@ -103,5 +111,5 @@ Drag the tempo left or right to change it, and tap a beat to change its accent.
 ## License
 
 KaiJam is released under the [MIT License](LICENSE). Copyright (c) 2026
-Mizuiro. It uses stb, Mesa, zlib, libounce and the Noto Sans font; the full
+Mizuiro. It uses stb, cJSON, curl, Mesa, zlib, libounce and the Noto Sans font; the full
 list is in [docs/legal.md](docs/legal.md#licenses).

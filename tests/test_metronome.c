@@ -138,8 +138,21 @@ static void testMeters(void)
     CHECK(meterNextAccent(77) == METER_STRONG && meterNextAccent(-1) == METER_STRONG);
 }
 
+// The marking under the tempo: each range, its ends included.
+static void testTempoNames(void)
+{
+    CHECK(!strcmp(metroTempoName(20), "Grave") && !strcmp(metroTempoName(39), "Grave"));
+    CHECK(!strcmp(metroTempoName(40), "Largo") && !strcmp(metroTempoName(72), "Adagio"));
+    CHECK(!strcmp(metroTempoName(107), "Andante") && !strcmp(metroTempoName(108), "Moderato"));
+    CHECK(!strcmp(metroTempoName(120), "Allegro") && !strcmp(metroTempoName(176), "Vivace"));
+    CHECK(!strcmp(metroTempoName(199), "Presto") && !strcmp(metroTempoName(300), "Prestissimo"));
+    for (int bpm = METRO_BPM_MIN - 5; bpm <= METRO_BPM_MAX + 5; bpm++)
+        CHECK(metroTempoName(bpm)[0]);
+}
+
 void testMetronome(void)
 {
+    testTempoNames();
     testMeters();
     testTempoChange();
     testBarChange();
