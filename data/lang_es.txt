@@ -740,3 +740,54 @@ Compases que callan
 
 Bars: %d played, %d silent
 Compases: con clic %d, mudos %d
+
+%s: ready
+%s: listo
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] elegir  [A] cargar  [Y] renombrar  [X] quitar  [L][R] mover  [B] volver
+
+[^v] choose  [A] save  [B] back
+[^v] elegir  [A] guardar  [B] volver
+
+Down
+Bajar
+
+Up
+Subir
+
+Load
+Cargar
+
+Rename
+Renombrar
+
+Take out
+Quitar
+
+Name of the setup
+Nombre del ajuste
+
+Save the current one
+Guardar el actual
+
+Saved setups
+Ajustes guardados
+
+Saves the tempo, the time signature, its accents and the subdivision.
+Guarda el tempo, el compás, sus acentos y la subdivisión.
+
+Setup %d
+Ajuste %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+No se pudo abrir el teclado: el ajuste conserva su nombre.
+
+The list is full: take one out first (X twice).
+La lista está llena: quita uno primero (X dos veces).
+
+The saved setups couldn't be written on the card.
+No se pudieron escribir los ajustes guardados en la tarjeta.
+
+X again takes it out
+X otra vez lo quita

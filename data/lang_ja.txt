@@ -740,3 +740,54 @@ Bars silent
 
 Bars: %d played, %d silent
 小節: %d鳴らして%d無音
+
+%s: ready
+%s: 準備完了
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] 選ぶ  [A] 読み込む  [Y] 名前を変える  [X] 削除  [L][R] 並べ替え  [B] 戻る
+
+[^v] choose  [A] save  [B] back
+[^v] 選ぶ  [A] 保存  [B] 戻る
+
+Down
+下へ
+
+Up
+上へ
+
+Load
+読み込む
+
+Rename
+名前変更
+
+Take out
+削除
+
+Name of the setup
+設定の名前
+
+Save the current one
+今の設定を保存
+
+Saved setups
+保存した設定
+
+Saves the tempo, the time signature, its accents and the subdivision.
+テンポ、拍子、そのアクセント、細分を保存します。
+
+Setup %d
+設定 %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+キーボードを開けませんでした。設定の名前はそのままです。
+
+The list is full: take one out first (X twice).
+リストがいっぱいです。先に1つ削除してください(Xを2回)。
+
+The saved setups couldn't be written on the card.
+保存した設定をカードに書き込めませんでした。
+
+X again takes it out
+もう一度Xで削除

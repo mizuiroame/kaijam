@@ -740,3 +740,54 @@ Bars silent
 
 Bars: %d played, %d silent
 마디: 소리 %d, 무음 %d
+
+%s: ready
+%s: 준비됨
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] 선택  [A] 불러오기  [Y] 이름 변경  [X] 삭제  [L][R] 이동  [B] 뒤로
+
+[^v] choose  [A] save  [B] back
+[^v] 선택  [A] 저장  [B] 뒤로
+
+Down
+아래로
+
+Up
+위로
+
+Load
+불러오기
+
+Rename
+이름 변경
+
+Take out
+삭제
+
+Name of the setup
+설정 이름
+
+Save the current one
+현재 설정 저장
+
+Saved setups
+저장된 설정
+
+Saves the tempo, the time signature, its accents and the subdivision.
+템포, 박자, 강세, 세분을 저장합니다.
+
+Setup %d
+설정 %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+키보드를 열 수 없습니다. 설정 이름은 그대로입니다.
+
+The list is full: take one out first (X twice).
+목록이 가득 찼습니다. 먼저 하나를 삭제하세요(X 두 번).
+
+The saved setups couldn't be written on the card.
+저장된 설정을 카드에 쓸 수 없습니다.
+
+X again takes it out
+X를 한 번 더 누르면 삭제

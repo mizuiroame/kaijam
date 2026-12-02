@@ -740,3 +740,54 @@ Battute senza clic
 
 Bars: %d played, %d silent
 Battute: %d suonate, %d mute
+
+%s: ready
+%s: pronto
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] scegli  [A] carica  [Y] rinomina  [X] togli  [L][R] sposta  [B] indietro
+
+[^v] choose  [A] save  [B] back
+[^v] scegli  [A] salva  [B] indietro
+
+Down
+Giù
+
+Up
+Su
+
+Load
+Carica
+
+Rename
+Rinomina
+
+Take out
+Togli
+
+Name of the setup
+Nome dell’impostazione
+
+Save the current one
+Salva quella attuale
+
+Saved setups
+Impostazioni salvate
+
+Saves the tempo, the time signature, its accents and the subdivision.
+Salva il tempo, il tempo in chiave, i suoi accenti e la suddivisione.
+
+Setup %d
+Impostazione %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+Non è stato possibile aprire la tastiera: l’impostazione mantiene il suo nome.
+
+The list is full: take one out first (X twice).
+L’elenco è pieno: prima togline una (X due volte).
+
+The saved setups couldn't be written on the card.
+Non è stato possibile scrivere le impostazioni salvate sulla scheda.
+
+X again takes it out
+X di nuovo la toglie

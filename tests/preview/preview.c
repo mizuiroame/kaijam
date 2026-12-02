@@ -83,6 +83,8 @@ typedef struct {
     uint64_t tap, notices;
     unsigned update_serial;
     bool update_manual;
+    SetupList setups;
+    int setups_cursor, setups_armed;
 } Snapshot;
 
 static Snapshot snapshot(const App *app)
@@ -106,6 +108,9 @@ static Snapshot snapshot(const App *app)
     s.tap = app->tap.last_ns;
     s.update_serial = g_stub_update.serial;
     s.update_manual = app->update_manual;
+    s.setups = app->setups;
+    s.setups_cursor = app->setups_cursor;
+    s.setups_armed = app->setups_armed;
     for (int i = 0; i < app->notices.count; i++)
         s.notices += app->notices.items[i].id + app->notices.items[i].length_ns;
     return s;
@@ -121,6 +126,9 @@ static bool mayDoNothing(const App *app, const HitRegion *r)
     case HIT_TUNER_STRING: return r->arg == app->tuner_string;
     case HIT_SETTING: return settingsRowShown((SettingRow)r->arg) && r->arg == app->settings_cursor;
     case HIT_BPM_STEP: return metroClampBpm(app->config.bpm + r->arg) == app->config.bpm;
+    case HIT_SETUP_ACTION:  // The first one can't go up, nor the last one down.
+        return (r->arg == SETUPS_UP && app->setups_cursor == 1) ||
+               (r->arg == SETUPS_DOWN && app->setups_cursor == app->setups.count);
     default: return false;
     }
 }
@@ -659,6 +667,7 @@ int main(int argc, char **argv)
     tunerFailures();
     settingsScenes();
     previewPractice();
+    previewSetups();
     saveFlow();
     fontExit();
     printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);

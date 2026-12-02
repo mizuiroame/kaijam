@@ -740,3 +740,54 @@ Compassos sem clique
 
 Bars: %d played, %d silent
 Compassos: com clique %d, mudos %d
+
+%s: ready
+%s: pronto
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] escolher  [A] carregar  [Y] renomear  [X] tirar  [L][R] mover  [B] voltar
+
+[^v] choose  [A] save  [B] back
+[^v] escolher  [A] salvar  [B] voltar
+
+Down
+Descer
+
+Up
+Subir
+
+Load
+Carregar
+
+Rename
+Renomear
+
+Take out
+Tirar
+
+Name of the setup
+Nome do ajuste
+
+Save the current one
+Salvar o atual
+
+Saved setups
+Ajustes salvos
+
+Saves the tempo, the time signature, its accents and the subdivision.
+Salva o andamento, a fórmula de compasso, seus acentos e a subdivisão.
+
+Setup %d
+Ajuste %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+Não foi possível abrir o teclado: o ajuste mantém o nome.
+
+The list is full: take one out first (X twice).
+A lista está cheia: tire um primeiro (X duas vezes).
+
+The saved setups couldn't be written on the card.
+Não foi possível gravar os ajustes salvos no cartão.
+
+X again takes it out
+X de novo o tira

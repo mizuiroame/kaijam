@@ -136,3 +136,19 @@ void stubUpdateSet(UpdateState state, UpdatePlace place, const char *tag, const 
     snprintf(g_stub_update.error, sizeof(g_stub_update.error), "%s", error ? error : "");
     stubUpdateState(state);
 }
+
+SystemKeyboardResult g_stub_keyboard = SYSTEM_KEYBOARD_OK;
+char g_stub_typed[64] = "Song";
+int g_stub_keyboard_opens;
+
+SystemKeyboardResult systemKeyboardInput(const char *title, const char *initial, char *out, size_t size,
+                                         size_t max_length)
+{
+    (void)title;
+    (void)initial;
+    (void)max_length;
+    g_stub_keyboard_opens++;
+    if (g_stub_keyboard == SYSTEM_KEYBOARD_OK)
+        snprintf(out, size, "%s", g_stub_typed);
+    return g_stub_keyboard;
+}

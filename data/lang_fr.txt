@@ -740,3 +740,54 @@ Mesures sans clic
 
 Bars: %d played, %d silent
 Mesures : %d jouées, %d muettes
+
+%s: ready
+%s : prêt
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] choisir  [A] charger  [Y] renommer  [X] retirer  [L][R] déplacer  [B] retour
+
+[^v] choose  [A] save  [B] back
+[^v] choisir  [A] enregistrer  [B] retour
+
+Down
+Descendre
+
+Up
+Monter
+
+Load
+Charger
+
+Rename
+Renommer
+
+Take out
+Retirer
+
+Name of the setup
+Nom du réglage
+
+Save the current one
+Enregistrer l’actuel
+
+Saved setups
+Réglages enregistrés
+
+Saves the tempo, the time signature, its accents and the subdivision.
+Enregistre le tempo, la mesure, ses accents et la subdivision.
+
+Setup %d
+Réglage %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+Le clavier n’a pas pu s’ouvrir : le réglage garde son nom.
+
+The list is full: take one out first (X twice).
+La liste est pleine : retirez-en un d’abord (X deux fois).
+
+The saved setups couldn't be written on the card.
+Les réglages enregistrés n’ont pas pu être écrits sur la carte.
+
+X again takes it out
+X encore le retire

@@ -13,6 +13,7 @@
 #include "engine.h"
 #include "mic.h"
 #include "notice.h"
+#include "setups.h"
 #include "sysinfo.h"
 #include "taptempo.h"
 #include "touch.h"
@@ -33,10 +34,12 @@ typedef enum {
     OVERLAY_SETTINGS,
     OVERLAY_ABOUT,
     OVERLAY_MIC,  // The Tuner's notice about the microphone, before it's ever opened.
+    OVERLAY_SETUPS,  // Saved setups (+ menu).
 } Overlay;
 
 typedef enum {
     MENU_SETTINGS,
+    MENU_SETUPS,
     MENU_EXIT,  // Asks "Exit KaiJam?".
     MENU_COUNT,
 } MenuItem;
@@ -82,6 +85,17 @@ typedef enum {
     TUNER_INSTRUMENT,
     TUNER_CONTROLS,
 } TunerControl;
+
+// What can be done in Saved setups, on the row picked (0 is "Save the current one").
+typedef enum {
+    SETUPS_CHOOSE,    // A: save, or load the one picked.
+    SETUPS_RENAME,    // Y.
+    SETUPS_TAKE_OUT,  // X, twice.
+    SETUPS_UP,        // L: a place up in the list.
+    SETUPS_DOWN,      // R.
+    SETUPS_BACK,      // B: to the + menu.
+    SETUPS_ACTIONS,
+} SetupsAction;
 
 typedef enum {
     REACH_HEARD,
@@ -130,6 +144,11 @@ typedef struct {
     bool mic_failed;
     bool in_focus;            // KaiJam is in front (main.c).
     MicStatus mic_last;       // The last time it was open, for the diagnostics.
+
+    // Saved setups.
+    SetupList setups;
+    int setups_cursor;        // 0: "Save the current one"; i + 1: setups.items[i].
+    int setups_armed;         // The setup X asked about, or -1.
 
     // Panels.
     Overlay overlay;
@@ -236,6 +255,14 @@ void appStartLanguages(App *app);
 void appChangeSetting(App *app, int row, int delta, uint64_t now_ns);
 void appActivateSetting(App *app, int row, uint64_t now_ns);
 void appSettingValue(const App *app, int row, char *out, size_t size);
+
+// app_setups.c
+void appSetupsLoadList(App *app);  // From the card, at the start.
+void appOpenSetups(App *app);
+void appSetupsAction(App *app, SetupsAction action, uint64_t now_ns);
+// A tap on a row picks it; a tap on the picked one does what A does.
+void appSetupsTapRow(App *app, int row, uint64_t now_ns);
+void appSetupsButtons(App *app, uint64_t pressed, uint64_t now_ns);
 
 // app_update.c: the daily look for a new version (Settings > About).
 // nro_path: argv[0]. Asks GitHub now if it's on and a day has passed.

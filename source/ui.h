@@ -15,3 +15,7 @@ void uiDrawTones(const App *app);
 void uiDrawTuner(const App *app);
 // The panel over the view, if there's one.
 void uiDrawOverlay(const App *app);
+void uiDrawSetups(const App *app);
+// A panel's dimmed backdrop (a tap outside closes it), and a picked row.
+void uiPanelBackdrop(int x, int y, int w, int h);
+void uiPanelHighlight(int x, int y, int w, int h);

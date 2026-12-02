@@ -40,6 +40,8 @@ typedef enum {
     HIT_SETTING,       // arg: SettingRow. A tap picks a choice, a tap on the picked one steps it; a page opens.
     HIT_SETTING_STEP,  // arg: SettingRow * 2, + 1 for the right half: steps it back or forward.
     HIT_SETTINGS_BACK, // The Back button on a Settings page.
+    HIT_SETUP_ROW,     // arg: a row of Saved setups.
+    HIT_SETUP_ACTION,  // arg: SetupsAction, on the row picked.
     HIT_OVERLAY_OUT,   // Outside a panel: closes it.
 } HitKind;
 

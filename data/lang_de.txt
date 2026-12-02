@@ -740,3 +740,54 @@ Takte ohne Klick
 
 Bars: %d played, %d silent
 Takte: %d mit Klick, %d stumm
+
+%s: ready
+%s: bereit
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] Wählen  [A] Laden  [Y] Umbenennen  [X] Entfernen  [L][R] Verschieben  [B] Zurück
+
+[^v] choose  [A] save  [B] back
+[^v] Wählen  [A] Speichern  [B] Zurück
+
+Down
+Runter
+
+Up
+Hoch
+
+Load
+Laden
+
+Rename
+Name
+
+Take out
+Entfernen
+
+Name of the setup
+Name der Einstellung
+
+Save the current one
+Aktuelle speichern
+
+Saved setups
+Gespeicherte Einstellungen
+
+Saves the tempo, the time signature, its accents and the subdivision.
+Speichert Tempo, Taktart, ihre Betonungen und die Unterteilung.
+
+Setup %d
+Einstellung %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+Die Tastatur ließ sich nicht öffnen: Die Einstellung behält ihren Namen.
+
+The list is full: take one out first (X twice).
+Die Liste ist voll: Entferne zuerst eine (zweimal X).
+
+The saved setups couldn't be written on the card.
+Die gespeicherten Einstellungen konnten nicht auf die Karte geschrieben werden.
+
+X again takes it out
+Nochmals X entfernt sie

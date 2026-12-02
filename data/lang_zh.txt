@@ -740,3 +740,54 @@ Bars silent
 
 Bars: %d played, %d silent
 小节：发声 %d，静音 %d
+
+%s: ready
+%s：已就绪
+
+[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back
+[^v] 选择  [A] 载入  [Y] 重命名  [X] 删除  [L][R] 移动  [B] 返回
+
+[^v] choose  [A] save  [B] back
+[^v] 选择  [A] 保存  [B] 返回
+
+Down
+下移
+
+Up
+上移
+
+Load
+载入
+
+Rename
+重命名
+
+Take out
+删除
+
+Name of the setup
+设置名称
+
+Save the current one
+保存当前设置
+
+Saved setups
+已保存的设置
+
+Saves the tempo, the time signature, its accents and the subdivision.
+保存速度、拍号及其重音和细分。
+
+Setup %d
+设置 %d
+
+The keyboard couldn't open: the setup keeps the name it has.
+无法打开键盘：设置保留原名称。
+
+The list is full: take one out first (X twice).
+列表已满：请先删除一个（按两次 X）。
+
+The saved setups couldn't be written on the card.
+无法将已保存的设置写入存储卡。
+
+X again takes it out
+再按 X 删除

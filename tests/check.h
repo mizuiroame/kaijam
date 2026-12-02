@@ -19,6 +19,7 @@ extern int g_checks;
 
 void testMetronome(void);
 void testPractice(void);
+void testSetups(void);
 void testTapTempo(void);
 void testSpsc(void);
 void testEngine(void);

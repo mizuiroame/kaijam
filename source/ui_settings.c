@@ -28,7 +28,7 @@
 #define PAD 32
 
 // Dims the view, and makes the space around the panel close it on a tap.
-static void backdrop(int x, int y, int w, int h)
+void uiPanelBackdrop(int x, int y, int w, int h)
 {
     gfxBlendRect(0, 0, GFX_WIDTH, GFX_HEIGHT, GFX_RGB(0, 0, 0), 170);
     uiHitReset();  // The view under it takes no taps.
@@ -39,7 +39,7 @@ static void backdrop(int x, int y, int w, int h)
     gfxFillRoundRect(x, y, w, h, 16, COLOR_SURFACE);
 }
 
-static void highlight(int x, int y, int w, int h)
+void uiPanelHighlight(int x, int y, int w, int h)
 {
     gfxFillRoundRect(x, y, w, h, 10, COLOR_SURFACE_HI);
     gfxFillRect(x, y + 10, 3, h - 20, COLOR_ACCENT);
@@ -51,7 +51,7 @@ static void drawItems(const App *app, const char *const *items, int count, int x
         int row_y = y + i * MENU_ROW_H;
         bool picked = app->menu_cursor == i;
         if (picked)
-            highlight(x + 16, row_y, w - 32, MENU_ROW_H - 6);
+            uiPanelHighlight(x + 16, row_y, w - 32, MENU_ROW_H - 6);
         fontDrawClipped(picked ? FONT_BOLD : FONT_REGULAR, 21, x + PAD, row_y + 9, w - 2 * PAD, T(items[i]), COLOR_TEXT);
         uiHitAdd(x + 16, row_y, w - 32, MENU_ROW_H - 6, HIT_MENU_ITEM, i);
     }
@@ -60,13 +60,13 @@ static void drawItems(const App *app, const char *const *items, int count, int x
 // The + menu (the app's name and version over its items), or the exit question.
 static void drawMenu(const App *app)
 {
-    static const char *const ITEMS[MENU_COUNT] = {N_("Settings"), N_("Exit KaiJam")};
+    static const char *const ITEMS[MENU_COUNT] = {N_("Settings"), N_("Saved setups"), N_("Exit KaiJam")};
     static const char *const ANSWERS[EXIT_COUNT] = {N_("Exit"), N_("Cancel")};
     bool asking = app->overlay == OVERLAY_EXIT;
     int count = asking ? EXIT_COUNT : MENU_COUNT;
     int h = 76 + count * MENU_ROW_H + 20;
     int x = (GFX_WIDTH - MENU_W) / 2, y = (GFX_HEIGHT - h) / 2;
-    backdrop(x, y, MENU_W, h);
+    uiPanelBackdrop(x, y, MENU_W, h);
     if (asking) {
         fontDraw(FONT_BOLD, 22, x + PAD, y + 24, T("Exit KaiJam?"), COLOR_TEXT);
     } else {
@@ -88,7 +88,7 @@ static void drawMicNotice(const App *app)
     const int lines = (int)(sizeof(LINES) / sizeof(LINES[0])), text_h = lines * 32 + 14;
     int h = 76 + text_h + MIC_COUNT * MENU_ROW_H + 20;
     int x = (GFX_WIDTH - MIC_W) / 2, y = (GFX_HEIGHT - h) / 2;
-    backdrop(x, y, MIC_W, h);
+    uiPanelBackdrop(x, y, MIC_W, h);
     fontDraw(FONT_BOLD, 22, x + PAD, y + 24, T("The microphone"), COLOR_TEXT);
     for (int i = 0; i < lines; i++)
         fontDrawClipped(FONT_REGULAR, 19, x + PAD, y + 72 + i * 32, MIC_W - 2 * PAD, T(LINES[i]), COLOR_DIM);
@@ -124,7 +124,7 @@ static void drawSettingRow(const App *app, SettingRow row, int x, int y)
     bool opens = settingOpensPage(row, &page);
     int w = SETTINGS_W - 32, h = ROW_H - 6;
     if (picked)
-        highlight(x + 16, y, w, h);
+        uiPanelHighlight(x + 16, y, w, h);
     uiHitAdd(x + 16, y, w, h, HIT_SETTING, row);
     char value[CONFIG_BACKGROUND_MAX + 128];
     appSettingValue(app, row, value, sizeof(value));
@@ -187,7 +187,7 @@ static void drawSettings(const App *app)
     int count = settingsPageRows(page, rows);
     int h = HEAD_H + count * ROW_H + FOOT_H + (page == SETTINGS_PAGE_MAIN ? PROJECT_H : 0);
     int x = (GFX_WIDTH - SETTINGS_W) / 2, y = (GFX_HEIGHT - h) / 2;
-    backdrop(x, y, SETTINGS_W, h);
+    uiPanelBackdrop(x, y, SETTINGS_W, h);
     int title_x = x + PAD;
     if (page != SETTINGS_PAGE_MAIN)
         title_x += backButton(x + PAD - 4, y + 18) + 12;
@@ -215,7 +215,7 @@ static void drawAbout(void)
         N_("Not affiliated with Nintendo or any maker of instruments."),
     };
     int top = (GFX_HEIGHT - ABOUT_H) / 2 - 20;
-    backdrop(ABOUT_X, top, ABOUT_W, ABOUT_H);
+    uiPanelBackdrop(ABOUT_X, top, ABOUT_W, ABOUT_H);
     int x = ABOUT_X + PAD, y = top + 20;
     uiDrawAppIcon(x, y);  // KaiJam's icon, beside the name and version.
     fontDraw(FONT_BOLD, 34, x + 108, y + 4, "KaiJam", COLOR_TEXT);
@@ -236,6 +236,7 @@ void uiDrawOverlay(const App *app)
     case OVERLAY_MIC: drawMicNotice(app); break;
     case OVERLAY_SETTINGS: drawSettings(app); break;
     case OVERLAY_ABOUT: drawAbout(); break;
+    case OVERLAY_SETUPS: uiDrawSetups(app); break;
     default: break;
     }
 }

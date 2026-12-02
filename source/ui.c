@@ -97,6 +97,9 @@ static const char *overlayHelp(const App *app)
     case OVERLAY_MENU: return T("[A] choose  [B] close  [+] exit");
     case OVERLAY_EXIT: return T("[A] choose  [B] cancel  [+] exit");
     case OVERLAY_MIC: return T("[A] choose  [B] not now");
+    case OVERLAY_SETUPS:
+        return app->setups_cursor == 0 ? T("[^v] choose  [A] save  [B] back")
+                                       : T("[^v] choose  [A] load  [Y] rename  [X] take out  [L][R] move  [B] back");
     case OVERLAY_SETTINGS:
         return app->settings_page == SETTINGS_PAGE_MAIN          ? T("[^v] choose  [>][A] open  [B] close")
                : app->settings_page == SETTINGS_PAGE_DIAGNOSTICS ? T("[^v] choose  [B] back")

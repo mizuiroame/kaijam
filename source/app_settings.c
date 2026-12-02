@@ -39,6 +39,8 @@ void appChooseMenuItem(App *app, int item, uint64_t now_ns)
     case OVERLAY_MENU:
         if (item == MENU_EXIT)
             appAskExit(app);
+        else if (item == MENU_SETUPS)
+            appOpenSetups(app);
         else
             appOpenSettings(app);
         break;
@@ -381,6 +383,7 @@ void appHandleOverlay(App *app, uint64_t pressed, uint64_t now_ns)
     case OVERLAY_EXIT:
     case OVERLAY_MIC: handleMenu(app, pressed, now_ns); break;
     case OVERLAY_SETTINGS: handleSettings(app, pressed, now_ns); break;
+    case OVERLAY_SETUPS: appSetupsButtons(app, pressed, now_ns); break;
     case OVERLAY_ABOUT:
         if (pressed & (HidNpadButton_A | HidNpadButton_B))
             app->overlay = OVERLAY_SETTINGS;

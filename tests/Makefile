@@ -15,8 +15,8 @@ WARN    := -Wall -Wextra -Werror
 BASE    := -DKAIJAM_VERSION=\"test\" -std=gnu11 -g $(WARN) -fwrapv -pthread -I$(SRC) -I../third_party -I.
 OBJDIR  := build
 
-TESTED  := spsc.c meter.c metronome.c practice.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c update.c updaterelease.c
-TESTS   := test_main.c test_metronome.c test_practice.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c test_update.c test_updaterelease.c signals.c
+TESTED  := spsc.c meter.c metronome.c practice.c setups.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c update.c updaterelease.c
+TESTS   := test_main.c test_metronome.c test_practice.c test_setups.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c test_update.c test_updaterelease.c signals.c
 THREADED := test_threads.c
 SHARED  := spsc.c meter.c metronome.c synth.c engine.c playclock.c micring.c pitch.c pluck.c tuner.c
 

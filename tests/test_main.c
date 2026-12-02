@@ -17,6 +17,7 @@ int main(int argc, char **argv)
         testSpsc();
         testMetronome();
         testPractice();
+        testSetups();
         testTapTempo();
         testEngine();
         testBeatLight();

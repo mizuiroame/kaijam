@@ -23,6 +23,7 @@ void appInit(App *app, const char *config_folder, Engine *engine, Tuner *tuner)
     tapReset(&app->tap);
     beatLightReset(&app->light);
     appMetroSync(app);
+    appSetupsLoadList(app);
     appSetView(app, (View)app->config.start_view, 0);
 }
 
@@ -211,6 +212,8 @@ static void tapOverlay(App *app, const HitRegion *r, uint64_t now_ns)
         appChangeSetting(app, r->arg / 2, r->arg % 2 ? 1 : -1, now_ns);
         break;
     case HIT_SETTINGS_BACK: appSettingsBack(app); break;
+    case HIT_SETUP_ROW: appSetupsTapRow(app, r->arg, now_ns); break;
+    case HIT_SETUP_ACTION: appSetupsAction(app, (SetupsAction)r->arg, now_ns); break;
     case HIT_OVERLAY_OUT: appHandleOverlay(app, HidNpadButton_B, now_ns); break;
     default: break;
     }

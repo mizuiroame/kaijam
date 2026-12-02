@@ -44,3 +44,6 @@ void settingsScenes(void);
 
 // preview_practice.c
 void previewPractice(void);
+
+// preview_setups.c
+void previewSetups(void);
