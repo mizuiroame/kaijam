@@ -14,6 +14,10 @@ with nothing else to install.
 |--------------------|-----------------|----------|
 | ![A bar of 7/8](docs/screenshots/signature.png) | ![My tuning](docs/screenshots/my_tuning.png) | ![Settings](docs/screenshots/settings.png) |
 
+| Polyrhythms | Saved setups | A drone chord |
+|-------------|--------------|---------------|
+| ![Polyrhythm 4:3](docs/screenshots/polyrhythm.png) | ![Saved setups](docs/screenshots/setups.png) | ![A major chord](docs/screenshots/drone.png) |
+
 > KaiJam is an independent project. It is not affiliated with, endorsed by or
 > sponsored by Nintendo or any maker of instruments. See the
 > [legal notice](docs/legal.md).
@@ -23,12 +27,16 @@ with nothing else to install.
 - **Metronome** from 20 to 300 beats per minute. Every click starts at its
   exact sample, so the tempo doesn't drift. **Time signatures** of 1 to 16
   beats over 1, 2, 4, 8 or 16 (the tempo counts the note below the line), four
-  degrees of **accent** for each beat, beats split in 2, 3 or 4, and the tempo
-  by **tapping**. The light can wait for a TV or Bluetooth headphones.
+  degrees of **accent** for each beat, beats split in 2, 3 or 4,
+  **polyrhythms** against the bar (3:2, 4:3, 5:4...), and the tempo by
+  **tapping**. The light can wait for a TV or Bluetooth headphones.
+- **Saved setups**: the tempo, the time signature, its accents and the
+  subdivision under a name, up to 24, in the order of a set list (+ menu).
 - **Tones** for every note from C1 to C8, and for the strings of guitars,
   basses, ukulele, violin, viola, cello, mandolin, banjo and **a tuning of your
   own**. A4 from 415 to 466 Hz. *Automatic* gives low notes the harmonics a
-  small speaker needs; *Pure*, *Soft*, *Full* and *Tuning fork* too.
+  small speaker needs; *Pure*, *Soft*, *Full* and *Tuning fork* too. A
+  **drone** of the note alone, with its fifth, or a major or minor chord.
 - **Tuner** for plucked strings (**work in progress**): the note, how many
   cents off it is and which way to turn. It reads the start of each note and
   keeps it on screen. [What it can't hear](#known-limitations)
@@ -38,7 +46,10 @@ with nothing else to install.
   [More](SECURITY.md#the-microphone)
 - **Every sound is made by KaiJam itself**: no recordings.
 - **Practice**: the tempo's marking (*Andante*, *Allegro*...) under it, and
-  while it plays, the bar it's in and the time since you started.
+  while it plays, the bar it's in and the time since you started. A **speed
+  trainer** that raises the tempo every few bars up to the one you choose,
+  **silent bars** to keep the time alone, and a **count-in** bar before the
+  metronome or a tone (Settings > Practice).
 - **Touch and buttons** for every control. In English, Español, Deutsch,
   Français, Italiano, Português, 日本語, 한국어 and 简体中文 (Settings > Display >
   Language).
