@@ -11,6 +11,7 @@
 
 #define CONFIG_BACKGROUND_MAX 128
 #define CONFIG_LANGUAGE_MAX 64
+#define CONFIG_TAG_MAX 32
 #define LIGHT_DELAY_MIN -100  // Milliseconds.
 #define LIGHT_DELAY_MAX 300
 #define LIGHT_DELAY_STEP 10
@@ -69,6 +70,10 @@ typedef struct {
     int tone_note;              // MIDI.
     int tone_sound;             // ToneSound.
     bool mic_asked;             // The Tuner's notice about the microphone was accepted.
+
+    bool update_check;          // Asks GitHub once a day for a newer KaiJam.
+    long long update_checked;   // When it last asked (seconds since 1970), 0 never.
+    char update_tag[CONFIG_TAG_MAX];  // The newer version it found then ("v0.2.0"), or "".
 } Config;
 
 void configDefaults(Config *c);

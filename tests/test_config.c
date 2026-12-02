@@ -30,6 +30,7 @@ static void testRoundTrip(void)
     configLoad(&a, TMP_ROOT "/nowhere");
     configDefaults(&b);
     CHECK(memcmp(&a, &b, sizeof(a)) == 0 && a.bpm == 120 && a.a4 == 440 && !a.mic_asked);
+    CHECK(a.update_check && a.update_checked == 0 && !a.update_tag[0]);  // On, as the other Kai apps.
     a.bpm = 211;
     a.beats = 15;
     a.beat_unit = 16;
@@ -45,15 +46,19 @@ static void testRoundTrip(void)
     a.latency = LATENCY_SAFE;
     strcpy(a.language, "es");
     strcpy(a.background, "sea.png");
+    a.update_check = false;
+    a.update_checked = 1795365403LL;
+    strcpy(a.update_tag, "v0.2.0");
     CHECK(configSave(&a, FOLDER));
     configLoad(&b, FOLDER);
     CHECK(memcmp(&a, &b, sizeof(a)) == 0);
     CHECK(configBufferFrames(a.latency) == 1024 && configBufferFrames(LATENCY_LOW) == 480);
     strcpy(a.background, "../x.png");  // Never out of the folder, nor another setting.
     strcpy(a.language, "e\nbpm=20");
+    strcpy(a.update_tag, "v1\nbpm=20");
     CHECK(configSave(&a, FOLDER));
     configLoad(&b, FOLDER);
-    CHECK(b.background[0] == '\0' && b.language[0] == '\0' && b.bpm == 211);
+    CHECK(b.background[0] == '\0' && b.language[0] == '\0' && b.update_tag[0] == '\0' && b.bpm == 211);
     CHECK(!configSave(&a, "/proc/nowhere/kaijam"));
 }
 
@@ -89,12 +94,13 @@ static void testBadFiles(void)
     configDefaults(&d);
     writeSettings("bpm=99999\na4=-3\nmeter=77\nsubdivision=0\ninstrument=-1\ntone_wave=x\nlight_delay=12345678901234\n"
                   "accent=1000\ncustom=40,45\naccents99=3\naccents3=9\naccents-1=3\nno equals\n=\nlanguage=../../x\n"
-                  "background=a/b.png\nclick_volume=\n");
+                  "background=a/b.png\nclick_volume=\nupdate_tag=../v9.9.9\nupdate_check=0\n");
     configLoad(&c, FOLDER);
     CHECK(c.bpm == METRO_BPM_MAX && c.a4 == TUNING_A4_MIN && c.beats == 4 && c.beat_unit == 4 && c.subdivision == 1);
     CHECK(c.instrument == 0 && c.tone_sound == TONE_AUTO && c.light_delay == LIGHT_DELAY_MAX && c.click_volume == 0);
     CHECK(c.accent == THEME_ACCENT_COUNT - 1 && memcmp(&c.custom, &d.custom, sizeof(c.custom)) == 0);
     CHECK(memcmp(c.accents, d.accents, sizeof(c.accents)) == 0 && !c.language[0] && !c.background[0]);
+    CHECK(!c.update_tag[0] && !c.update_check);
     writeSettings("custom=40,45,999,50,55\nbeats=99\nbeat_unit=5\nbeats0=1\nbeats17=1\nbeats16=31112222222222222222222222222222\n");
     configLoad(&c, FOLDER);
     CHECK(memcmp(&c.custom, &d.custom, sizeof(c.custom)) == 0 && c.accents[16][15] == 2 && c.beats == 16 && c.beat_unit == 4);

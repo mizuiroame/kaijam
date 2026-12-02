@@ -28,6 +28,8 @@ int main(int argc, char **argv)
         testAppRoot();
         testLang();
         testNotice();
+        testUpdate();
+        testUpdateRelease();
     }
     testPitch();
     testPluck();

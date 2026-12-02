@@ -32,6 +32,8 @@ typedef enum {
     SETTING_START,
     // About.
     SETTING_CREDITS,
+    SETTING_UPDATE_CHECK,
+    SETTING_UPDATE_NOW,
     SETTING_OPEN_DIAGNOSTICS,
     // Diagnostics: only shown.
     SETTING_DIAG_GAPS,

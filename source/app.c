@@ -84,9 +84,14 @@ void appUpdate(App *app, uint64_t now_ns)
     while (liveInputNextTap(&tap_ns))
         appMetroTap(app, tap_ns, now_ns);
     MetroPulse pulse;
-    while (engineNextPulse(app->engine, &pulse))
+    while (engineNextPulse(app->engine, &pulse)) {
         beatLightPush(&app->light, &pulse);
+        app->metro_bars += app->metro_on && pulse.beat == 0 && pulse.sub == 0;
+    }
+    if (app->metro_on && !app->metro_started_ns)
+        app->metro_started_ns = now_ns;
     appTunerUpdate(app, now_ns);
+    appUpdatesTick(app, now_ns);
     saveSoon(app, now_ns);
     app->notice_count = noticeVisible(&app->notices, now_ns, app->notice_views);
 }

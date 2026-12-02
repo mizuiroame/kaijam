@@ -1,5 +1,8 @@
 #include "stubs.h"
 
+#include <stdio.h>
+#include <string.h>
+
 #include "audio_out.h"
 #include "liveinput.h"
 
@@ -84,4 +87,52 @@ bool liveInputNextTap(uint64_t *ns)
 int liveInputMostFingers(void)
 {
     return 3;
+}
+
+// The update check: no network on the PC. What it says is set by the preview.
+UpdateStatus g_stub_update;
+
+void updateFetchInit(const char *nro_path)
+{
+    memset(&g_stub_update, 0, sizeof(g_stub_update));
+    g_stub_update.place = updatePlaceOf(nro_path);
+}
+
+static void stubUpdateState(UpdateState state)
+{
+    g_stub_update.state = state;
+    g_stub_update.serial++;
+}
+
+bool updateFetchCheck(void)
+{
+    if (g_stub_update.state == UPDATE_CHECKING || g_stub_update.state == UPDATE_DOWNLOADING)
+        return false;
+    stubUpdateState(UPDATE_CHECKING);
+    return true;
+}
+
+bool updateFetchInstall(void)
+{
+    if (g_stub_update.state != UPDATE_FOUND || g_stub_update.place != UPDATE_PLACE_LOOSE)
+        return false;
+    stubUpdateState(UPDATE_DOWNLOADING);
+    return true;
+}
+
+void updateFetchStatus(UpdateStatus *out)
+{
+    *out = g_stub_update;
+}
+
+void updateFetchExit(void)
+{
+}
+
+void stubUpdateSet(UpdateState state, UpdatePlace place, const char *tag, const char *error)
+{
+    g_stub_update.place = place;
+    snprintf(g_stub_update.tag, sizeof(g_stub_update.tag), "%s", tag ? tag : "");
+    snprintf(g_stub_update.error, sizeof(g_stub_update.error), "%s", error ? error : "");
+    stubUpdateState(state);
 }

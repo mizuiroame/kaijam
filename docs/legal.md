@@ -17,6 +17,9 @@
   recordings or samples.
 - **The microphone.** KaiJam listens only in the Tuner, after asking, and
   doesn't save or send any sound. See [Security](../SECURITY.md#the-microphone).
+- **The network.** KaiJam's only connection is to GitHub, at most once a day,
+  to ask for its latest version (and, if you install it, to download it). It
+  sends nothing about you. See [Security](../SECURITY.md#what-else-kaijam-reads-and-writes).
 - **User responsibility.** Running homebrew (kaiHEN) can put your console at
   risk, can affect its warranty and can go against the manufacturer's terms of
   service. You do it at your own risk.
@@ -29,7 +32,9 @@ This notice is not legal advice.
 
 KaiJam is released under the [MIT License](../LICENSE). The interface it
 shares with KaiPlayer, KaiRadio and KaiVideo comes from them (MIT, by the same
-author). Japanese, Chinese and Korean text is drawn with the console's own
+author), and so does the update check (as in KaiCards, by the same author;
+KaiCards' own license doesn't apply to these parts, which are the author's
+own and given here under MIT). Japanese, Chinese and Korean text is drawn with the console's own
 fonts, which aren't part of KaiJam. Versions and sources are in
 [third_party/VERSIONS.md](../third_party/VERSIONS.md).
 
@@ -37,7 +42,9 @@ fonts, which aren't part of KaiJam. Versions and sources are in
 |------|--------------|---------|
 | [stb](https://github.com/nothings/stb) | Images and fonts | Public domain or MIT |
 | [OunceVK](https://github.com/ouncebrew/ouncevk) (Mesa) | Drawing on the GPU (EGL and OpenGL ES) | [MIT](../third_party/Mesa-MIT.txt) ([Mesa's notes](../third_party/Mesa-license.rst)) |
-| [zlib](https://zlib.net/) | Compression, inside OunceVK | [zlib](../third_party/zlib-LICENSE.txt) |
+| [zlib](https://zlib.net/) | Compression, inside OunceVK and for curl | [zlib](../third_party/zlib-LICENSE.txt) |
+| [curl](https://curl.se/) (libcurl) | The update check's HTTPS request | [curl](../third_party/curl-LICENSE.txt) |
+| [cJSON](https://github.com/DaveGamble/cJSON) | Reading GitHub's answer | [MIT](../third_party/cJSON-LICENSE.txt) |
 | libounce (libnx fork) | Switch 2 system library | ISC ([libounce](../third_party/libounce-ISC.txt), [libnx](../third_party/libnx-ISC.txt)) |
 | Noto Sans | KaiJam's font | [OFL](../third_party/NotoSans-OFL.txt) |
 

@@ -11,7 +11,7 @@ static const struct {
     [SETTING_OPEN_SOUND] = {N_("Sound"), N_("The click, volumes, the delay of the beat's light, and latency.")},
     [SETTING_OPEN_TUNING] = {N_("Tuning"), N_("A4, calibration, names of the notes, and the instrument.")},
     [SETTING_OPEN_DISPLAY] = {N_("Display"), N_("Language, colors, background, clock and the tab KaiJam opens on.")},
-    [SETTING_ABOUT] = {N_("About"), N_("Version, credits and licenses, and diagnostics.")},
+    [SETTING_ABOUT] = {N_("About"), N_("KaiJam's version, updates, credits and licenses, and diagnostics.")},
     [SETTING_CLICK_SOUND] = {N_("Metronome's sound"), N_("All of them are made by KaiJam itself, without recordings.")},
     [SETTING_CLICK_VOLUME] = {N_("Metronome's volume"), N_("Apart from the console's own volume.")},
     [SETTING_TONE_VOLUME] = {N_("Tones' volume"), N_("Apart from the console's own volume.")},
@@ -40,6 +40,10 @@ static const struct {
     [SETTING_START] = {N_("Start in"), N_("The tab KaiJam opens on.")},
     [SETTING_CREDITS] = {N_("Credits and licenses"),
                          N_("Who made KaiJam and what it's built with, and their licenses.")},
+    [SETTING_UPDATE_CHECK] = {N_("Look for new versions"),
+                              N_("Asks GitHub once a day whether there's a newer KaiJam, and says so.")},
+    [SETTING_UPDATE_NOW] = {N_("New version"),
+                            N_("A looks for one now, or installs the one found (checked against GitHub's SHA-256).")},
     [SETTING_OPEN_DIAGNOSTICS] = {N_("Diagnostics"), N_("Numbers about the sound, the touch screen and the microphone.")},
     [SETTING_DIAG_GAPS] = {N_("Cuts in the sound"), N_("Times the sound ran out since KaiJam opened. 0 is right.")},
     [SETTING_DIAG_BUFFER] = {N_("Sound buffers"), N_("How much sound waits to be played.")},
@@ -69,7 +73,8 @@ static const struct {
                                {SETTING_LANGUAGE, SETTING_ACCENT, SETTING_BACKGROUND, SETTING_BLUR, SETTING_CLOCK,
                                 SETTING_START, SETTING_COUNT}},
     [SETTINGS_PAGE_ABOUT] = {N_("About"), SETTING_ABOUT, SETTINGS_PAGE_MAIN,
-                             {SETTING_CREDITS, SETTING_OPEN_DIAGNOSTICS, SETTING_COUNT}},
+                             {SETTING_CREDITS, SETTING_UPDATE_CHECK, SETTING_UPDATE_NOW, SETTING_OPEN_DIAGNOSTICS,
+                              SETTING_COUNT}},
     [SETTINGS_PAGE_DIAGNOSTICS] = {N_("Diagnostics"), SETTING_OPEN_DIAGNOSTICS, SETTINGS_PAGE_ABOUT,
                                    {SETTING_DIAG_GAPS, SETTING_DIAG_BUFFER, SETTING_DIAG_SLOWEST, SETTING_DIAG_FINGERS,
                                     SETTING_DIAG_MIC, SETTING_DIAG_MIC_GAPS, SETTING_COUNT}},
@@ -129,7 +134,7 @@ const char *settingsRowHelp(SettingRow row)
 
 bool settingsRowEditable(SettingRow row)
 {
-    return row >= SETTING_CLICK_SOUND && row <= SETTING_START;
+    return (row >= SETTING_CLICK_SOUND && row <= SETTING_START) || row == SETTING_UPDATE_CHECK;
 }
 
 bool settingsRowShown(SettingRow row)

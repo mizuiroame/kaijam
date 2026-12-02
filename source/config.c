@@ -66,6 +66,7 @@ void configDefaults(Config *c)
     c->beat_unit = METER_UNIT_DEFAULT;
     c->subdivision = 1;
     c->tone_note = 69;
+    c->update_check = true;  // As the other Kai apps: off in Settings > About.
     c->custom = instrumentTuning(INSTRUMENT_GUITAR, NULL);
     for (int i = 1; i <= METER_BEATS_MAX; i++)
         meterAccents(i, c->accents[i]);
@@ -191,6 +192,12 @@ static void applyLine(Config *c, OldConfig *old, char *line)
         c->mic_asked = strcmp(value, "1") == 0;
     else if (strcmp(key, "custom") == 0)
         readCustom(c, value);
+    else if (strcmp(key, "update_check") == 0)
+        c->update_check = strcmp(value, "0") != 0;
+    else if (strcmp(key, "update_checked") == 0)
+        c->update_checked = strtoll(value, NULL, 10);
+    else if (strcmp(key, "update_tag") == 0 && strlen(value) < sizeof(c->update_tag) && !strpbrk(value, "/\\"))
+        strcpy(c->update_tag, value);
     else if (strncmp(key, "beats", 5) == 0 && key[5] >= '0' && key[5] <= '9')
         readAccents(c, atoi(key + 5), value);
     else if (strcmp(key, "language") == 0 && strlen(value) < sizeof(c->language) && !strpbrk(value, "/\\"))
@@ -252,6 +259,9 @@ bool configSave(const Config *c, const char *folder)
     }
     fprintf(f, "clock24=%d\nmic_asked=%d\n", c->clock_24h ? 1 : 0, c->mic_asked ? 1 : 0);
     writeLists(c, f);
+    fprintf(f, "update_check=%d\nupdate_checked=%lld\n", c->update_check ? 1 : 0, c->update_checked);
+    if (c->update_tag[0] && !strpbrk(c->update_tag, "\r\n"))
+        fprintf(f, "update_tag=%s\n", c->update_tag);
     if (c->language[0] && !strpbrk(c->language, "\r\n"))
         fprintf(f, "language=%s\n", c->language);
     // A line break or a slash in the name would make another setting, or leave the folder.

@@ -110,6 +110,8 @@ typedef struct {
     bool live_taps;           // The live input's thread counts the taps.
     BeatLight light;
     float drag_bpm;           // What's left of a beat per minute from a drag.
+    int metro_bars;           // Bars begun since it started (their first pulse rendered).
+    uint64_t metro_started_ns;  // When it started; 0 until the first frame after Start.
 
     // Tones.
     bool tone_on;
@@ -139,6 +141,8 @@ typedef struct {
     uint64_t changed_ns;      // The last change not saved yet; 0 if none.
     SysInfo sys;
     TouchTracker touch;
+    unsigned update_seen;     // The update check's last change shown (updatefetch.h).
+    bool update_manual;       // Asked with A in About: its answer is said, whatever it is.
     Notices notices;
     NoticeView notice_views[NOTICE_STACK + 1];
     int notice_count;
@@ -227,3 +231,14 @@ void appStartLanguages(App *app);
 void appChangeSetting(App *app, int row, int delta, uint64_t now_ns);
 void appActivateSetting(App *app, int row, uint64_t now_ns);
 void appSettingValue(const App *app, int row, char *out, size_t size);
+
+// app_update.c: the daily look for a new version (Settings > About).
+// nro_path: argv[0]. Asks GitHub now if it's on and a day has passed.
+void appStartUpdates(App *app, const char *nro_path);
+// Its download cancelled, its thread joined, the network stopped.
+void appStopUpdates(void);
+// Once per frame: says what it found.
+void appUpdatesTick(App *app, uint64_t now_ns);
+// A on "New version": looks now, or installs what was found.
+void appUpdatesActivate(App *app, uint64_t now_ns);
+void appUpdatesValue(const App *app, char *out, size_t size);

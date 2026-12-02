@@ -34,3 +34,5 @@ void testAppRoot(void);
 void testLang(void);
 void testNotice(void);
 void testTouch(void);
+void testUpdate(void);
+void testUpdateRelease(void);

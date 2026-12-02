@@ -206,6 +206,8 @@ void appChangeSetting(App *app, int row, int delta, uint64_t now_ns)
         changeSound(app, row, delta);
     else if (row <= SETTING_CUSTOM_STRINGS)
         changeTuning(app, row, delta, now_ns);
+    else if (row == SETTING_UPDATE_CHECK)
+        app->config.update_check = !app->config.update_check;
     else
         changeDisplay(app, row, delta, now_ns);
     appChanged(app, now_ns);
@@ -218,6 +220,8 @@ void appActivateSetting(App *app, int row, uint64_t now_ns)
         openPage(app, page);
     else if (row == SETTING_CREDITS)
         app->overlay = OVERLAY_ABOUT;
+    else if (row == SETTING_UPDATE_NOW)
+        appUpdatesActivate(app, now_ns);
     else
         appChangeSetting(app, row, 1, now_ns);
 }
@@ -286,6 +290,8 @@ void appSettingValue(const App *app, int row, char *out, size_t size)
     case SETTING_CLOCK: snprintf(out, size, "%s", c->clock_24h ? T("24-hour (21:47)") : T("12-hour (9:47 PM)")); break;
     case SETTING_START: snprintf(out, size, "%s", T(VIEWS[c->start_view])); break;
     case SETTING_ABOUT: snprintf(out, size, "KaiJam %s", KAIJAM_VERSION); break;
+    case SETTING_UPDATE_CHECK: snprintf(out, size, "%s", c->update_check ? T("On") : T("Off")); break;
+    case SETTING_UPDATE_NOW: appUpdatesValue(app, out, size); break;
     default:
         if (settingsRowShown((SettingRow)row))
             diagnosticValue(app, row, out, size);

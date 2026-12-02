@@ -153,7 +153,10 @@ int main(int argc, char **argv)
     }
     sysinfoInit();
     startApp(&g_app);
+    // The only use of the network: netInit runs only now, on the update check's first need.
+    appStartUpdates(&g_app, argc > 0 ? argv[0] : NULL);
     runLoop(&g_app);
+    appStopUpdates();  // Its download cancelled, its thread joined.
     appExit(&g_app);  // The microphone first.
     liveInputStop();
     audioOutStop();

@@ -15,8 +15,8 @@ WARN    := -Wall -Wextra -Werror
 BASE    := -DKAIJAM_VERSION=\"test\" -std=gnu11 -g $(WARN) -fwrapv -pthread -I$(SRC) -I../third_party -I.
 OBJDIR  := build
 
-TESTED  := spsc.c meter.c metronome.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c
-TESTS   := test_main.c test_metronome.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c signals.c
+TESTED  := spsc.c meter.c metronome.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c update.c updaterelease.c
+TESTS   := test_main.c test_metronome.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c test_update.c test_updaterelease.c signals.c
 THREADED := test_threads.c
 SHARED  := spsc.c meter.c metronome.c synth.c engine.c playclock.c micring.c pitch.c pluck.c tuner.c
 
@@ -24,9 +24,9 @@ SHARED  := spsc.c meter.c metronome.c synth.c engine.c playclock.c micring.c pit
 # is off. In Docker this needs --security-opt seccomp=unconfined.
 NOASLR  := setarch $$(uname -m) -R
 
-accuracy: $(OBJDIR)/image_impl.o
+accuracy: $(OBJDIR)/image_impl.o $(OBJDIR)/cjson.o
 	@mkdir -p $(OBJDIR)
-	$(CC) $(BASE) -O2 $(TESTS) $(addprefix $(SRC)/,$(TESTED)) $(OBJDIR)/image_impl.o -o $(OBJDIR)/accuracy -lm
+	$(CC) $(BASE) -O2 $(TESTS) $(addprefix $(SRC)/,$(TESTED)) $(OBJDIR)/image_impl.o $(OBJDIR)/cjson.o -o $(OBJDIR)/accuracy -lm
 	./$(OBJDIR)/accuracy tuner
 
 weak:
@@ -57,15 +57,19 @@ run: $(OBJDIR)/test_main
 coverage: run
 	cd $(OBJDIR) && gcov -n *.gcda 2>/dev/null | grep -A1 "File '.*source/" | grep -v "^--"
 
-# The image library is built without instrumentation.
+# The image library and cJSON are built without instrumentation.
 $(OBJDIR)/image_impl.o: $(SRC)/image_impl.c
 	@mkdir -p $(OBJDIR)
 	$(CC) -O2 -w -I$(SRC) -I../third_party -c $< -o $@
 
-$(OBJDIR)/test_main: $(OBJDIR)/image_impl.o $(TESTS) check.h signals.h $(addprefix $(SRC)/,$(TESTED)) $(wildcard $(SRC)/*.h) Makefile
+$(OBJDIR)/cjson.o: ../third_party/cJSON.c
+	@mkdir -p $(OBJDIR)
+	$(CC) -O2 -w -I../third_party -c $< -o $@
+
+$(OBJDIR)/test_main: $(OBJDIR)/image_impl.o $(OBJDIR)/cjson.o $(TESTS) check.h signals.h $(addprefix $(SRC)/,$(TESTED)) $(wildcard $(SRC)/*.h) Makefile
 	@mkdir -p $(OBJDIR)
 	cd $(OBJDIR) && rm -f *.gcda *.gcno && $(CC) $(BASE:-I%=-I../%) -O2 $(SAN) --coverage -fprofile-update=single \
-		$(addprefix ../,$(TESTS)) $(addprefix ../$(SRC)/,$(TESTED)) image_impl.o -o test_main $(SAN) --coverage -pthread -lm
+		$(addprefix ../,$(TESTS)) $(addprefix ../$(SRC)/,$(TESTED)) image_impl.o cjson.o -o test_main $(SAN) --coverage -pthread -lm
 
 tsan: $(OBJDIR)/test_threads
 	$(NOASLR) ./$(OBJDIR)/test_threads

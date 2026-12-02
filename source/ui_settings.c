@@ -24,7 +24,7 @@
 #define VALUE_MAX_W 300
 #define ABOUT_X 170
 #define ABOUT_W (GFX_WIDTH - 2 * ABOUT_X)
-#define ABOUT_H 440
+#define ABOUT_H 474
 #define PAD 32
 
 // Dims the view, and makes the space around the panel close it on a tap.
@@ -207,8 +207,9 @@ static void drawAbout(void)
         N_("Metronome, reference tones and a tuner for Switch 2 homebrew (kaiHEN)."),
         "",
         N_("Every sound is made by KaiJam itself: it has no recordings."),
-        N_("Fonts: Noto Sans (SIL OFL 1.1). Also stb, Mesa and libounce."),
+        N_("Fonts: Noto Sans (SIL OFL 1.1). Also stb, cJSON, curl, Mesa and libounce."),
         N_("The Tuner keeps and sends no sound."),
+        N_("Its only use of the network: asking GitHub for the latest version, once a day at most."),
         "",
         N_("KaiJam is open source under the MIT License. Copyright (c) 2026 Mizuiro."),
         N_("Not affiliated with Nintendo or any maker of instruments."),
