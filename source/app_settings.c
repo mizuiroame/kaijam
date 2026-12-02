@@ -10,6 +10,7 @@
 #include "lang.h"
 #include "languages.h"
 #include "liveinput.h"
+#include "practice.h"
 #include "settings.h"
 #include "theme.h"
 
@@ -202,7 +203,10 @@ void appChangeSetting(App *app, int row, int delta, uint64_t now_ns)
 {
     if (!settingsRowEditable((SettingRow)row))
         return;
-    if (row <= SETTING_LATENCY)
+    bool practice = row >= SETTING_PRACTICE_FIRST && row <= SETTING_PRACTICE_LAST;
+    if (practice)
+        practiceChange(&app->config, (SettingRow)row, delta);
+    else if (row <= SETTING_LATENCY)
         changeSound(app, row, delta);
     else if (row <= SETTING_CUSTOM_STRINGS)
         changeTuning(app, row, delta, now_ns);
@@ -210,6 +214,8 @@ void appChangeSetting(App *app, int row, int delta, uint64_t now_ns)
         app->config.update_check = !app->config.update_check;
     else
         changeDisplay(app, row, delta, now_ns);
+    if (practice)
+        appMetroSendPractice(app);
     appChanged(app, now_ns);
 }
 
@@ -293,7 +299,9 @@ void appSettingValue(const App *app, int row, char *out, size_t size)
     case SETTING_UPDATE_CHECK: snprintf(out, size, "%s", c->update_check ? T("On") : T("Off")); break;
     case SETTING_UPDATE_NOW: appUpdatesValue(app, out, size); break;
     default:
-        if (settingsRowShown((SettingRow)row))
+        if (row >= SETTING_PRACTICE_FIRST && row <= SETTING_PRACTICE_LAST)
+            practiceValue(c, (SettingRow)row, out, size);
+        else if (settingsRowShown((SettingRow)row))
             diagnosticValue(app, row, out, size);
         else
             soundValue(c, row, out, size);

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+// Practice on the metronome, as the settings keep it: the speed trainer.
+// The Metronome tab's Practice control turns it on and off; the Settings
+// page Practice changes how it goes. Pure: no engine, no drawing.
+#pragma once
+
+#include <stddef.h>
+
+#include "config.h"
+#include "metronome.h"
+#include "settings.h"
+
+#define PRACTICE_TO_STEP 5     // Up to: beats per minute a press.
+
+typedef enum {
+    PRACTICE_OFF,
+    PRACTICE_TRAINER,
+    PRACTICE_MODES,
+} PracticeMode;
+
+PracticeMode practiceMode(const Config *c);
+// The Practice control: the next mode, or the one before, around.
+void practiceStepMode(Config *c, int delta);
+const char *practiceModeName(int mode);
+// What the metronome gets: the trainer's to is 0 when it's off.
+MetroPractice practiceOf(const Config *c);
+// A row of the Practice page, left (-1) or right (1).
+void practiceChange(Config *c, SettingRow row, int delta);
+// The row's value as shown; "" for a row that isn't the page's.
+void practiceValue(const Config *c, SettingRow row, char *out, size_t size);

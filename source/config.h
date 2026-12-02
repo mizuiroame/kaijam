@@ -16,6 +16,8 @@
 #define LIGHT_DELAY_MAX 300
 #define LIGHT_DELAY_STEP 10
 #define VOLUME_STEP 5
+#define PRACTICE_STEP_MAX 20   // The speed trainer's step, in beats per minute,
+#define PRACTICE_EVERY_MAX 16  // and the bars between steps.
 
 typedef enum {
     LATENCY_LOW,   // 3 buffers of 10 ms.
@@ -66,6 +68,10 @@ typedef struct {
     int subdivision;            // 1 to METRO_SUBDIVISION_MAX.
     // Each number of beats' accents (1 to METER_BEATS_MAX), as they were left.
     uint8_t accents[METER_BEATS_MAX + 1][METER_BEATS_MAX];
+
+    // Practice (practice.h): the speed trainer.
+    int trainer_on;             // 0 or 1.
+    int trainer_to, trainer_step, trainer_every;  // Beats per minute, beats per minute, bars.
 
     int tone_note;              // MIDI.
     int tone_sound;             // ToneSound.

@@ -674,3 +674,42 @@ Work in progress
 
 Worked: %d s
 已运行：%d 秒
+
+Practice
+练习
+
+Speed trainer
+速度训练
+
+Speed trainer: up to %d bpm
+速度训练：最高 %d bpm
+
+Up to
+目标
+
+Step
+步长
+
+How often
+间隔
+
+Every bar
+每小节
+
+Every %d bars
+每 %d 小节
+
+The speed trainer: the tempo goes up by itself as you play.
+速度训练：演奏时速度会自动提高。
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+从设定的速度开始，每隔几小节提高一步。在节拍器标签页中也可开启。
+
+The tempo it stops at. Lower than the start: it slows down instead.
+停止时的速度。低于起始速度时则逐渐减慢。
+
+Beats per minute added each time.
+每次增加的每分钟拍数。
+
+Bars at each tempo before the next step.
+每个速度演奏的小节数，然后进入下一步。

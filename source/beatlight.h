@@ -21,6 +21,8 @@ typedef struct {
     int beat, sub;
     uint8_t accent;
     uint32_t age;  // Samples since it lit.
+    int bpm;       // The tempo it was played at (the speed trainer changes it).
+    int32_t bar_number;
 } BeatShown;
 
 void beatLightReset(BeatLight *b);

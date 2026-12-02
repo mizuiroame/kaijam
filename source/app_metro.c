@@ -5,6 +5,7 @@
 
 #include "app.h"
 #include "buttons.h"
+#include "practice.h"
 
 #define DRAG_PIXELS 4.0f  // For each beat per minute.
 #define STEP_BIG 10
@@ -24,6 +25,11 @@ static void sendBar(App *app)
     send(app, command);
 }
 
+void appMetroSendPractice(App *app)
+{
+    send(app, (EngineCommand){.type = ENGINE_METRO_PRACTICE, .practice = practiceOf(&app->config)});
+}
+
 void appMetroSync(App *app)
 {
     const Config *c = &app->config;
@@ -32,6 +38,7 @@ void appMetroSync(App *app)
     send(app, (EngineCommand){.type = ENGINE_CLICK_VOLUME, .value = (float)c->click_volume / 100.0f});
     send(app, (EngineCommand){.type = ENGINE_TONE_VOLUME, .value = (float)c->tone_volume / 100.0f});
     sendBar(app);
+    appMetroSendPractice(app);
 }
 
 void appMetroToggle(App *app)
@@ -40,8 +47,10 @@ void appMetroToggle(App *app)
     beatLightReset(&app->light);
     app->metro_bars = 0;  // The practice counter starts again.
     app->metro_started_ns = 0;
-    if (app->metro_on)
+    if (app->metro_on) {
         sendBar(app);
+        appMetroSendPractice(app);
+    }
     send(app, (EngineCommand){.type = app->metro_on ? ENGINE_METRO_START : ENGINE_METRO_STOP});
 }
 
@@ -109,6 +118,13 @@ void appMetroAccent(App *app, int beat, uint64_t now_ns)
     appChanged(app, now_ns);
 }
 
+void appMetroPractice(App *app, int delta, uint64_t now_ns)
+{
+    practiceStepMode(&app->config, delta);
+    appMetroSendPractice(app);
+    appChanged(app, now_ns);
+}
+
 void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns)
 {
     int bpm = tapAdd(&app->tap, tap_ns);
@@ -143,6 +159,7 @@ static void change(App *app, int delta, uint64_t now_ns)
     case METRO_DENOMINATOR: appMetroUnit(app, delta, now_ns); break;
     case METRO_USUAL: appMetroPreset(app, delta, now_ns); break;
     case METRO_SUBDIVISION: appMetroSubdivision(app, delta, now_ns); break;
+    case METRO_PRACTICE: appMetroPractice(app, delta, now_ns); break;
     default: appMetroSetBpm(app, app->config.bpm + delta, now_ns); break;
     }
 }

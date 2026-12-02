@@ -3,8 +3,10 @@
 // signature, written as one, and what goes with it. The ring is on the
 // control that left and right change; up and down move it.
 #include <stdio.h>
+#include <string.h>
 
 #include "lang.h"
+#include "practice.h"
 #include "ui.h"
 #include "ui_buttons.h"
 #include "ui_common.h"
@@ -54,16 +56,26 @@ static const char *unitPerMinute(int unit)
     }
 }
 
-static void drawTempo(const App *app)
+// The tempo set; while the speed trainer plays, the one heard.
+static int tempoShown(const App *app, uint64_t now_ns)
+{
+    BeatShown shown;
+    if (app->config.trainer_on && appMetroBeat(app, now_ns, &shown) && shown.bpm > 0)
+        return shown.bpm;
+    return app->config.bpm;
+}
+
+static void drawTempo(const App *app, uint64_t now_ns)
 {
     char text[16];
-    snprintf(text, sizeof(text), "%d", app->config.bpm);
+    int bpm = tempoShown(app, now_ns);
+    snprintf(text, sizeof(text), "%d", bpm);
     if (app->metro_focus == METRO_TEMPO)
         uiFocusRing(TEMPO_X - TEMPO_RING_W / 2, TEMPO_RING_Y, TEMPO_RING_W, TEMPO_RING_H, 24);
     uiHitAdd(TEMPO_X - TEMPO_HIT_W / 2, TEMPO_RING_Y, TEMPO_HIT_W, TEMPO_RING_H, HIT_BPM, 0);  // Under its buttons.
     fontDrawCentered(FONT_BOLD, TEMPO_PX, TEMPO_X, TEMPO_CY, text, COLOR_TEXT);
     char under[128];  // "quarter notes per minute · Allegro"
-    snprintf(under, sizeof(under), "%s  ·  %s", unitPerMinute(app->config.beat_unit), metroTempoName(app->config.bpm));
+    snprintf(under, sizeof(under), "%s  ·  %s", unitPerMinute(app->config.beat_unit), metroTempoName(bpm));
     fontDrawCentered(FONT_REGULAR, 22, TEMPO_X, TEMPO_CY + 92, under, COLOR_DIM);
     uiRoundButton(TEMPO_X - 212, TEMPO_CY, 36, "<", HIT_BPM_STEP, -1);
     uiRoundButton(TEMPO_X + 212, TEMPO_CY, 36, ">", HIT_BPM_STEP, 1);
@@ -152,23 +164,33 @@ static void drawSteppers(const App *app)
               meterPresetOf(meter) >= 0 ? text : T("Other"), HIT_BAR_PRESET, 1);
     uiStepper(app->metro_focus == METRO_SUBDIVISION, SIDE_X, STEPPERS_Y + STEPPER_H + 14, SIDE_W, "", T("Subdivision"),
               subdivisionName(app->config.subdivision), HIT_SUBDIVISION, 1);
+    uiStepper(app->metro_focus == METRO_PRACTICE, SIDE_X, STEPPERS_Y + 2 * (STEPPER_H + 14), SIDE_W, "", T("Practice"),
+              practiceModeName(practiceMode(&app->config)), HIT_PRACTICE, 1);
 }
 
-// While it plays: the bar it's in and the time since Start, for practice.
+// While it plays: the bar it's in and the time since Start, for practice;
+// and where the speed trainer goes, if it's on.
 static void drawPractice(const App *app, uint64_t now_ns)
 {
-    if (!app->metro_on || !app->metro_started_ns || app->metro_bars < 1)
-        return;
-    unsigned seconds = (unsigned)((now_ns - app->metro_started_ns) / 1000000000ull);
-    char text[96];
-    snprintf(text, sizeof(text), T("Bar %d  ·  %u:%02u"), app->metro_bars, seconds / 60, seconds % 60);
-    uiCenteredClipped(FONT_REGULAR, 20, TEMPO_X, PRACTICE_Y, BEATS_W, text, COLOR_DIM);
+    char text[192] = "", trainer[96] = "";
+    if (app->config.trainer_on)
+        snprintf(trainer, sizeof(trainer), T("Speed trainer: up to %d bpm"), app->config.trainer_to);
+    if (app->metro_on && app->metro_started_ns && app->metro_bars >= 1) {
+        unsigned seconds = (unsigned)((now_ns - app->metro_started_ns) / 1000000000ull);
+        snprintf(text, sizeof(text), T("Bar %d  ·  %u:%02u"), app->metro_bars, seconds / 60, seconds % 60);
+    }
+    if (trainer[0]) {
+        size_t used = strlen(text);
+        snprintf(text + used, sizeof(text) - used, "%s%s", used ? "  ·  " : "", trainer);
+    }
+    if (text[0])
+        uiCenteredClipped(FONT_REGULAR, 20, TEMPO_X, PRACTICE_Y, BEATS_W, text, COLOR_DIM);
 }
 
 void uiDrawMetronome(const App *app, uint64_t now_ns)
 {
     drawPractice(app, now_ns);
-    drawTempo(app);
+    drawTempo(app, now_ns);
     drawBeats(app, now_ns);
     drawSignature(app);
     drawSteppers(app);

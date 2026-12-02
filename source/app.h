@@ -62,6 +62,7 @@ typedef enum {
     METRO_DENOMINATOR,
     METRO_USUAL,        // The usual time signatures.
     METRO_SUBDIVISION,
+    METRO_PRACTICE,     // The speed trainer (practice.h).
     METRO_CONTROLS,
 } MetroControl;
 
@@ -177,6 +178,10 @@ void appMetroUnit(App *app, int delta, uint64_t now_ns);
 void appMetroPreset(App *app, int delta, uint64_t now_ns);
 void appMetroSubdivision(App *app, int delta, uint64_t now_ns);
 void appMetroAccent(App *app, int beat, uint64_t now_ns);
+// The Practice control's next mode, or the one before.
+void appMetroPractice(App *app, int delta, uint64_t now_ns);
+// The practice settings changed: to the engine, from its next bar.
+void appMetroSendPractice(App *app);
 void appMetroTap(App *app, uint64_t tap_ns, uint64_t now_ns);
 void appMetroButtons(App *app, uint64_t pressed, uint64_t now_ns);
 // The finger moved the tempo by dx pixels (right: faster).

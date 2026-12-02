@@ -19,6 +19,7 @@ typedef enum {
     HIT_BAR_UNIT,      // the one under it,
     HIT_BAR_PRESET,    // or the next of the usual bars.
     HIT_SUBDIVISION,   // arg: -1 or 1.
+    HIT_PRACTICE,      // arg: -1 or 1: the speed trainer on or off.
     HIT_METRO_PLAY,
     HIT_TAP_TEMPO,
     // Tones.

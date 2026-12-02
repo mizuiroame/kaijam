@@ -5,6 +5,10 @@
 // most half a sample off, and no drift. A new tempo takes over at the next
 // pulse (the anchor moves there); a new subdivision or bar, at the next beat.
 // Only the sound thread uses a running one.
+//
+// Practice: the speed trainer moves the tempo set by a step every so many
+// bars, up (or down) to another; each bar's tempo takes over at its first
+// pulse, which becomes the anchor, so it stays exact to the sample.
 #pragma once
 
 #include <stdbool.h>
@@ -24,6 +28,7 @@ typedef struct {
     uint8_t accent;   // Accent of the beat (METER_*); a subdivision has its beat's.
     uint8_t beats, subdivision;  // The bar's and the beat's, as it was played.
     uint16_t bpm;
+    int32_t bar_number;  // Since Start, from 0.
 } MetroPulse;
 
 typedef struct {
@@ -33,12 +38,21 @@ typedef struct {
 } MetroBar;
 
 typedef struct {
+    int to;      // Speed trainer: the tempo it goes to; 0 is off.
+    int step;    // Beats per minute each time,
+    int every;   // every so many bars.
+} MetroPractice;
+
+typedef struct {
     bool running;
     int bpm;              // In use; bpm_next takes over at the next pulse.
-    int bpm_next;
+    int bpm_next;         // The one set: the trainer's start.
     MetroBar bar, bar_next;  // bar_next takes over at the next beat.
     uint64_t anchor, n;   // The next pulse is n after the anchor.
     int beat, sub;        // The next pulse's.
+    MetroPractice practice, practice_next;  // practice_next takes over at the next bar.
+    int32_t bar_number;   // The bar of the pulse before; bars_begun counts them.
+    int32_t bars_begun;
 } Metronome;
 
 int metroClampBpm(int bpm);
@@ -51,9 +65,13 @@ uint64_t metroPulseFrame(uint64_t anchor, uint64_t n, int bpm, int subdivision);
 // Samples from a pulse to the next one, rounded.
 uint32_t metroInterval(int bpm, int subdivision);
 
+// The tempo bar_number has with the trainer, from start: within what there is.
+int metroTrainerBpm(int start, const MetroPractice *p, int32_t bar_number);
+
 void metroInit(Metronome *m);
 void metroSetBpm(Metronome *m, int bpm);
 void metroSetBar(Metronome *m, const MetroBar *bar);
+void metroSetPractice(Metronome *m, const MetroPractice *practice);
 // The first pulse is at frame.
 void metroStart(Metronome *m, uint64_t frame);
 void metroStop(Metronome *m);

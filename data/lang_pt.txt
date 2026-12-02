@@ -674,3 +674,42 @@ Em desenvolvimento
 
 Worked: %d s
 Funcionou: %d s
+
+Practice
+Prática
+
+Speed trainer
+Tempo crescente
+
+Speed trainer: up to %d bpm
+Tempo crescente: até %d bpm
+
+Up to
+Até
+
+Step
+Passo
+
+How often
+Com que frequência
+
+Every bar
+Cada compasso
+
+Every %d bars
+A cada %d compassos
+
+The speed trainer: the tempo goes up by itself as you play.
+Tempo crescente: o andamento sobe sozinho enquanto você toca.
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+Começa no andamento escolhido e sobe um passo a cada poucos compassos. Também na aba Metrônomo.
+
+The tempo it stops at. Lower than the start: it slows down instead.
+O andamento em que ele para. Abaixo do inicial: ele desacelera.
+
+Beats per minute added each time.
+Batidas por minuto somadas a cada vez.
+
+Bars at each tempo before the next step.
+Compassos em cada andamento antes do próximo passo.

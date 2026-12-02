@@ -42,6 +42,10 @@ static const IntKey INTS[] = {
     {"beats", offsetof(Config, beats), 1, METER_BEATS_MAX},
     {"beat_unit", offsetof(Config, beat_unit), 1, 16},
     {"subdivision", offsetof(Config, subdivision), 1, METRO_SUBDIVISION_MAX},
+    {"trainer_on", offsetof(Config, trainer_on), 0, 1},
+    {"trainer_to", offsetof(Config, trainer_to), METRO_BPM_MIN, METRO_BPM_MAX},
+    {"trainer_step", offsetof(Config, trainer_step), 1, PRACTICE_STEP_MAX},
+    {"trainer_every", offsetof(Config, trainer_every), 1, PRACTICE_EVERY_MAX},
     {"tone_note", offsetof(Config, tone_note), TUNING_NOTE_MIN, TUNING_NOTE_MAX},
     {"tone_sound", offsetof(Config, tone_sound), 0, TONE_SOUND_COUNT - 1},
 };
@@ -65,6 +69,9 @@ void configDefaults(Config *c)
     c->beats = METER_BEATS_DEFAULT;
     c->beat_unit = METER_UNIT_DEFAULT;
     c->subdivision = 1;
+    c->trainer_to = 160;
+    c->trainer_step = 5;
+    c->trainer_every = 4;
     c->tone_note = 69;
     c->update_check = true;  // As the other Kai apps: off in Settings > About.
     c->custom = instrumentTuning(INSTRUMENT_GUITAR, NULL);

@@ -674,3 +674,42 @@ In Arbeit
 
 Worked: %d s
 Funktionierte: %d s
+
+Practice
+Üben
+
+Speed trainer
+Tempotrainer
+
+Speed trainer: up to %d bpm
+Tempotrainer: bis %d bpm
+
+Up to
+Bis
+
+Step
+Schritt
+
+How often
+Wie oft
+
+Every bar
+Jeden Takt
+
+Every %d bars
+Alle %d Takte
+
+The speed trainer: the tempo goes up by itself as you play.
+Der Tempotrainer: Das Tempo steigt beim Spielen von selbst.
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+Beginnt beim eingestellten Tempo und steigt alle paar Takte um einen Schritt. Auch im Tab Metronom.
+
+The tempo it stops at. Lower than the start: it slows down instead.
+Das Tempo, bei dem er stoppt. Niedriger als der Start: Er wird stattdessen langsamer.
+
+Beats per minute added each time.
+Schläge pro Minute, die jedes Mal dazukommen.
+
+Bars at each tempo before the next step.
+Takte in jedem Tempo vor dem nächsten Schritt.

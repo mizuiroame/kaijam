@@ -120,6 +120,7 @@ static void obey(Engine *e, const EngineCommand *c)
     case ENGINE_METRO_STOP: metroStop(&e->metronome); break;
     case ENGINE_METRO_BPM: metroSetBpm(&e->metronome, c->id); break;
     case ENGINE_METRO_BAR: metroSetBar(&e->metronome, &c->bar); break;
+    case ENGINE_METRO_PRACTICE: metroSetPractice(&e->metronome, &c->practice); break;
     case ENGINE_METRO_CLICK: e->click_kind = c->kind; break;
     case ENGINE_CLICK_VOLUME: e->click_gain = unit(c->value); break;
     case ENGINE_TONE_VOLUME: e->tone_gain = unit(c->value); break;

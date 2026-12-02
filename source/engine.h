@@ -32,6 +32,7 @@ typedef enum {
     ENGINE_METRO_STOP,
     ENGINE_METRO_BPM,     // id: the tempo.
     ENGINE_METRO_BAR,     // bar.
+    ENGINE_METRO_PRACTICE,  // practice: from the next bar.
     ENGINE_METRO_CLICK,   // kind: the metronome's sound.
     ENGINE_CLICK_VOLUME,  // value: 0 to 1.
     ENGINE_TONE_VOLUME,   // value: 0 to 1.
@@ -45,6 +46,7 @@ typedef struct {
     int accent;  // METER_*.
     float value;
     MetroBar bar;
+    MetroPractice practice;
 } EngineCommand;
 
 typedef struct {

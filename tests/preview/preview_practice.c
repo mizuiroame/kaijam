@@ -1,0 +1,76 @@
+// The preview's practice: the Metronome tab's Practice control and the
+// Settings page Practice, each by button and by touch, and the speed trainer
+// heard climbing while it plays.
+#include <stdio.h>
+#include <string.h>
+
+#include "buttons.h"
+#include "practice.h"
+#include "preview.h"
+#include "stubs.h"
+
+// The tempo the beat light has now: the one heard.
+static int heardBpm(void)
+{
+    g_stub_clock.frame = atomic_load(&g_engine.frame) - 480 * 3;
+    g_stub_clock.tick_ns = g_now;
+    BeatShown shown;
+    return appMetroBeat(&g_app, g_now, &shown) ? shown.bpm : 0;
+}
+
+static void trainerFlow(void)
+{
+    appSetView(&g_app, VIEW_METRONOME, g_now);
+    g_app.metro_focus = METRO_TEMPO;
+    arrows("the Practice control", HIT_PRACTICE);
+    expect(g_app.metro_focus == METRO_PRACTICE, "a tap puts the ring on Practice");
+    press(HidNpadButton_Right);
+    expect(practiceMode(&g_app.config) == PRACTICE_TRAINER, "right turns the speed trainer on");
+    g_app.config.bpm = 120;
+    g_app.config.beats = 4;
+    g_app.config.beat_unit = 4;
+    g_app.config.subdivision = 1;
+    g_app.config.trainer_to = 130;
+    g_app.config.trainer_step = 5;
+    g_app.config.trainer_every = 1;
+    appMetroSync(&g_app);
+    render("metronome_trainer_set");
+    press(HidNpadButton_A);
+    expect(g_app.metro_on, "A starts it");
+    frames(100);  // 1 s of sound: the first bar, at 120.
+    expect(heardBpm() == 120, "the first bar is at the tempo set");
+    frames(200);  // 3 s: the second bar is at 125.
+    expect(heardBpm() == 125, "the second bar is a step up");
+    frames(400);  // 7 s: at 130, and it stays there.
+    expect(heardBpm() == 130 && g_app.config.bpm == 120, "it stops at Up to, and the tempo set stays");
+    render("metronome_trainer_playing");
+    press(HidNpadButton_A);
+    expect(!g_app.metro_on, "A stops it");
+    press(HidNpadButton_Left);
+    expect(practiceMode(&g_app.config) == PRACTICE_OFF, "left turns it off");
+    g_app.metro_focus = METRO_TEMPO;
+}
+
+static void settingsFlow(void)
+{
+    press(HidNpadButton_Plus);
+    press(HidNpadButton_A);
+    expect(g_app.overlay == OVERLAY_SETTINGS, "Settings opens");
+    settingsPage(SETTING_OPEN_PRACTICE, SETTINGS_PAGE_PRACTICE, "settings_practice");
+    g_app.settings_cursor = SETTING_TRAINER;
+    press(HidNpadButton_A);
+    expect(g_app.config.trainer_on, "A on Speed trainer turns it on");
+    render("settings_practice_on");
+    press(HidNpadButton_A);
+    expect(!g_app.config.trainer_on, "and off");
+    press(HidNpadButton_B);
+    expect(g_app.settings_page == SETTINGS_PAGE_MAIN && g_app.settings_cursor == SETTING_OPEN_PRACTICE, "B goes back");
+    press(HidNpadButton_Plus);
+    expect(g_app.overlay == OVERLAY_NONE, "+ closes Settings");
+}
+
+void previewPractice(void)
+{
+    trainerFlow();
+    settingsFlow();
+}

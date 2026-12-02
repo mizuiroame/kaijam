@@ -9,6 +9,7 @@ static const struct {
     const char *label, *help;
 } ROWS[SETTING_COUNT] = {
     [SETTING_OPEN_SOUND] = {N_("Sound"), N_("The click, volumes, the delay of the beat's light, and latency.")},
+    [SETTING_OPEN_PRACTICE] = {N_("Practice"), N_("The speed trainer: the tempo goes up by itself as you play.")},
     [SETTING_OPEN_TUNING] = {N_("Tuning"), N_("A4, calibration, names of the notes, and the instrument.")},
     [SETTING_OPEN_DISPLAY] = {N_("Display"), N_("Language, colors, background, clock and the tab KaiJam opens on.")},
     [SETTING_ABOUT] = {N_("About"), N_("KaiJam's version, updates, credits and licenses, and diagnostics.")},
@@ -38,6 +39,11 @@ static const struct {
     [SETTING_BLUR] = {N_("Background blur"), N_("How soft the background image is.")},
     [SETTING_CLOCK] = {N_("Clock"), N_("The clock at the top right.")},
     [SETTING_START] = {N_("Start in"), N_("The tab KaiJam opens on.")},
+    [SETTING_TRAINER] = {N_("Speed trainer"),
+                         N_("Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.")},
+    [SETTING_TRAINER_TO] = {N_("Up to"), N_("The tempo it stops at. Lower than the start: it slows down instead.")},
+    [SETTING_TRAINER_STEP] = {N_("Step"), N_("Beats per minute added each time.")},
+    [SETTING_TRAINER_EVERY] = {N_("How often"), N_("Bars at each tempo before the next step.")},
     [SETTING_CREDITS] = {N_("Credits and licenses"),
                          N_("Who made KaiJam and what it's built with, and their licenses.")},
     [SETTING_UPDATE_CHECK] = {N_("Look for new versions"),
@@ -62,10 +68,13 @@ static const struct {
     SettingRow rows[SETTINGS_PAGE_MAX_ROWS];
 } PAGES[SETTINGS_PAGE_COUNT] = {
     [SETTINGS_PAGE_MAIN] = {N_("Settings"), SETTING_COUNT, SETTINGS_PAGE_MAIN,
-                            {SETTING_OPEN_SOUND, SETTING_OPEN_TUNING, SETTING_OPEN_DISPLAY, SETTING_ABOUT, SETTING_COUNT}},
+                            {SETTING_OPEN_SOUND, SETTING_OPEN_PRACTICE, SETTING_OPEN_TUNING, SETTING_OPEN_DISPLAY, SETTING_ABOUT, SETTING_COUNT}},
     [SETTINGS_PAGE_SOUND] = {N_("Sound"), SETTING_OPEN_SOUND, SETTINGS_PAGE_MAIN,
                              {SETTING_CLICK_SOUND, SETTING_CLICK_VOLUME, SETTING_TONE_VOLUME, SETTING_LIGHT_DELAY,
                               SETTING_LATENCY, SETTING_COUNT}},
+    [SETTINGS_PAGE_PRACTICE] = {N_("Practice"), SETTING_OPEN_PRACTICE, SETTINGS_PAGE_MAIN,
+                                {SETTING_TRAINER, SETTING_TRAINER_TO, SETTING_TRAINER_STEP, SETTING_TRAINER_EVERY,
+                                 SETTING_COUNT}},
     [SETTINGS_PAGE_TUNING] = {N_("Tuning"), SETTING_OPEN_TUNING, SETTINGS_PAGE_MAIN,
                               {SETTING_A4, SETTING_CALIBRATION, SETTING_NOTE_NAMES, SETTING_INSTRUMENT,
                                SETTING_CUSTOM_STRINGS, SETTING_COUNT}},
@@ -134,7 +143,7 @@ const char *settingsRowHelp(SettingRow row)
 
 bool settingsRowEditable(SettingRow row)
 {
-    return (row >= SETTING_CLICK_SOUND && row <= SETTING_START) || row == SETTING_UPDATE_CHECK;
+    return (row >= SETTING_CLICK_SOUND && row <= SETTING_PRACTICE_LAST) || row == SETTING_UPDATE_CHECK;
 }
 
 bool settingsRowShown(SettingRow row)

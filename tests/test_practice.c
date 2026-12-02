@@ -1,0 +1,205 @@
+// Practice on the metronome's timeline: the speed trainer (the tempo climbs
+// by steps at the start of a bar), over hours, as the clicks' own hours.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "check.h"
+#include "config.h"
+#include "metronome.h"
+#include "practice.h"
+#include "settings.h"
+
+#define SPM (60ull * METRO_RATE)
+#define HOUR_FRAMES (3600ull * METRO_RATE)
+
+static void testTrainerBpm(void)
+{
+    MetroPractice p = {.to = 100, .step = 5, .every = 2};
+    CHECK(metroTrainerBpm(80, &p, 0) == 80 && metroTrainerBpm(80, &p, 1) == 80);
+    CHECK(metroTrainerBpm(80, &p, 2) == 85 && metroTrainerBpm(80, &p, 7) == 95);
+    CHECK(metroTrainerBpm(80, &p, 8) == 100 && metroTrainerBpm(80, &p, 9999999) == 100);  // Stays at the end.
+    p.to = 60;  // Below the start: it slows down.
+    CHECK(metroTrainerBpm(80, &p, 2) == 75 && metroTrainerBpm(80, &p, 100) == 60);
+    p.to = 0;  // Off.
+    CHECK(metroTrainerBpm(80, &p, 100) == 80);
+    p = (MetroPractice){.to = 300, .step = 0, .every = 0};  // Nonsense: still within what there is.
+    CHECK(metroTrainerBpm(80, &p, 100) >= METRO_BPM_MIN && metroTrainerBpm(80, &p, 100) <= METRO_BPM_MAX);
+    p = (MetroPractice){.to = 9999, .step = 50, .every = 1};
+    CHECK(metroTrainerBpm(80, &p, 1000) == METRO_BPM_MAX);
+    CHECK(metroTrainerBpm(80, &p, -1) == 80);  // Before bar 1 (a count-in): the start.
+}
+
+// What the timeline should be, worked out apart: the tempo of each bar from
+// the trainer, the anchor moved to the pulse where the tempo changes.
+typedef struct {
+    uint64_t anchor, n;
+    int bpm;
+} Model;
+
+static uint64_t modelNext(Model *mo, int bpm, int sub)
+{
+    if (bpm != mo->bpm) {
+        mo->anchor = metroPulseFrame(mo->anchor, mo->n, mo->bpm, sub);
+        mo->n = 0;
+        mo->bpm = bpm;
+    }
+    return metroPulseFrame(mo->anchor, mo->n++, bpm, sub);
+}
+
+// An hour with the trainer on, in buffers of size (0: random). Pulses off the
+// model, out of order, with the wrong bar or beat, or whose interval is over a
+// sample from its tempo's.
+static long trainerHourErrors(int start_bpm, MetroPractice practice, int beats, int sub, int size)
+{
+    Metronome m;
+    metroInit(&m);
+    MetroBar bar = {.beats = beats, .subdivision = sub, .accents = {3}};
+    metroSetBar(&m, &bar);
+    metroSetBpm(&m, start_bpm);
+    metroSetPractice(&m, &practice);
+    uint64_t t0 = (uint64_t)(rand() % 100000);
+    metroStart(&m, t0);
+    Model mo = {.anchor = t0, .bpm = start_bpm};
+    long errors = 0, n = 0;
+    uint64_t last = 0;
+    int last_bpm = start_bpm;
+    for (uint64_t at = t0; at < t0 + HOUR_FRAMES;) {
+        uint64_t until = at + (uint64_t)(size ? size : 1 + rand() % 2000);
+        MetroPulse p;
+        while (metroNext(&m, until, &p)) {
+            long bar_number = n / (beats * sub);
+            int bpm = metroTrainerBpm(start_bpm, &practice, bar_number);
+            uint64_t want = modelNext(&mo, bpm, sub);
+            // From the pulse before, at that one's tempo: less than a sample from the exact interval.
+            int64_t den = (int64_t)last_bpm * sub;
+            bool interval_ok = n == 0 || llabs((int64_t)(p.frame - last) * den - (int64_t)SPM) < den;
+            if (p.frame != want || p.frame < at || p.frame >= until || p.bpm != bpm || p.bar_number != bar_number ||
+                p.beat != n / sub % beats || p.sub != n % sub || !interval_ok)
+                errors++;
+            last = p.frame;
+            last_bpm = bpm;
+            n++;
+        }
+        at = until;
+    }
+    return errors;
+}
+
+static void testTrainerHours(void)
+{
+    static const int SIZES[] = {480, 512, 1024, 0};
+    long errors = 0;
+    int runs = 0;
+    for (int i = 0; i < 48; i++, runs++) {
+        int start = METRO_BPM_MIN + rand() % (METRO_BPM_MAX - METRO_BPM_MIN + 1);
+        MetroPractice p = {.to = METRO_BPM_MIN + rand() % (METRO_BPM_MAX - METRO_BPM_MIN + 1),
+                           .step = 1 + rand() % 10, .every = 1 + rand() % 8};
+        errors += trainerHourErrors(start, p, 1 + rand() % METER_BEATS_MAX, 1 + i % METRO_SUBDIVISION_MAX, SIZES[i % 4]);
+    }
+    // The longest climb there is: one bpm every bar of one beat, from 20 to 300, and back down.
+    errors += trainerHourErrors(METRO_BPM_MIN, (MetroPractice){.to = METRO_BPM_MAX, .step = 1, .every = 1}, 1, 4, 0);
+    errors += trainerHourErrors(METRO_BPM_MAX, (MetroPractice){.to = METRO_BPM_MIN, .step = 1, .every = 1}, 1, 3, 0);
+    runs += 2;
+    printf("speed trainer: %d hours simulated (random tempos, steps, bars, buffers), %ld pulses wrong\n", runs, errors);
+    CHECK(errors == 0);
+}
+
+// Turned on, changed or off while it plays: from the next bar.
+static void testTrainerChanges(void)
+{
+    Metronome m;
+    MetroPulse p;
+    metroInit(&m);
+    MetroBar bar = {.beats = 2, .subdivision = 1, .accents = {3, 1}};
+    metroSetBar(&m, &bar);
+    metroSetBpm(&m, 60);
+    metroStart(&m, 0);
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 0 && p.bar_number == 0 && p.bpm == 60);
+    MetroPractice practice = {.to = 120, .step = 60, .every = 1};
+    metroSetPractice(&m, &practice);  // In bar 0: its second beat is still at 60.
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 48000 && p.bpm == 60 && p.bar_number == 0);
+    // Bar 1 is one step up from the start (60 + 60), at the bar's first beat.
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 96000 && p.bpm == 120 && p.bar_number == 1 && p.beat == 0);
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 120000 && p.bpm == 120);
+    metroSetBpm(&m, 70);  // The start changed: now 70 + 60, capped at 120, from the next pulse.
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 144000 && p.bpm == 120 && p.bar_number == 2);
+    practice.to = 0;  // Off: from the next bar, the tempo set.
+    metroSetPractice(&m, &practice);
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.bpm == 120 && p.bar_number == 2 && p.beat == 1);
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.bpm == 70 && p.bar_number == 3 && p.frame == 192000);
+    // Fewer beats than the one it's on: a new bar starts there, and counts.
+    bar.beats = 8;
+    metroSetBar(&m, &bar);
+    for (int i = 0; i < 5; i++)
+        CHECK(metroNext(&m, UINT64_MAX, &p));
+    CHECK(p.beat == 5 && p.bar_number == 3);
+    bar.beats = 3;
+    metroSetBar(&m, &bar);
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.beat == 0 && p.bar_number == 4);
+    metroStart(&m, 0);  // Start again: bar 0.
+    CHECK(metroNext(&m, UINT64_MAX, &p) && p.bar_number == 0 && p.frame == 0);
+}
+
+// The Metronome tab's Practice control and the Settings page's rows, on the settings kept.
+static void testPracticeSettings(void)
+{
+    Config c;
+    configDefaults(&c);
+    CHECK(practiceMode(&c) == PRACTICE_OFF && practiceOf(&c).to == 0);
+    practiceStepMode(&c, 1);
+    CHECK(practiceMode(&c) == PRACTICE_TRAINER && c.trainer_on);
+    MetroPractice p = practiceOf(&c);
+    CHECK(p.to == c.trainer_to && p.step == c.trainer_step && p.every == c.trainer_every && p.to > 0);
+    practiceStepMode(&c, -1);
+    CHECK(practiceMode(&c) == PRACTICE_OFF && !c.trainer_on && practiceOf(&c).to == 0);
+    practiceStepMode(&c, -1);  // Around.
+    CHECK(practiceMode(&c) == PRACTICE_MODES - 1);
+    configDefaults(&c);
+    int to = c.trainer_to;
+    practiceChange(&c, SETTING_TRAINER_TO, 1);
+    CHECK(c.trainer_to == to + PRACTICE_TO_STEP);
+    for (int i = 0; i < 200; i++)
+        practiceChange(&c, SETTING_TRAINER_TO, 1);
+    CHECK(c.trainer_to == METRO_BPM_MAX);
+    for (int i = 0; i < 200; i++) {
+        practiceChange(&c, SETTING_TRAINER_STEP, -1);
+        practiceChange(&c, SETTING_TRAINER_EVERY, -1);
+        practiceChange(&c, SETTING_TRAINER_TO, -1);
+    }
+    CHECK(c.trainer_to == METRO_BPM_MIN && c.trainer_step == 1 && c.trainer_every == 1);
+    for (int i = 0; i < 200; i++) {
+        practiceChange(&c, SETTING_TRAINER_STEP, 1);
+        practiceChange(&c, SETTING_TRAINER_EVERY, 1);
+    }
+    CHECK(c.trainer_step == PRACTICE_STEP_MAX && c.trainer_every == PRACTICE_EVERY_MAX);
+    practiceChange(&c, SETTING_TRAINER, 1);
+    CHECK(c.trainer_on && practiceMode(&c) == PRACTICE_TRAINER);
+    practiceChange(&c, SETTING_TRAINER, -1);
+    CHECK(!c.trainer_on);
+    // Kept on the card.
+    c.trainer_on = 1;
+    c.trainer_to = 185;
+    c.trainer_step = 3;
+    c.trainer_every = 6;
+    CHECK(configSave(&c, TMP_ROOT "/practice"));
+    Config back;
+    configLoad(&back, TMP_ROOT "/practice");
+    CHECK(back.trainer_on == 1 && back.trainer_to == 185 && back.trainer_step == 3 && back.trainer_every == 6);
+    char text[64];
+    practiceValue(&c, SETTING_TRAINER_TO, text, sizeof(text));
+    CHECK(strcmp(text, "185 bpm") == 0);
+    practiceValue(&c, SETTING_TRAINER_STEP, text, sizeof(text));
+    CHECK(strcmp(text, "+3 bpm") == 0);
+    practiceValue(&c, SETTING_CLICK_SOUND, text, sizeof(text));  // Not one of its rows.
+    CHECK(!text[0]);
+    CHECK(practiceModeName(PRACTICE_TRAINER)[0] && practiceModeName(PRACTICE_OFF)[0] && !practiceModeName(99)[0]);
+}
+
+void testPractice(void)
+{
+    testPracticeSettings();
+    testTrainerBpm();
+    testTrainerChanges();
+    testTrainerHours();
+}

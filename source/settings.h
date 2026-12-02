@@ -8,6 +8,7 @@
 typedef enum {
     // The main page.
     SETTING_OPEN_SOUND,
+    SETTING_OPEN_PRACTICE,
     SETTING_OPEN_TUNING,
     SETTING_OPEN_DISPLAY,
     SETTING_ABOUT,
@@ -30,6 +31,11 @@ typedef enum {
     SETTING_BLUR,
     SETTING_CLOCK,
     SETTING_START,
+    // Practice.
+    SETTING_TRAINER,
+    SETTING_TRAINER_TO,
+    SETTING_TRAINER_STEP,
+    SETTING_TRAINER_EVERY,
     // About.
     SETTING_CREDITS,
     SETTING_UPDATE_CHECK,
@@ -48,6 +54,7 @@ typedef enum {
 typedef enum {
     SETTINGS_PAGE_MAIN,
     SETTINGS_PAGE_SOUND,
+    SETTINGS_PAGE_PRACTICE,
     SETTINGS_PAGE_TUNING,
     SETTINGS_PAGE_DISPLAY,
     SETTINGS_PAGE_ABOUT,
@@ -55,7 +62,9 @@ typedef enum {
     SETTINGS_PAGE_COUNT,
 } SettingsPage;
 
-#define SETTINGS_PAGE_MAX_ROWS 8
+#define SETTINGS_PAGE_MAX_ROWS 9
+#define SETTING_PRACTICE_FIRST SETTING_TRAINER
+#define SETTING_PRACTICE_LAST SETTING_TRAINER_EVERY
 
 // The rows of a page, in order. Returns how many.
 int settingsPageRows(SettingsPage page, SettingRow rows[SETTINGS_PAGE_MAX_ROWS]);

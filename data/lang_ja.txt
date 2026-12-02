@@ -674,3 +674,42 @@ Work in progress
 
 Worked: %d s
 動作：%d 秒
+
+Practice
+練習
+
+Speed trainer
+スピードトレーナー
+
+Speed trainer: up to %d bpm
+スピードトレーナー: %d bpmまで
+
+Up to
+目標
+
+Step
+増やす量
+
+How often
+間隔
+
+Every bar
+毎小節
+
+Every %d bars
+%d小節ごと
+
+The speed trainer: the tempo goes up by itself as you play.
+スピードトレーナー: 演奏中にテンポが自動で上がります。
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+設定したテンポから始まり、数小節ごとに一段ずつ上がります。メトロノームのタブでも設定できます。
+
+The tempo it stops at. Lower than the start: it slows down instead.
+止まるテンポです。開始より低いと、逆に遅くなります。
+
+Beats per minute added each time.
+1回ごとに上がるBPMです。
+
+Bars at each tempo before the next step.
+次に上がるまで、各テンポで演奏する小節数です。

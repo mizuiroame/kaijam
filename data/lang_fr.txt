@@ -674,3 +674,42 @@ En cours de développement
 
 Worked: %d s
 A marché : %d s
+
+Practice
+Entraînement
+
+Speed trainer
+Tempo croissant
+
+Speed trainer: up to %d bpm
+Tempo croissant : jusqu’à %d bpm
+
+Up to
+Jusqu’à
+
+Step
+Pas
+
+How often
+Fréquence
+
+Every bar
+Chaque mesure
+
+Every %d bars
+Toutes les %d mesures
+
+The speed trainer: the tempo goes up by itself as you play.
+Tempo croissant : il monte tout seul pendant que vous jouez.
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+Part du tempo choisi et monte d’un pas toutes les quelques mesures. Aussi dans l’onglet Métronome.
+
+The tempo it stops at. Lower than the start: it slows down instead.
+Le tempo où il s’arrête. Plus bas que le départ : il ralentit à la place.
+
+Beats per minute added each time.
+Battements par minute ajoutés à chaque fois.
+
+Bars at each tempo before the next step.
+Mesures à chaque tempo avant le pas suivant.

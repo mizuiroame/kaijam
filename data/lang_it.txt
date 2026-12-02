@@ -674,3 +674,42 @@ In sviluppo
 
 Worked: %d s
 Ha funzionato: %d s
+
+Practice
+Esercizio
+
+Speed trainer
+Tempo crescente
+
+Speed trainer: up to %d bpm
+Tempo crescente: fino a %d bpm
+
+Up to
+Fino a
+
+Step
+Passo
+
+How often
+Ogni quanto
+
+Every bar
+Ogni battuta
+
+Every %d bars
+Ogni %d battute
+
+The speed trainer: the tempo goes up by itself as you play.
+Tempo crescente: sale da solo mentre suoni.
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+Parte dal tempo scelto e sale di un passo ogni poche battute. Anche nella scheda Metronomo.
+
+The tempo it stops at. Lower than the start: it slows down instead.
+Il tempo a cui si ferma. Se è più basso dell’inizio, rallenta.
+
+Beats per minute added each time.
+Battiti al minuto aggiunti ogni volta.
+
+Bars at each tempo before the next step.
+Battute a ogni tempo prima del passo successivo.

@@ -130,7 +130,8 @@ static void tapMetronome(App *app, const HitRegion *r, uint64_t now_ns)
         HitKind kind;
         MetroControl control;
     } FOCUS[] = {{HIT_BPM_STEP, METRO_TEMPO}, {HIT_BEAT, METRO_ACCENTS}, {HIT_BAR_BEATS, METRO_NUMERATOR},
-                 {HIT_BAR_UNIT, METRO_DENOMINATOR}, {HIT_BAR_PRESET, METRO_USUAL}, {HIT_SUBDIVISION, METRO_SUBDIVISION}};
+                 {HIT_BAR_UNIT, METRO_DENOMINATOR}, {HIT_BAR_PRESET, METRO_USUAL}, {HIT_SUBDIVISION, METRO_SUBDIVISION},
+                 {HIT_PRACTICE, METRO_PRACTICE}};
     for (size_t i = 0; i < sizeof(FOCUS) / sizeof(FOCUS[0]); i++)
         if (FOCUS[i].kind == r->kind)
             app->metro_focus = FOCUS[i].control;  // The ring goes where the finger was.
@@ -144,6 +145,7 @@ static void tapMetronome(App *app, const HitRegion *r, uint64_t now_ns)
     case HIT_BAR_UNIT: appMetroUnit(app, r->arg, now_ns); break;
     case HIT_BAR_PRESET: appMetroPreset(app, r->arg, now_ns); break;
     case HIT_SUBDIVISION: appMetroSubdivision(app, r->arg, now_ns); break;
+    case HIT_PRACTICE: appMetroPractice(app, r->arg, now_ns); break;
     case HIT_TAP_TEMPO:
         if (!app->live_taps)  // Else it was counted when the finger came down.
             appMetroTap(app, now_ns, now_ns);

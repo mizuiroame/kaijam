@@ -674,3 +674,42 @@ Work in progress
 
 Worked: %d s
 작동함: %d초
+
+Practice
+연습
+
+Speed trainer
+속도 트레이너
+
+Speed trainer: up to %d bpm
+속도 트레이너: %d bpm까지
+
+Up to
+목표
+
+Step
+증가량
+
+How often
+간격
+
+Every bar
+매 마디
+
+Every %d bars
+%d마디마다
+
+The speed trainer: the tempo goes up by itself as you play.
+속도 트레이너: 연주하는 동안 템포가 저절로 올라갑니다.
+
+Starts at the tempo set, and goes up by a step every few bars. Also in the Metronome tab.
+설정한 템포에서 시작해 몇 마디마다 한 단계씩 올라갑니다. 메트로놈 탭에서도 켤 수 있습니다.
+
+The tempo it stops at. Lower than the start: it slows down instead.
+멈추는 템포입니다. 시작보다 낮으면 오히려 느려집니다.
+
+Beats per minute added each time.
+한 번에 올라가는 BPM입니다.
+
+Bars at each tempo before the next step.
+다음 단계 전까지 각 템포로 연주하는 마디 수입니다.

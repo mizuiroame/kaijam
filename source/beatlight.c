@@ -48,7 +48,7 @@ bool beatLightAt(const BeatLight *b, int64_t heard, int64_t delay, BeatShown *ou
             continue;
         if (i == 0 && delay < 0 && t - (int64_t)p.frame <= 4 * METRO_RATE + AHEAD_MAX_FRAMES)
             p = ahead(&p, t);
-        *out = (BeatShown){p.beat, p.sub, p.accent, (uint32_t)(t - (int64_t)p.frame)};
+        *out = (BeatShown){p.beat, p.sub, p.accent, (uint32_t)(t - (int64_t)p.frame), p.bpm, p.bar_number};
         return true;
     }
     return false;

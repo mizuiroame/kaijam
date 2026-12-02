@@ -39,6 +39,18 @@ uint32_t metroInterval(int bpm, int subdivision)
     return (uint32_t)metroPulseFrame(0, 1, bpm, subdivision);
 }
 
+int metroTrainerBpm(int start, const MetroPractice *p, int32_t bar_number)
+{
+    start = metroClampBpm(start);
+    if (p->to <= 0 || bar_number <= 0)
+        return start;
+    int to = metroClampBpm(p->to), step = p->step > 0 ? p->step : 1, every = p->every > 0 ? p->every : 1;
+    int64_t moved = (int64_t)(bar_number / every) * step;
+    if (to >= start)
+        return moved >= to - start ? to : start + (int)moved;
+    return moved >= start - to ? to : start - (int)moved;
+}
+
 void metroInit(Metronome *m)
 {
     memset(m, 0, sizeof(*m));
@@ -60,11 +72,18 @@ void metroSetBar(Metronome *m, const MetroBar *bar)
     m->bar_next.subdivision = clampInt(bar->subdivision, 1, METRO_SUBDIVISION_MAX);
 }
 
+void metroSetPractice(Metronome *m, const MetroPractice *practice)
+{
+    m->practice_next = *practice;
+}
+
 void metroStart(Metronome *m, uint64_t frame)
 {
     m->running = true;
     m->bpm = m->bpm_next;
     m->bar = m->bar_next;
+    m->practice = m->practice_next;
+    m->bars_begun = 0;
     m->anchor = frame;
     m->n = 0;
     m->beat = m->sub = 0;
@@ -78,15 +97,18 @@ void metroStop(Metronome *m)
 // What was asked for takes over at the pulse at frame, which becomes the anchor.
 static void takeChanges(Metronome *m, uint64_t frame)
 {
-    bool retime = m->bpm_next != m->bpm;
-    m->bpm = m->bpm_next;
+    int bpm = m->bpm, subdivision = m->bar.subdivision;
     if (m->sub == 0) {
-        retime = retime || m->bar_next.subdivision != m->bar.subdivision;
         m->bar = m->bar_next;
         if (m->beat >= m->bar.beats)
             m->beat = 0;
+        if (m->beat == 0) {
+            m->bar_number = m->bars_begun++;
+            m->practice = m->practice_next;
+        }
     }
-    if (retime) {
+    m->bpm = metroTrainerBpm(m->bpm_next, &m->practice, m->bar_number);
+    if (m->bpm != bpm || m->bar.subdivision != subdivision) {
         m->anchor = frame;
         m->n = 0;
     }
@@ -102,7 +124,8 @@ bool metroNext(Metronome *m, uint64_t until, MetroPulse *out)
     takeChanges(m, frame);
     *out = (MetroPulse){.frame = frame, .beat = (uint8_t)m->beat, .sub = (uint8_t)m->sub,
                         .accent = m->bar.accents[m->beat], .beats = (uint8_t)m->bar.beats,
-                        .subdivision = (uint8_t)m->bar.subdivision, .bpm = (uint16_t)m->bpm};
+                        .subdivision = (uint8_t)m->bar.subdivision, .bpm = (uint16_t)m->bpm,
+                        .bar_number = m->bar_number};
     m->n++;
     if (++m->sub >= m->bar.subdivision) {
         m->sub = 0;
