@@ -50,3 +50,6 @@ void previewSetups(void);
 
 // preview_drone.c
 void previewDrone(void);
+
+// preview_midi.c
+void previewMidi(void);

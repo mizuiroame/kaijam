@@ -17,6 +17,8 @@ extern int g_checks;
 
 #define TMP_ROOT "/tmp/kaijam_test"
 
+void testMidi(void);
+void testGm(void);
 void testMetronome(void);
 void testPractice(void);
 void testSetups(void);

@@ -37,6 +37,7 @@ void appMetroSync(App *app)
     send(app, (EngineCommand){.type = ENGINE_METRO_CLICK, .kind = c->click_sound});
     send(app, (EngineCommand){.type = ENGINE_CLICK_VOLUME, .value = (float)c->click_volume / 100.0f});
     send(app, (EngineCommand){.type = ENGINE_TONE_VOLUME, .value = (float)c->tone_volume / 100.0f});
+    send(app, (EngineCommand){.type = ENGINE_INST_VOLUME, .value = (float)c->inst_volume / 100.0f});
     sendBar(app);
     appMetroSendPractice(app);
 }

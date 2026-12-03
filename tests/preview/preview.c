@@ -86,6 +86,8 @@ typedef struct {
     bool update_manual;
     SetupList setups;
     int setups_cursor, setups_armed;
+    int midi_cursor, midi_open, midi_focus, midi_channel;
+    unsigned midi_commands;
 } Snapshot;
 
 static Snapshot snapshot(const App *app)
@@ -112,6 +114,11 @@ static Snapshot snapshot(const App *app)
     s.setups = app->setups;
     s.setups_cursor = app->setups_cursor;
     s.setups_armed = app->setups_armed;
+    s.midi_cursor = app->midi_cursor;
+    s.midi_open = app->midi_open;
+    s.midi_focus = app->midi_focus;
+    s.midi_channel = app->midi_channel;
+    s.midi_commands = app->midi_commands;
     for (int i = 0; i < app->notices.count; i++)
         s.notices += app->notices.items[i].id + app->notices.items[i].length_ns;
     return s;
@@ -529,7 +536,7 @@ static void micPrivacyFlow(void)
     frames(40);
     press(HidNpadButton_ZR);
     frame(16);
-    expect(g_app.view == VIEW_METRONOME && !g_stub_mic.open, "leaving the tab closes it");
+    expect(g_app.view != VIEW_TUNER && !g_stub_mic.open, "leaving the tab closes it");
     press(HidNpadButton_ZL);
     frames(40);
     expect(g_stub_mic.open && g_app.overlay == OVERLAY_NONE, "it doesn't ask again");
@@ -671,6 +678,7 @@ int main(int argc, char **argv)
     previewPractice();
     previewSetups();
     previewDrone();
+    previewMidi();
     saveFlow();
     fontExit();
     printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);

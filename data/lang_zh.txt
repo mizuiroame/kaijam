@@ -824,3 +824,150 @@ Minor chord
 
 Polyrhythm %d:%d
 复节奏 %d:%d
+
+MIDI
+MIDI
+
+MIDI files
+MIDI 文件
+
+%s  ·  %d bpm  ·  %d channels
+%s  ·  %d bpm  ·  %d 个声道
+
+[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 播放  [<>] 文件  [-] 节拍器  [ZL][ZR] 标签  [+] 菜单
+
+[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 播放  [<>] 文件  [^v] 下一项  [Y] 从头开始  [L][R] 10 秒  [+] 菜单
+
+[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 播放/暂停  [<>] 更改  [^v] 下一项  [B] 文件  [Y] 从头开始  [L][R] 10 秒  [+] 菜单
+
+[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu
+[A] 静音/恢复  [<>] 声道  [^v] 下一项  [B] 文件  [L][R] 10 秒  [+] 菜单
+
+Bells
+钟琴
+
+Brass
+铜管
+
+Channel %d: %s
+声道 %d：%s
+
+Channel %d: %s (silent)
+声道 %d：%s（静音）
+
+Channels: a tap silences one, or brings it back
+声道：点一下静音，再点恢复
+
+Choose a file: it plays with KaiJam's own
+选择一个文件：它用 KaiJam 自己的
+
+instruments, made without recordings.
+乐器演奏，不用任何录音。
+
+It keeps playing in the other tabs.
+在其他标签中也会继续播放。
+
+Drums
+鼓
+
+Electric piano
+电钢琴
+
+Ensemble
+合奏
+
+Ethnic
+民族乐器
+
+From the start
+从头开始
+
+Instruments' volume
+乐器的音量
+
+The MIDI files', apart from the console's own volume.
+MIDI 文件的音量，与主机音量分开。
+
+Names in plain letters (A-Z, 0-9):
+文件名只用英文字母和数字（A-Z、0-9）：
+
+the console hides names with accents.
+含其他字符的文件名在主机上不显示。
+
+No MIDI files yet.
+还没有 MIDI 文件。
+
+Nothing playing
+没有在播放
+
+Organ
+风琴
+
+Part of that file couldn't be read: the rest plays.
+文件有一部分无法读取：其余部分照常播放。
+
+Pause
+暂停
+
+Percussion
+打击乐
+
+Piano
+钢琴
+
+Pipe
+笛类
+
+Play
+播放
+
+Put .mid files in this folder on the card:
+把 .mid 文件放进存储卡的这个文件夹：
+
+Reed
+簧管
+
+Repeat
+循环
+
+Sound effects
+音效
+
+Strings
+弦乐
+
+Synth
+合成器
+
+Synth effects
+合成器效果
+
+Synth lead
+合成主音
+
+Synth pad
+合成铺底
+
+Tempo
+速度
+
+That file couldn't be read.
+无法读取该文件。
+
+That file is too big: MIDI files of up to 4 MB are played.
+文件太大：只能播放 4 MB 以内的 MIDI 文件。
+
+That file isn't a MIDI file.
+该文件不是 MIDI 文件。
+
+That MIDI file has no notes to play.
+该 MIDI 文件没有可播放的音符。
+
+There isn't memory enough for that file.
+内存不足，无法打开该文件。
+
+Vibraphone
+颤音琴

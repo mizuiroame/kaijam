@@ -160,6 +160,7 @@ int main(int argc, char **argv)
     appExit(&g_app);  // The microphone first.
     liveInputStop();
     audioOutStop();
+    appMidiFree(&g_app);  // The engine has stopped: no song is in use.
     sysinfoExit();
     fontExit();
     gfxExit();

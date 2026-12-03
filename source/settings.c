@@ -16,6 +16,7 @@ static const struct {
     [SETTING_CLICK_SOUND] = {N_("Metronome's sound"), N_("All of them are made by KaiJam itself, without recordings.")},
     [SETTING_CLICK_VOLUME] = {N_("Metronome's volume"), N_("Apart from the console's own volume.")},
     [SETTING_TONE_VOLUME] = {N_("Tones' volume"), N_("Apart from the console's own volume.")},
+    [SETTING_INST_VOLUME] = {N_("Instruments' volume"), N_("The MIDI files', apart from the console's own volume.")},
     [SETTING_LIGHT_DELAY] = {N_("Delay of the beat's light"),
                              N_("If the light and the sound don't match: a TV or Bluetooth headphones sound late. "
                                 "Raise it until they do.")},
@@ -76,7 +77,8 @@ static const struct {
     [SETTINGS_PAGE_MAIN] = {N_("Settings"), SETTING_COUNT, SETTINGS_PAGE_MAIN,
                             {SETTING_OPEN_SOUND, SETTING_OPEN_PRACTICE, SETTING_OPEN_TUNING, SETTING_OPEN_DISPLAY, SETTING_ABOUT, SETTING_COUNT}},
     [SETTINGS_PAGE_SOUND] = {N_("Sound"), SETTING_OPEN_SOUND, SETTINGS_PAGE_MAIN,
-                             {SETTING_CLICK_SOUND, SETTING_CLICK_VOLUME, SETTING_TONE_VOLUME, SETTING_LIGHT_DELAY,
+                             {SETTING_CLICK_SOUND, SETTING_CLICK_VOLUME, SETTING_TONE_VOLUME, SETTING_INST_VOLUME,
+                              SETTING_LIGHT_DELAY,
                               SETTING_LATENCY, SETTING_COUNT}},
     [SETTINGS_PAGE_PRACTICE] = {N_("Practice"), SETTING_OPEN_PRACTICE, SETTINGS_PAGE_MAIN,
                                 {SETTING_TRAINER, SETTING_TRAINER_TO, SETTING_TRAINER_STEP, SETTING_TRAINER_EVERY,

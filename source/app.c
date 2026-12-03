@@ -20,6 +20,7 @@ void appInit(App *app, const char *config_folder, Engine *engine, Tuner *tuner)
     app->tuner = tuner;
     app->tuner_string = TUNER_AUTO;
     app->in_focus = true;
+    app->midi_open = app->midi_wanted = app->midi_current = app->midi_retired = -1;
     tapReset(&app->tap);
     beatLightReset(&app->light);
     appMetroSync(app);
@@ -59,6 +60,8 @@ void appSetView(App *app, View view, uint64_t now_ns)
 {
     (void)now_ns;
     app->view = view;
+    if (view == VIEW_MIDI)
+        appMidiList(app);  // Files put in since are seen.
     if (view != VIEW_TUNER)
         return;
     if (app->tone_on)
@@ -72,7 +75,7 @@ void appSetView(App *app, View view, uint64_t now_ns)
 
 bool appSounding(const App *app)
 {
-    return app->metro_on || app->tone_on;
+    return app->metro_on || app->tone_on || app->midi_playing;
 }
 
 void appUpdate(App *app, uint64_t now_ns)
@@ -92,6 +95,7 @@ void appUpdate(App *app, uint64_t now_ns)
     if (app->metro_on && !app->metro_started_ns && app->metro_bars > 0)
         app->metro_started_ns = now_ns;  // From bar 1, after a count-in.
     appTunerUpdate(app, now_ns);
+    appMidiUpdate(app, now_ns);
     appUpdatesTick(app, now_ns);
     saveSoon(app, now_ns);
     app->notice_count = noticeVisible(&app->notices, now_ns, app->notice_views);
@@ -119,6 +123,7 @@ void appHandleButtons(App *app, uint64_t pressed, uint64_t now_ns)
     switch (app->view) {
     case VIEW_METRONOME: appMetroButtons(app, pressed, now_ns); break;
     case VIEW_TONES: appTonesButtons(app, pressed, now_ns); break;
+    case VIEW_MIDI: appMidiButtons(app, pressed, now_ns); break;
     default: appTunerButtons(app, pressed, now_ns); break;
     }
 }
@@ -196,6 +201,35 @@ static void tapNotes(App *app, const HitRegion *r, uint64_t now_ns)
     }
 }
 
+static void tapMidi(App *app, const HitRegion *r, uint64_t now_ns)
+{
+    static const struct {
+        HitKind kind;
+        MidiControl control;
+    } FOCUS[] = {{HIT_MIDI_FILE, MIDI_TAB_FILES}, {HIT_MIDI_SEEK, MIDI_TAB_POSITION}, {HIT_MIDI_SPEED, MIDI_TAB_SPEED},
+                 {HIT_MIDI_LOOP, MIDI_TAB_LOOP}, {HIT_MIDI_CHANNEL, MIDI_TAB_CHANNELS}};
+    for (size_t i = 0; i < sizeof(FOCUS) / sizeof(FOCUS[0]); i++)
+        if (FOCUS[i].kind == r->kind)
+            app->midi_focus = FOCUS[i].control;
+    switch (r->kind) {
+    case HIT_MIDI_FILE:
+        if (r->arg == app->midi_open && appMidiSong(app))
+            appMidiToggle(app);
+        else
+            appMidiOpen(app, r->arg, now_ns);
+        break;
+    case HIT_MIDI_PAGE: appMidiPage(app, r->arg); break;
+    case HIT_MIDI_PLAY: appMidiToggle(app); break;
+    case HIT_MIDI_RESTART: appMidiRestart(app); break;
+    case HIT_MIDI_SKIP: appMidiSkip(app, r->arg); break;
+    case HIT_MIDI_SEEK: appMidiSeekPermille(app, r->arg); break;
+    case HIT_MIDI_SPEED: appMidiSpeed(app, r->arg, now_ns); break;
+    case HIT_MIDI_LOOP: appMidiLoop(app, now_ns); break;
+    case HIT_MIDI_CHANNEL: appMidiMute(app, r->arg); break;
+    default: break;
+    }
+}
+
 static void tapOverlay(App *app, const HitRegion *r, uint64_t now_ns)
 {
     switch (r->kind) {
@@ -253,6 +287,7 @@ bool appTap(App *app, int x, int y, uint64_t now_ns)
     default:
         tapMetronome(app, r, now_ns);
         tapNotes(app, r, now_ns);
+        tapMidi(app, r, now_ns);
         tapOverlay(app, r, now_ns);
         break;
     }

@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "engine.h"
+#include "midi_build.h"
 #include "micring.h"
 #include "playclock.h"
 #include "tuner.h"
@@ -24,6 +25,41 @@ static MicRing g_ring;
 static Tuner g_tuner;
 static _Atomic bool g_done, g_captured;
 static long g_errors, g_pulses, g_readings, g_steady;
+static MidiSong g_songs[2];
+static MidiBuild g_file;
+
+// Two songs of notes on every channel, to swap while the sound thread plays them.
+static void makeSongs(void)
+{
+    for (int s = 0; s < 2; s++) {
+        mbHeader(&g_file, 0, 1, 96);
+        mbTrack(&g_file);
+        for (int i = 0; i < 400; i++) {
+            uint8_t channel = (uint8_t)(i % 16);
+            mbEvent(&g_file, 0, (uint8_t)(0xC0 | channel), (uint8_t)(i % 128), 0);
+            mbEvent(&g_file, 0, (uint8_t)(0x90 | channel), (uint8_t)(36 + i % 48), 100);
+            mbEvent(&g_file, 12 + s, (uint8_t)(0x80 | channel), (uint8_t)(36 + i % 48), 0);
+        }
+        mbEndTrack(&g_file);
+        g_errors += midiParse(g_file.bytes, g_file.size, &g_songs[s]) != MIDI_OK;
+    }
+}
+
+// The MIDI tab's side: a song given, played, moved, sped up, silenced in part.
+static void songSide(int i)
+{
+    static const EngineCommandType TYPES[] = {ENGINE_SONG_PLAY, ENGINE_SONG_SEEK, ENGINE_SONG_SPEED,
+                                              ENGINE_SONG_MUTE, ENGINE_SONG_PAUSE, ENGINE_SONG_LOOP};
+    EngineCommand c = {.type = TYPES[i % 6], .at = (uint64_t)(i % 50) * 100000, .value = 0.5f + (float)(i % 3) / 2,
+                       .id = i % 7};
+    if (i % 300 == 0)
+        c = (EngineCommand){.type = ENGINE_SONG, .song = &g_songs[i / 300 % 2]};
+    engineSend(&g_engine, ENGINE_FROM_APP, &c);
+    const MidiSong *song = atomic_load(&g_engine.song);
+    g_errors += song && song != &g_songs[0] && song != &g_songs[1];
+    g_errors += song && atomic_load(&g_engine.song_us) > song->length_us;
+    g_errors += atomic_load(&g_engine.inst_voices_on) > GM_VOICES;
+}
 
 static void *soundThread(void *arg)
 {
@@ -66,6 +102,7 @@ static void appSide(void)
         engineSend(&g_engine, ENGINE_FROM_APP, &bpm);
         engineSend(&g_engine, ENGINE_FROM_APP, &bar);
         engineSend(&g_engine, ENGINE_FROM_APP, &tone);
+        songSide(i);
         MetroPulse p;
         while (engineNextPulse(&g_engine, &p)) {
             g_errors += p.frame < last;
@@ -123,11 +160,14 @@ int main(void)
 {
     pthread_t sound, live, capture, listen;
     engineInit(&g_engine);
+    makeSongs();
     if (pthread_create(&sound, NULL, soundThread, NULL) || pthread_create(&live, NULL, liveThread, NULL))
         return 1;
     appSide();
     pthread_join(sound, NULL);
     pthread_join(live, NULL);
+    midiFree(&g_songs[0]);  // The engine has stopped: neither is in use.
+    midiFree(&g_songs[1]);
     micRingClear(&g_ring);
     tunerInit(&g_tuner);
     if (pthread_create(&capture, NULL, captureThread, NULL) || pthread_create(&listen, NULL, listenThread, NULL))

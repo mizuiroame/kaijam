@@ -6,6 +6,7 @@
 
 #define TONE_LEVEL 0.45f
 #define CLICK_LEVEL 0.85f
+#define INST_LEVEL 0.8f
 #define VOLUME_FOLLOW 0.002f   // A new volume is reached in some milliseconds.
 #define LEFT_OVER_DECAY 0.995f
 #define KNEE 0.9f              // Louder than this bends, and never passes 1.
@@ -18,9 +19,14 @@ void engineInit(Engine *e)
     metroInit(&e->metronome);
     e->click_gain = e->click_now = 1.0f;
     e->tone_gain = e->tone_now = 1.0f;
+    e->inst_gain = e->inst_now = 1.0f;
+    gmInit();
+    gmReset(&e->gm);
+    playerInit(&e->player);
     for (int i = 0; i < ENGINE_SOURCES; i++)
         spscInit(&e->commands[i], e->command_items[i], sizeof(EngineCommand), ENGINE_QUEUE);
     spscInit(&e->pulses, e->pulse_items, sizeof(MetroPulse), ENGINE_PULSES);
+    spscInit(&e->probes, e->probe_items, sizeof(EngineProbe), ENGINE_PROBES);
 }
 
 bool engineSend(Engine *e, EngineSource from, const EngineCommand *command)
@@ -31,6 +37,11 @@ bool engineSend(Engine *e, EngineSource from, const EngineCommand *command)
 bool engineNextPulse(Engine *e, MetroPulse *out)
 {
     return spscPop(&e->pulses, out);
+}
+
+bool engineNextProbe(Engine *e, EngineProbe *out)
+{
+    return spscPop(&e->probes, out);
 }
 
 // --- The sound thread ---
@@ -189,20 +200,59 @@ static void metroStartNow(Engine *e)
     metroStart(&e->metronome, atomic_load_explicit(&e->frame, memory_order_relaxed));
 }
 
-static void silence(Engine *e)
-{
-    e->count_only = false;
-    metroStop(&e->metronome);
-    for (int i = 0; i < ENGINE_VOICES; i++)
-        voiceRelease(&e->voices[i]);
-}
-
 static float unit(float v)
 {
     return v > 0.0f ? fminf(v, 1.0f) : 0.0f;  // Not a number: 0.
 }
 
-static void obey(Engine *e, const EngineCommand *c)
+static void silence(Engine *e, uint64_t frame)
+{
+    e->count_only = false;
+    metroStop(&e->metronome);
+    for (int i = 0; i < ENGINE_VOICES; i++)
+        voiceRelease(&e->voices[i]);
+    playerPause(&e->player, frame, &e->gm);
+    gmRelease(&e->gm, ~0u);
+}
+
+static bool channelOk(int channel)
+{
+    return channel >= 0 && channel < GM_CHANNELS;
+}
+
+// The instruments' and the song's commands.
+static void obeyInstrument(Engine *e, const EngineCommand *c, uint64_t frame)
+{
+    switch (c->type) {
+    case ENGINE_NOTE_ON: gmNoteOn(&e->gm, c->kind, c->id, c->accent); break;
+    case ENGINE_NOTE_OFF: gmNoteOff(&e->gm, c->kind, c->id); break;
+    case ENGINE_PROGRAM:
+        if (channelOk(c->kind))
+            e->gm.channels[c->kind].program = (uint8_t)(c->id & 0x7F);
+        break;
+    case ENGINE_PEDAL:
+        if (channelOk(c->kind))
+            gmMessage(&e->gm, (uint8_t)(0xB0 | (c->kind & 0x0F)), 64, c->id ? 127 : 0);
+        break;
+    case ENGINE_KEYS_UP: gmKeysUp(&e->gm, (uint32_t)c->id); break;
+    case ENGINE_INST_VOLUME: e->inst_gain = unit(c->value); break;
+    case ENGINE_SONG: playerSetSong(&e->player, c->song, &e->gm); break;
+    case ENGINE_SONG_PLAY: playerPlay(&e->player, frame); break;
+    case ENGINE_SONG_PAUSE: playerPause(&e->player, frame, &e->gm); break;
+    case ENGINE_SONG_SEEK: playerSeek(&e->player, c->at, frame, &e->gm); break;
+    case ENGINE_SONG_SPEED: playerSetSpeed(&e->player, c->value, frame); break;
+    case ENGINE_SONG_MUTE: playerSetMuted(&e->player, (uint16_t)c->id, &e->gm); break;
+    case ENGINE_SONG_LOOP: e->player.loop = c->id != 0; break;
+    case ENGINE_PROBE: {
+        EngineProbe probe = {c->at, frame};
+        spscPush(&e->probes, &probe);  // Full: that one isn't answered.
+        break;
+    }
+    default: break;
+    }
+}
+
+static void obey(Engine *e, const EngineCommand *c, uint64_t frame)
 {
     switch (c->type) {
     case ENGINE_TONE_ON: toneOnOrWaiting(e, c); break;
@@ -220,7 +270,8 @@ static void obey(Engine *e, const EngineCommand *c)
     case ENGINE_METRO_CLICK: e->click_kind = c->kind; break;
     case ENGINE_CLICK_VOLUME: e->click_gain = unit(c->value); break;
     case ENGINE_TONE_VOLUME: e->tone_gain = unit(c->value); break;
-    case ENGINE_SILENCE: silence(e); break;
+    case ENGINE_SILENCE: silence(e, frame); break;
+    default: obeyInstrument(e, c, frame); break;
     }
 }
 
@@ -232,12 +283,15 @@ static float bend(float v)
     return copysignf(KNEE + (1.0f - KNEE) * tanhf((size - KNEE) / (1.0f - KNEE)), v);
 }
 
-static void mix(Engine *e, int16_t *stereo, int frames)
+// From frame on: the song's events at their samples, and the instruments.
+static void mix(Engine *e, int16_t *stereo, int frames, uint64_t frame)
 {
     for (int f = 0; f < frames; f++) {
         e->click_now += (e->click_gain - e->click_now) * VOLUME_FOLLOW;
         e->tone_now += (e->tone_gain - e->tone_now) * VOLUME_FOLLOW;
-        float sum = e->left_over;
+        e->inst_now += (e->inst_gain - e->inst_now) * VOLUME_FOLLOW;
+        playerRun(&e->player, frame + (uint64_t)f, &e->gm);
+        float sum = e->left_over + gmNext(&e->gm) * INST_LEVEL * e->inst_now;
         e->left_over *= LEFT_OVER_DECAY;
         for (int i = 0; i < ENGINE_VOICES; i++) {
             Voice *v = &e->voices[i];
@@ -261,21 +315,25 @@ static void publish(Engine *e, uint64_t frame)
     atomic_store_explicit(&e->voices_on, on, memory_order_relaxed);
     atomic_store_explicit(&e->metro_running, e->metronome.running, memory_order_relaxed);
     atomic_store_explicit(&e->counting_in, e->count_only, memory_order_relaxed);
+    atomic_store_explicit(&e->inst_voices_on, gmVoicesOn(&e->gm), memory_order_relaxed);
+    atomic_store_explicit(&e->song, e->player.song, memory_order_release);
+    atomic_store_explicit(&e->song_playing, e->player.playing, memory_order_relaxed);
+    atomic_store_explicit(&e->song_us, playerPosition(&e->player, frame), memory_order_relaxed);
     atomic_store_explicit(&e->frame, frame, memory_order_release);
 }
 
 void engineRender(Engine *e, int16_t *stereo, int frames)
 {
     EngineCommand c;
+    uint64_t start = atomic_load_explicit(&e->frame, memory_order_relaxed), end = start + (uint64_t)frames;
     for (int from = 0; from < ENGINE_SOURCES; from++)
         for (int n = 0; n < ENGINE_QUEUE && spscPop(&e->commands[from], &c); n++)
-            obey(e, &c);
-    uint64_t start = atomic_load_explicit(&e->frame, memory_order_relaxed), end = start + (uint64_t)frames;
+            obey(e, &c, start);
     int done = 0;
     MetroPulse p;
     while (metroNext(&e->metronome, end, &p)) {
         int at = (int)(p.frame - start);
-        mix(e, stereo + done * 2, at - done);
+        mix(e, stereo + done * 2, at - done, start + (uint64_t)done);
         done = at;
         if (e->count_only && p.bar_number >= 0) {  // Tones' count-in is over: its tone, from this sample.
             endCountIn(e, false);
@@ -285,6 +343,6 @@ void engineRender(Engine *e, int16_t *stereo, int frames)
             clicks(e, &p);
         spscPush(&e->pulses, &p);  // Full: the light misses it, the sound doesn't.
     }
-    mix(e, stereo + done * 2, frames - done);
+    mix(e, stereo + done * 2, frames - done, start + (uint64_t)done);
     publish(e, end);
 }

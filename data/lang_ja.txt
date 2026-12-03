@@ -824,3 +824,150 @@ Minor chord
 
 Polyrhythm %d:%d
 ポリリズム %d:%d
+
+MIDI
+MIDI
+
+MIDI files
+MIDIファイル
+
+%s  ·  %d bpm  ·  %d channels
+%s  ·  %d bpm  ·  %d チャンネル
+
+[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 再生  [<>] ファイル  [-] メトロノーム  [ZL][ZR] タブ  [+] メニュー
+
+[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 再生  [<>] ファイル  [^v] 次の項目  [Y] 最初から  [L][R] 10秒  [+] メニュー
+
+[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 再生/一時停止  [<>] 変更  [^v] 次の項目  [B] ファイル  [Y] 最初から  [L][R] 10秒  [+] メニュー
+
+[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu
+[A] 消音/戻す  [<>] チャンネル  [^v] 次の項目  [B] ファイル  [L][R] 10秒  [+] メニュー
+
+Bells
+ベル
+
+Brass
+金管
+
+Channel %d: %s
+チャンネル %d: %s
+
+Channel %d: %s (silent)
+チャンネル %d: %s（消音）
+
+Channels: a tap silences one, or brings it back
+チャンネル：タップで消音、もう一度で戻す
+
+Choose a file: it plays with KaiJam's own
+ファイルを選んでください。KaiJam独自の
+
+instruments, made without recordings.
+録音を使わない楽器で演奏します。
+
+It keeps playing in the other tabs.
+他のタブでも再生を続けます。
+
+Drums
+ドラム
+
+Electric piano
+エレピ
+
+Ensemble
+アンサンブル
+
+Ethnic
+民族楽器
+
+From the start
+最初から
+
+Instruments' volume
+楽器の音量
+
+The MIDI files', apart from the console's own volume.
+MIDIファイルの音量です（本体の音量とは別）。
+
+Names in plain letters (A-Z, 0-9):
+名前は半角英数字（A-Z, 0-9）で。
+
+the console hides names with accents.
+それ以外の文字を含む名前は本体に表示されません。
+
+No MIDI files yet.
+MIDIファイルはまだありません。
+
+Nothing playing
+再生していません
+
+Organ
+オルガン
+
+Part of that file couldn't be read: the rest plays.
+ファイルの一部が読めませんでした。残りを再生します。
+
+Pause
+一時停止
+
+Percussion
+打楽器
+
+Piano
+ピアノ
+
+Pipe
+木管（フルート系）
+
+Play
+再生
+
+Put .mid files in this folder on the card:
+SDカードのこのフォルダに .mid ファイルを入れてください：
+
+Reed
+リード楽器
+
+Repeat
+リピート
+
+Sound effects
+効果音
+
+Strings
+ストリングス
+
+Synth
+シンセ
+
+Synth effects
+シンセ効果
+
+Synth lead
+シンセリード
+
+Synth pad
+シンセパッド
+
+Tempo
+テンポ
+
+That file couldn't be read.
+そのファイルは読めませんでした。
+
+That file is too big: MIDI files of up to 4 MB are played.
+ファイルが大きすぎます。4 MBまでのMIDIファイルを再生できます。
+
+That file isn't a MIDI file.
+そのファイルはMIDIファイルではありません。
+
+That MIDI file has no notes to play.
+そのMIDIファイルには演奏する音符がありません。
+
+There isn't memory enough for that file.
+そのファイルにはメモリが足りません。
+
+Vibraphone
+ビブラフォン

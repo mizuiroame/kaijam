@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// The sound engine: 32 voices and the metronome, mixed into buffers by one
-// thread (engineRender). Others only send it commands, through queues of
+// The sound engine: 32 voices and the metronome, the instruments (gm.h) and
+// a MIDI song (midiplayer.h), mixed into buffers by one thread (engineRender). Others only send it commands, through queues of
 // their own without locks: the app's thread (ENGINE_FROM_APP) and the live
 // input's (ENGINE_FROM_LIVE). Rendering takes no memory, files or locks.
 #pragma once
@@ -9,7 +9,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "gm.h"
 #include "metronome.h"
+#include "midiplayer.h"
 #include "spsc.h"
 #include "synth.h"
 
@@ -18,6 +20,7 @@
 #define ENGINE_QUEUE 128  // Commands waiting, from each thread.
 #define ENGINE_PULSES 256  // Pulses the app hasn't taken.
 #define ENGINE_COUNT_TONES 4  // Tones that can wait for one count-in (a chord).
+#define ENGINE_PROBES 64      // Probes answered that the app hasn't taken.
 
 typedef enum {
     ENGINE_FROM_APP,
@@ -38,7 +41,21 @@ typedef enum {
     ENGINE_METRO_CLICK,   // kind: the metronome's sound.
     ENGINE_CLICK_VOLUME,  // value: 0 to 1.
     ENGINE_TONE_VOLUME,   // value: 0 to 1.
-    ENGINE_SILENCE,       // Everything fades out; the metronome stops.
+    ENGINE_SILENCE,       // Everything fades out; the metronome stops, and the song.
+    ENGINE_NOTE_ON,       // kind: an instrument's channel (gm.h), id: note, accent: velocity.
+    ENGINE_NOTE_OFF,      // kind, id.
+    ENGINE_PROGRAM,       // kind: channel, id: program (a drum channel's: its kit).
+    ENGINE_PEDAL,         // kind: channel, id: 1 down, 0 up.
+    ENGINE_KEYS_UP,       // id: a mask of channels whose notes all fade out.
+    ENGINE_INST_VOLUME,   // value: 0 to 1, the instruments' and the song's.
+    ENGINE_SONG,          // song: the MidiSong to play from now on (or NULL), stopped at its start.
+    ENGINE_SONG_PLAY,
+    ENGINE_SONG_PAUSE,
+    ENGINE_SONG_SEEK,     // at: microseconds into the song.
+    ENGINE_SONG_SPEED,    // value: 1 as written.
+    ENGINE_SONG_MUTE,     // id: a mask of the song's channels not heard.
+    ENGINE_SONG_LOOP,     // id: 1 or 0.
+    ENGINE_PROBE,         // at: a time; answered with the sample it was taken at (engineNextProbe).
 } EngineCommandType;
 
 typedef struct {
@@ -50,7 +67,15 @@ typedef struct {
     float level;  // A tone's, of a chord: 0 is 1 (alone).
     MetroBar bar;
     MetroPractice practice;
+    const MidiSong *song;
+    uint64_t at;
 } EngineCommand;
+
+// When a probe was sent (its at), and the first sample of the buffer that took it.
+typedef struct {
+    uint64_t sent;
+    uint64_t frame;
+} EngineProbe;
 
 typedef struct {
     Voice voices[ENGINE_VOICES];
@@ -68,12 +93,22 @@ typedef struct {
     Spsc commands[ENGINE_SOURCES];
     MetroPulse pulse_items[ENGINE_PULSES];
     Spsc pulses;
+    EngineProbe probe_items[ENGINE_PROBES];
+    Spsc probes;
+
+    GmSynth gm;
+    MidiPlayer player;
+    float inst_gain, inst_now;
 
     // For any thread to read.
     _Atomic uint64_t frame;         // Samples rendered so far.
     _Atomic bool metro_running;
     _Atomic bool counting_in;       // A tone waits for its count-in.
     _Atomic int voices_on;
+    _Atomic int inst_voices_on;
+    _Atomic(const MidiSong *) song;  // The song in use: another can be freed once this isn't it.
+    _Atomic bool song_playing;
+    _Atomic uint64_t song_us;       // Where it is.
 } Engine;
 
 void engineInit(Engine *e);
@@ -83,3 +118,5 @@ bool engineSend(Engine *e, EngineSource from, const EngineCommand *command);
 void engineRender(Engine *e, int16_t *stereo, int frames);
 // The app's thread: the next pulse played, in order. False if there's none.
 bool engineNextPulse(Engine *e, MetroPulse *out);
+// The app's thread: the next probe answered. False if there's none.
+bool engineNextProbe(Engine *e, EngineProbe *out);

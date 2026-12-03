@@ -152,6 +152,7 @@ static void changeSound(App *app, int row, int delta)
     case SETTING_CLICK_SOUND: c->click_sound = wrap(c->click_sound, delta, CLICK_COUNT); break;
     case SETTING_CLICK_VOLUME: c->click_volume = clamp(c->click_volume + delta * VOLUME_STEP, 0, 100); break;
     case SETTING_TONE_VOLUME: c->tone_volume = clamp(c->tone_volume + delta * VOLUME_STEP, 0, 100); break;
+    case SETTING_INST_VOLUME: c->inst_volume = clamp(c->inst_volume + delta * VOLUME_STEP, 0, 100); break;
     case SETTING_LIGHT_DELAY:
         c->light_delay = clamp(c->light_delay + delta * LIGHT_DELAY_STEP, LIGHT_DELAY_MIN, LIGHT_DELAY_MAX);
         break;
@@ -273,6 +274,7 @@ static void soundValue(const Config *c, int row, char *out, size_t size)
     case SETTING_CLICK_SOUND: snprintf(out, size, "%s", clickName(c->click_sound)); break;
     case SETTING_CLICK_VOLUME: snprintf(out, size, "%d%%", c->click_volume); break;
     case SETTING_TONE_VOLUME: snprintf(out, size, "%d%%", c->tone_volume); break;
+    case SETTING_INST_VOLUME: snprintf(out, size, "%d%%", c->inst_volume); break;
     case SETTING_LIGHT_DELAY: snprintf(out, size, "%+d ms", c->light_delay); break;
     case SETTING_LATENCY: snprintf(out, size, "%s", c->latency == LATENCY_LOW ? T("Low") : T("Safe")); break;
     case SETTING_A4: snprintf(out, size, "%d Hz", c->a4); break;
@@ -288,7 +290,7 @@ static void soundValue(const Config *c, int row, char *out, size_t size)
 
 void appSettingValue(const App *app, int row, char *out, size_t size)
 {
-    static const char *const VIEWS[START_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner")};
+    static const char *const VIEWS[START_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("MIDI")};
     const Config *c = &app->config;
     switch (row) {
     case SETTING_LANGUAGE: snprintf(out, size, "%s", c->language_name[0] ? c->language_name : "English"); break;

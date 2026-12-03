@@ -8,6 +8,7 @@
 #   make -C tests levels     the level of every note with every sound
 #   make -C tests tsan       the threads' tests with the thread sanitizer
 #   make -C tests speed      how long the sound and the tuner take, without sanitizers
+#   make -C tests fuzz       a million changed MIDI files read and played (ASan, UBSan); FUZZ=n for another count
 CC      ?= gcc
 SRC     := ../source
 SAN     := -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -15,10 +16,10 @@ WARN    := -Wall -Wextra -Werror
 BASE    := -DKAIJAM_VERSION=\"test\" -std=gnu11 -g $(WARN) -fwrapv -pthread -I$(SRC) -I../third_party -I.
 OBJDIR  := build
 
-TESTED  := spsc.c meter.c metronome.c practice.c setups.c drone.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c update.c updaterelease.c
-TESTS   := test_main.c test_metronome.c test_practice.c test_setups.c test_drone.c test_poly.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c test_update.c test_updaterelease.c signals.c
+TESTED  := midifile.c gm.c gm_sounds.c midiplayer.c spsc.c meter.c metronome.c practice.c setups.c drone.c taptempo.c synth.c engine.c beatlight.c livetap.c playclock.c tuning.c micring.c pitch.c pluck.c tuner.c lang.c config.c settings.c theme.c background.c approot.c notice.c touch.c util.c gfx.c update.c updaterelease.c
+TESTS   := test_main.c test_midi.c test_gm.c test_metronome.c test_practice.c test_setups.c test_drone.c test_poly.c test_engine.c test_live.c test_tuner.c ringing.c test_config.c test_approot.c test_lang.c test_notice.c test_update.c test_updaterelease.c signals.c
 THREADED := test_threads.c
-SHARED  := spsc.c meter.c metronome.c synth.c engine.c playclock.c micring.c pitch.c pluck.c tuner.c
+SHARED  := spsc.c meter.c metronome.c synth.c engine.c midifile.c gm.c gm_sounds.c midiplayer.c playclock.c micring.c pitch.c pluck.c tuner.c
 
 # GCC 12's ASan and TSan can hang on kernels with high mmap entropy, so ASLR
 # is off. In Docker this needs --security-opt seccomp=unconfined.
@@ -46,10 +47,18 @@ session:
 
 levels:
 	@mkdir -p $(OBJDIR)
-	$(CC) $(BASE) -O2 levels.c $(addprefix $(SRC)/,spsc.c meter.c metronome.c synth.c engine.c) -o $(OBJDIR)/levels -lm
+	$(CC) $(BASE) -O2 levels.c $(addprefix $(SRC)/,spsc.c meter.c metronome.c synth.c engine.c midifile.c gm.c gm_sounds.c midiplayer.c) -o $(OBJDIR)/levels -lm
 	./$(OBJDIR)/levels
 
-.PHONY: accuracy weak ringing session levels run coverage tsan speed clean
+.PHONY: accuracy weak ringing session levels run coverage tsan speed fuzz clean
+
+FUZZ    ?= 1000000
+fuzz: $(OBJDIR)/fuzz_midi
+	$(NOASLR) ./$(OBJDIR)/fuzz_midi $(FUZZ)
+
+$(OBJDIR)/fuzz_midi: fuzz_midi.c midi_build.h $(addprefix $(SRC)/,midifile.c gm.c gm_sounds.c midiplayer.c) $(wildcard $(SRC)/*.h) Makefile
+	@mkdir -p $(OBJDIR)
+	$(CC) $(BASE) -O1 $(SAN) fuzz_midi.c $(addprefix $(SRC)/,midifile.c gm.c gm_sounds.c midiplayer.c) -o $@ $(SAN) -lm
 
 run: $(OBJDIR)/test_main
 	$(NOASLR) ./$(OBJDIR)/test_main
@@ -66,7 +75,7 @@ $(OBJDIR)/cjson.o: ../third_party/cJSON.c
 	@mkdir -p $(OBJDIR)
 	$(CC) -O2 -w -I../third_party -c $< -o $@
 
-$(OBJDIR)/test_main: $(OBJDIR)/image_impl.o $(OBJDIR)/cjson.o $(TESTS) check.h signals.h $(addprefix $(SRC)/,$(TESTED)) $(wildcard $(SRC)/*.h) Makefile
+$(OBJDIR)/test_main: $(OBJDIR)/image_impl.o $(OBJDIR)/cjson.o $(TESTS) check.h signals.h midi_build.h $(addprefix $(SRC)/,$(TESTED)) $(wildcard $(SRC)/*.h) Makefile
 	@mkdir -p $(OBJDIR)
 	cd $(OBJDIR) && rm -f *.gcda *.gcno && $(CC) $(BASE:-I%=-I../%) -O2 $(SAN) --coverage -fprofile-update=single \
 		$(addprefix ../,$(TESTS)) $(addprefix ../$(SRC)/,$(TESTED)) image_impl.o cjson.o -o test_main $(SAN) --coverage -pthread -lm

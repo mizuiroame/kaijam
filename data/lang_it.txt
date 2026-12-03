@@ -824,3 +824,150 @@ Accordo minore
 
 Polyrhythm %d:%d
 Poliritmo %d:%d
+
+MIDI
+MIDI
+
+MIDI files
+File MIDI
+
+%s  ·  %d bpm  ·  %d channels
+%s  ·  %d bpm  ·  %d canali
+
+[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] suona  [<>] file  [-] metronomo  [ZL][ZR] schede  [+] menu
+
+[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
+[A] suona  [<>] file  [^v] controllo successivo  [Y] dall'inizio  [L][R] 10 s  [+] menu
+
+[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
+[A] suona/pausa  [<>] cambia  [^v] controllo successivo  [B] file  [Y] dall'inizio  [L][R] 10 s  [+] menu
+
+[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu
+[A] muto/udibile  [<>] canale  [^v] controllo successivo  [B] file  [L][R] 10 s  [+] menu
+
+Bells
+Campane
+
+Brass
+Ottoni
+
+Channel %d: %s
+Canale %d: %s
+
+Channel %d: %s (silent)
+Canale %d: %s (muto)
+
+Channels: a tap silences one, or brings it back
+Canali: un tocco ne zittisce uno, o lo riporta
+
+Choose a file: it plays with KaiJam's own
+Scegli un file: suona con gli strumenti
+
+instruments, made without recordings.
+di KaiJam, fatti senza registrazioni.
+
+It keeps playing in the other tabs.
+Continua a suonare nelle altre schede.
+
+Drums
+Batteria
+
+Electric piano
+Piano elettrico
+
+Ensemble
+Ensemble
+
+Ethnic
+Etnici
+
+From the start
+Dall'inizio
+
+Instruments' volume
+Volume degli strumenti
+
+The MIDI files', apart from the console's own volume.
+Quello dei file MIDI, a parte il volume della console.
+
+Names in plain letters (A-Z, 0-9):
+Nomi con lettere semplici (A-Z, 0-9):
+
+the console hides names with accents.
+la console nasconde i nomi con accenti.
+
+No MIDI files yet.
+Ancora nessun file MIDI.
+
+Nothing playing
+Niente in riproduzione
+
+Organ
+Organo
+
+Part of that file couldn't be read: the rest plays.
+Una parte del file non si è potuta leggere: il resto suona.
+
+Pause
+Pausa
+
+Percussion
+Percussioni
+
+Piano
+Pianoforte
+
+Pipe
+Flauti
+
+Play
+Suona
+
+Put .mid files in this folder on the card:
+Metti file .mid in questa cartella della scheda:
+
+Reed
+Ance
+
+Repeat
+Ripeti
+
+Sound effects
+Effetti sonori
+
+Strings
+Archi
+
+Synth
+Synth
+
+Synth effects
+Effetti synth
+
+Synth lead
+Synth solista
+
+Synth pad
+Tappeto synth
+
+Tempo
+Tempo
+
+That file couldn't be read.
+Quel file non si è potuto leggere.
+
+That file is too big: MIDI files of up to 4 MB are played.
+Quel file è troppo grande: si suonano file MIDI fino a 4 MB.
+
+That file isn't a MIDI file.
+Quel file non è un file MIDI.
+
+That MIDI file has no notes to play.
+Quel file MIDI non ha note da suonare.
+
+There isn't memory enough for that file.
+Non c'è memoria sufficiente per quel file.
+
+Vibraphone
+Vibrafono

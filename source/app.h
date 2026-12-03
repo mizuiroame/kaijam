@@ -12,6 +12,8 @@
 #include "config.h"
 #include "engine.h"
 #include "mic.h"
+#include "midifile.h"
+#include "midilist.h"
 #include "notice.h"
 #include "setups.h"
 #include "sysinfo.h"
@@ -23,6 +25,7 @@ typedef enum {
     VIEW_METRONOME,
     VIEW_TONES,
     VIEW_TUNER,
+    VIEW_MIDI,
     VIEW_COUNT,
 } View;
 
@@ -87,6 +90,15 @@ typedef enum {
     TUNER_CONTROLS,
 } TunerControl;
 
+typedef enum {
+    MIDI_TAB_FILES,         // Left and right pick a file; A plays it.
+    MIDI_TAB_POSITION,      // Left and right: 5 seconds back or on.
+    MIDI_TAB_SPEED,
+    MIDI_TAB_LOOP,
+    MIDI_TAB_CHANNELS,  // Left and right pick a channel; A silences it or not.
+    MIDI_TAB_CONTROLS,
+} MidiControl;
+
 // What can be done in Saved setups, on the row picked (0 is "Save the current one").
 typedef enum {
     SETUPS_CHOOSE,    // A: save, or load the one picked.
@@ -145,6 +157,24 @@ typedef struct {
     bool mic_failed;
     bool in_focus;            // KaiJam is in front (main.c).
     MicStatus mic_last;       // The last time it was open, for the diagnostics.
+
+    // MIDI files: the list of the midi folder, and two songs, so one can be
+    // read while the engine still plays the other (it's freed once it doesn't).
+    MidiList midi_files;
+    int midi_cursor;          // The file picked.
+    int midi_open;            // The file of the song playing, or -1.
+    int midi_wanted;          // A file to open once a song is free, or -1.
+    MidiControl midi_focus;
+    MidiSong midi_songs[2];
+    int midi_current;         // The song the engine has, or -1;
+    int midi_retired;         // and the one it had, until it lets it go; or -1.
+    bool midi_playing;        // Asked to play (it stops by itself at the end).
+    uint64_t midi_seek_us;    // The last place asked for.
+    uint64_t midi_sent_frame; // The engine's sample when the last command was sent,
+    uint64_t midi_seek_frame; // and the last place asked for.
+    unsigned midi_commands;   // Sent to the engine so far.
+    uint16_t midi_muted;      // The song's channels not heard.
+    int midi_channel;         // The channel picked.
 
     // Saved setups.
     SetupList setups;
@@ -257,6 +287,28 @@ void appStartLanguages(App *app);
 void appChangeSetting(App *app, int row, int delta, uint64_t now_ns);
 void appActivateSetting(App *app, int row, uint64_t now_ns);
 void appSettingValue(const App *app, int row, char *out, size_t size);
+
+// app_midi.c
+void appMidiList(App *app);  // The midi folder's files, read again.
+// Reads the file (an index of midi_files) and plays it.
+void appMidiOpen(App *app, int file, uint64_t now_ns);
+void appMidiToggle(App *app);
+void appMidiRestart(App *app);
+void appMidiSkip(App *app, int seconds);
+void appMidiSeekPermille(App *app, int permille);
+void appMidiSpeed(App *app, int delta, uint64_t now_ns);
+void appMidiLoop(App *app, uint64_t now_ns);
+void appMidiMute(App *app, int channel);
+void appMidiPage(App *app, int delta);  // The list's cursor, a page up or down.
+void appMidiButtons(App *app, uint64_t pressed, uint64_t now_ns);
+// Once per frame: frees what the engine let go, opens what waits, sees the end.
+void appMidiUpdate(App *app, uint64_t now_ns);
+// The song playing (NULL if none), and where it is.
+const MidiSong *appMidiSong(const App *app);
+uint64_t appMidiPosition(const App *app);
+void appMidiFolder(const App *app, char *out, size_t size);
+// Once the sound has stopped, at exit: the songs freed.
+void appMidiFree(App *app);
 
 // app_setups.c
 void appSetupsLoadList(App *app);  // From the card, at the start.

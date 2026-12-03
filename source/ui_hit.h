@@ -36,6 +36,16 @@ typedef enum {
     // The tuner.
     HIT_TUNER_STRING,  // arg: one of the instrument's strings, or -1 for none chosen.
     HIT_TUNER_ACTION,  // Freezes, listens, or tries again.
+    // MIDI files.
+    HIT_MIDI_FILE,     // arg: a file of the list: plays it (or pauses it, if it's the one playing).
+    HIT_MIDI_PAGE,     // arg: -1 or 1, a page of the list.
+    HIT_MIDI_PLAY,     // Plays or pauses.
+    HIT_MIDI_RESTART,  // To the start.
+    HIT_MIDI_SKIP,     // arg: seconds back or on.
+    HIT_MIDI_SEEK,     // arg: where in the song, in thousandths.
+    HIT_MIDI_SPEED,    // arg: -1 or 1.
+    HIT_MIDI_LOOP,     // arg: -1 or 1 (either turns it on or off).
+    HIT_MIDI_CHANNEL,  // arg: a channel: silences it, or lets it be heard again.
     // Panels.
     HIT_MENU_ITEM,     // arg: MenuItem, ExitItem or MicItem.
     HIT_SETTING,       // arg: SettingRow. A tap picks a choice, a tap on the picked one steps it; a page opens.

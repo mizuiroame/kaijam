@@ -14,6 +14,8 @@ int main(int argc, char **argv)
     if (system("rm -rf " TMP_ROOT " && mkdir -p " TMP_ROOT) != 0)
         return 1;
     if (!tuner_only) {
+        testMidi();
+        testGm();
         testSpsc();
         testMetronome();
         testPractice();

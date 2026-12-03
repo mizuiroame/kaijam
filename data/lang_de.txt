@@ -824,3 +824,150 @@ Mollakkord
 
 Polyrhythm %d:%d
 Polyrhythmus %d:%d
+
+MIDI
+MIDI
+
+MIDI files
+MIDI-Dateien
+
+%s  ·  %d bpm  ·  %d channels
+%s  ·  %d bpm  ·  %d Kanäle
+
+[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] Spielen  [<>] Datei  [-] Metronom  [ZL][ZR] Tabs  [+] Menü
+
+[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
+[A] Spielen  [<>] Datei  [^v] nächstes Element  [Y] von vorn  [L][R] 10 s  [+] Menü
+
+[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
+[A] Spielen/Pause  [<>] Ändern  [^v] nächstes Element  [B] Dateien  [Y] von vorn  [L][R] 10 s  [+] Menü
+
+[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu
+[A] stumm/hörbar  [<>] Kanal  [^v] nächstes Element  [B] Dateien  [L][R] 10 s  [+] Menü
+
+Bells
+Glocken
+
+Brass
+Blechbläser
+
+Channel %d: %s
+Kanal %d: %s
+
+Channel %d: %s (silent)
+Kanal %d: %s (stumm)
+
+Channels: a tap silences one, or brings it back
+Kanäle: Antippen schaltet einen stumm oder wieder an
+
+Choose a file: it plays with KaiJam's own
+Wähle eine Datei: Sie spielt mit KaiJams eigenen
+
+instruments, made without recordings.
+Instrumenten, ganz ohne Aufnahmen.
+
+It keeps playing in the other tabs.
+Sie spielt in den anderen Tabs weiter.
+
+Drums
+Schlagzeug
+
+Electric piano
+E-Piano
+
+Ensemble
+Ensemble
+
+Ethnic
+Ethno
+
+From the start
+Von vorn
+
+Instruments' volume
+Lautstärke der Instrumente
+
+The MIDI files', apart from the console's own volume.
+Die der MIDI-Dateien, unabhängig von der Lautstärke der Konsole.
+
+Names in plain letters (A-Z, 0-9):
+Namen nur mit einfachen Zeichen (A-Z, 0-9):
+
+the console hides names with accents.
+Die Konsole blendet Namen mit Umlauten aus.
+
+No MIDI files yet.
+Noch keine MIDI-Dateien.
+
+Nothing playing
+Nichts läuft
+
+Organ
+Orgel
+
+Part of that file couldn't be read: the rest plays.
+Ein Teil der Datei war nicht lesbar: Der Rest spielt.
+
+Pause
+Pause
+
+Percussion
+Perkussion
+
+Piano
+Klavier
+
+Pipe
+Flöten
+
+Play
+Spielen
+
+Put .mid files in this folder on the card:
+Lege .mid-Dateien in diesen Ordner der Karte:
+
+Reed
+Rohrblätter
+
+Repeat
+Wiederholen
+
+Sound effects
+Soundeffekte
+
+Strings
+Streicher
+
+Synth
+Synthesizer
+
+Synth effects
+Synth-Effekte
+
+Synth lead
+Synth-Lead
+
+Synth pad
+Synth-Fläche
+
+Tempo
+Tempo
+
+That file couldn't be read.
+Diese Datei war nicht lesbar.
+
+That file is too big: MIDI files of up to 4 MB are played.
+Diese Datei ist zu groß: MIDI-Dateien bis 4 MB werden gespielt.
+
+That file isn't a MIDI file.
+Diese Datei ist keine MIDI-Datei.
+
+That MIDI file has no notes to play.
+Diese MIDI-Datei hat keine Noten zum Spielen.
+
+There isn't memory enough for that file.
+Für diese Datei reicht der Speicher nicht.
+
+Vibraphone
+Vibrafon

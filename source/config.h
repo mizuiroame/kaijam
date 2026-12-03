@@ -31,6 +31,7 @@ typedef enum {
     START_METRONOME,
     START_TONES,
     START_TUNER,
+    START_MIDI,
     START_COUNT,
 } StartView;
 
@@ -57,6 +58,7 @@ typedef struct {
     int click_sound;            // ClickKind.
     int click_volume, tone_volume;  // Percent.
     int light_delay;            // Milliseconds the beat's light waits.
+    int inst_volume;            // Percent: the MIDI files'.
 
     int a4;                     // Hertz.
     int calibration;            // Tenths of a cent added to every note.
@@ -82,6 +84,9 @@ typedef struct {
     int tone_sound;             // ToneSound.
     int tone_chord;             // DroneChord: the note alone, with its fifth, or a chord.
     bool mic_asked;             // The Tuner's notice about the microphone was accepted.
+
+    int midi_speed;             // Percent of the file's tempo.
+    int midi_loop;              // 0 or 1: the song starts again at its end.
 
     bool update_check;          // Asks GitHub once a day for a newer KaiJam.
     long long update_checked;   // When it last asked (seconds since 1970), 0 never.

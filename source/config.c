@@ -55,6 +55,9 @@ static const IntKey INTS[] = {
     {"tone_note", offsetof(Config, tone_note), TUNING_NOTE_MIN, TUNING_NOTE_MAX},
     {"tone_sound", offsetof(Config, tone_sound), 0, TONE_SOUND_COUNT - 1},
     {"tone_chord", offsetof(Config, tone_chord), 0, DRONE_CHORDS - 1},
+    {"inst_volume", offsetof(Config, inst_volume), 0, 100},
+    {"midi_speed", offsetof(Config, midi_speed), 25, 200},
+    {"midi_loop", offsetof(Config, midi_loop), 0, 1},
 };
 #define INT_COUNT (sizeof(INTS) / sizeof(INTS[0]))
 
@@ -82,6 +85,8 @@ void configDefaults(Config *c)
     c->mute_play = 3;
     c->mute_bars = 1;
     c->tone_note = 69;
+    c->inst_volume = 80;
+    c->midi_speed = 100;
     c->update_check = true;  // As the other Kai apps: off in Settings > About.
     c->custom = instrumentTuning(INSTRUMENT_GUITAR, NULL);
     for (int i = 1; i <= METER_BEATS_MAX; i++)

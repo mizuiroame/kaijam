@@ -824,3 +824,150 @@ Minor chord
 
 Polyrhythm %d:%d
 폴리리듬 %d:%d
+
+MIDI
+MIDI
+
+MIDI files
+MIDI 파일
+
+%s  ·  %d bpm  ·  %d channels
+%s  ·  %d bpm  ·  %d 채널
+
+[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 재생  [<>] 파일  [-] 메트로놈  [ZL][ZR] 탭  [+] 메뉴
+
+[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 재생  [<>] 파일  [^v] 다음 항목  [Y] 처음부터  [L][R] 10초  [+] 메뉴
+
+[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 재생/일시정지  [<>] 변경  [^v] 다음 항목  [B] 파일  [Y] 처음부터  [L][R] 10초  [+] 메뉴
+
+[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu
+[A] 음소거/듣기  [<>] 채널  [^v] 다음 항목  [B] 파일  [L][R] 10초  [+] 메뉴
+
+Bells
+벨
+
+Brass
+금관
+
+Channel %d: %s
+채널 %d: %s
+
+Channel %d: %s (silent)
+채널 %d: %s (음소거)
+
+Channels: a tap silences one, or brings it back
+채널: 탭하면 음소거, 다시 탭하면 복원
+
+Choose a file: it plays with KaiJam's own
+파일을 고르세요. KaiJam이 직접 만든
+
+instruments, made without recordings.
+악기로 연주합니다(녹음 없이).
+
+It keeps playing in the other tabs.
+다른 탭에서도 계속 재생됩니다.
+
+Drums
+드럼
+
+Electric piano
+일렉트릭 피아노
+
+Ensemble
+앙상블
+
+Ethnic
+민속 악기
+
+From the start
+처음부터
+
+Instruments' volume
+악기 음량
+
+The MIDI files', apart from the console's own volume.
+MIDI 파일의 음량입니다(본체 음량과 별도).
+
+Names in plain letters (A-Z, 0-9):
+이름은 영문과 숫자(A-Z, 0-9)로:
+
+the console hides names with accents.
+다른 문자가 들어간 이름은 콘솔에서 숨겨집니다.
+
+No MIDI files yet.
+아직 MIDI 파일이 없습니다.
+
+Nothing playing
+재생 중인 곡 없음
+
+Organ
+오르간
+
+Part of that file couldn't be read: the rest plays.
+파일 일부를 읽지 못했습니다. 나머지를 재생합니다.
+
+Pause
+일시정지
+
+Percussion
+타악기
+
+Piano
+피아노
+
+Pipe
+관악기(플루트류)
+
+Play
+재생
+
+Put .mid files in this folder on the card:
+SD 카드의 이 폴더에 .mid 파일을 넣으세요:
+
+Reed
+리드 악기
+
+Repeat
+반복
+
+Sound effects
+효과음
+
+Strings
+현악기
+
+Synth
+신스
+
+Synth effects
+신스 효과
+
+Synth lead
+신스 리드
+
+Synth pad
+신스 패드
+
+Tempo
+템포
+
+That file couldn't be read.
+그 파일을 읽을 수 없습니다.
+
+That file is too big: MIDI files of up to 4 MB are played.
+파일이 너무 큽니다. 4 MB 이하의 MIDI 파일만 재생됩니다.
+
+That file isn't a MIDI file.
+그 파일은 MIDI 파일이 아닙니다.
+
+That MIDI file has no notes to play.
+그 MIDI 파일에는 연주할 음표가 없습니다.
+
+There isn't memory enough for that file.
+그 파일을 열 메모리가 부족합니다.
+
+Vibraphone
+비브라폰

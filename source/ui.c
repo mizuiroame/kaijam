@@ -18,7 +18,7 @@
 #define BATTERY_LOW 15
 #define COLOR_CHARGING COLOR_GOOD
 
-static const char *const VIEW_NAMES[VIEW_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner")};
+static const char *const VIEW_NAMES[VIEW_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("MIDI")};
 
 static void drawTabs(const App *app)
 {
@@ -122,6 +122,18 @@ static const char *tunerHelp(const App *app)
                    : T("[A] freeze  [<>] instrument  [-] metronome  [ZL][ZR] tabs  [+] menu");
 }
 
+static const char *midiHelp(const App *app)
+{
+    switch (app->midi_focus) {
+    case MIDI_TAB_FILES:
+        return appMidiSong(app) ? T("[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu")
+                                : T("[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu");
+    case MIDI_TAB_CHANNELS:
+        return T("[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu");
+    default: return T("[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu");
+    }
+}
+
 static const char *footerHelp(const App *app)
 {
     if (app->overlay != OVERLAY_NONE)
@@ -135,6 +147,7 @@ static const char *footerHelp(const App *app)
     case VIEW_TONES:
         return T("[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  "
                  "[+] menu");
+    case VIEW_MIDI: return midiHelp(app);
     default: return tunerHelp(app);
     }
 }
@@ -152,6 +165,7 @@ void uiDraw(const App *app, uint64_t now_ns)
     switch (app->view) {
     case VIEW_METRONOME: uiDrawMetronome(app, now_ns); break;
     case VIEW_TONES: uiDrawTones(app); break;
+    case VIEW_MIDI: uiDrawMidi(app); break;
     default: uiDrawTuner(app); break;
     }
     uiDrawOverlay(app);
