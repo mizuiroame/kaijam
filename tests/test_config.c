@@ -44,6 +44,10 @@ static void testRoundTrip(void)
     a.custom = (Tuning){7, {33, 40, 45, 50, 55, 59, 64}};
     a.mic_asked = true;
     a.latency = LATENCY_SAFE;
+    a.piano_sound = 3;
+    a.piano_octave = 5;
+    a.piano_sustain = 1;
+    a.pads_kit = 1;
     strcpy(a.language, "es");
     strcpy(a.background, "sea.png");
     a.update_check = false;
@@ -53,6 +57,7 @@ static void testRoundTrip(void)
     configLoad(&b, FOLDER);
     CHECK(memcmp(&a, &b, sizeof(a)) == 0);
     CHECK(configBufferFrames(a.latency) == 1024 && configBufferFrames(LATENCY_LOW) == 480);
+    CHECK(configBufferFrames(LATENCY_LOWEST) == 240);
     strcpy(a.background, "../x.png");  // Never out of the folder, nor another setting.
     strcpy(a.language, "e\nbpm=20");
     strcpy(a.update_tag, "v1\nbpm=20");

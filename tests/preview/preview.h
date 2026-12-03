@@ -53,3 +53,6 @@ void previewDrone(void);
 
 // preview_midi.c
 void previewMidi(void);
+
+// preview_keys.c
+void previewKeys(void);

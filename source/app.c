@@ -21,9 +21,13 @@ void appInit(App *app, const char *config_folder, Engine *engine, Tuner *tuner)
     app->tuner_string = TUNER_AUTO;
     app->in_focus = true;
     app->midi_open = app->midi_wanted = app->midi_current = app->midi_retired = -1;
+    app->piano_focus = PIANO_KEYS;
+    app->pads_focus = PADS_PADS;
+    app->keys_button_note = -1;
     tapReset(&app->tap);
     beatLightReset(&app->light);
     appMetroSync(app);
+    appKeysSync(app);
     appSetupsLoadList(app);
     appSetView(app, (View)app->config.start_view, 0);
 }
@@ -59,6 +63,8 @@ static void saveSoon(App *app, uint64_t now_ns)
 void appSetView(App *app, View view, uint64_t now_ns)
 {
     (void)now_ns;
+    if (app->view != view && (app->view == VIEW_PIANO || app->view == VIEW_PADS))
+        appKeysRelease(app);  // A held by the buttons, and what fingers hold, let go.
     app->view = view;
     if (view == VIEW_MIDI)
         appMidiList(app);  // Files put in since are seen.
@@ -96,6 +102,7 @@ void appUpdate(App *app, uint64_t now_ns)
         app->metro_started_ns = now_ns;  // From bar 1, after a count-in.
     appTunerUpdate(app, now_ns);
     appMidiUpdate(app, now_ns);
+    appKeysUpdate(app);
     appUpdatesTick(app, now_ns);
     saveSoon(app, now_ns);
     app->notice_count = noticeVisible(&app->notices, now_ns, app->notice_views);
@@ -123,6 +130,8 @@ void appHandleButtons(App *app, uint64_t pressed, uint64_t now_ns)
     switch (app->view) {
     case VIEW_METRONOME: appMetroButtons(app, pressed, now_ns); break;
     case VIEW_TONES: appTonesButtons(app, pressed, now_ns); break;
+    case VIEW_PIANO:
+    case VIEW_PADS: appKeysButtons(app, pressed, now_ns); break;
     case VIEW_MIDI: appMidiButtons(app, pressed, now_ns); break;
     default: appTunerButtons(app, pressed, now_ns); break;
     }
@@ -230,6 +239,30 @@ static void tapMidi(App *app, const HitRegion *r, uint64_t now_ns)
     }
 }
 
+static void tapKeys(App *app, const HitRegion *r, uint64_t now_ns)
+{
+    switch (r->kind) {
+    case HIT_KEY: appKeysTap(app, r->arg); break;
+    case HIT_PIANO_SOUND:
+        app->piano_focus = PIANO_SOUND;
+        appPianoSound(app, r->arg, now_ns);
+        break;
+    case HIT_PIANO_OCTAVE:
+        app->piano_focus = PIANO_OCTAVE;
+        appPianoOctave(app, r->arg, now_ns);
+        break;
+    case HIT_PIANO_SUSTAIN:
+        app->piano_focus = PIANO_SUSTAIN;
+        appPianoSustain(app, now_ns);
+        break;
+    case HIT_PADS_KIT:
+        app->pads_focus = PADS_KIT;
+        appPadsKit(app, now_ns);
+        break;
+    default: break;
+    }
+}
+
 static void tapOverlay(App *app, const HitRegion *r, uint64_t now_ns)
 {
     switch (r->kind) {
@@ -288,6 +321,7 @@ bool appTap(App *app, int x, int y, uint64_t now_ns)
         tapMetronome(app, r, now_ns);
         tapNotes(app, r, now_ns);
         tapMidi(app, r, now_ns);
+        tapKeys(app, r, now_ns);
         tapOverlay(app, r, now_ns);
         break;
     }

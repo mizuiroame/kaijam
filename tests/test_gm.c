@@ -264,10 +264,17 @@ static void testEngineSong(void)
     CHECK(atomic_load(&g_song_engine.song) == NULL);  // Now the song can be freed.
     midiFree(&song);
     // The Piano's channel, as the live input plays it.
-    EngineCommand on = {.type = ENGINE_NOTE_ON, .kind = GM_CH_PIANO, .id = 60, .accent = 100};
+    EngineCommand on = {.type = ENGINE_NOTE_ON, .kind = GM_CH_PIANO, .id = 60, .accent = 100, .at = 1234};
     CHECK(engineSend(&g_song_engine, ENGINE_FROM_LIVE, &on));
+    uint64_t at = atomic_load(&g_song_engine.frame);
     engineRender(&g_song_engine, buffer, 480);
     CHECK(atomic_load(&g_song_engine.inst_voices_on) == 1 && abs(buffer[400]) > 0);
+    // A finger's note says when it was read, and the sample it starts at.
+    CHECK(engineNextProbe(&g_song_engine, &probe) && probe.sent == 1234 && probe.frame == at);
+    on.at = 0;  // The buttons' notes don't.
+    CHECK(engineSend(&g_song_engine, ENGINE_FROM_LIVE, &on));
+    engineRender(&g_song_engine, buffer, 480);
+    CHECK(!engineNextProbe(&g_song_engine, &probe));
     send((EngineCommand){.type = ENGINE_KEYS_UP, .id = 1 << GM_CH_PIANO});
     for (int i = 0; i < 100; i++)
         engineRender(&g_song_engine, buffer, 480);

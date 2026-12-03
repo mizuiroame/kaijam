@@ -224,7 +224,13 @@ static bool channelOk(int channel)
 static void obeyInstrument(Engine *e, const EngineCommand *c, uint64_t frame)
 {
     switch (c->type) {
-    case ENGINE_NOTE_ON: gmNoteOn(&e->gm, c->kind, c->id, c->accent); break;
+    case ENGINE_NOTE_ON:
+        gmNoteOn(&e->gm, c->kind, c->id, c->accent);
+        if (c->at) {  // A finger's note: when it was read, and the sample that plays it.
+            EngineProbe probe = {c->at, frame};
+            spscPush(&e->probes, &probe);
+        }
+        break;
     case ENGINE_NOTE_OFF: gmNoteOff(&e->gm, c->kind, c->id); break;
     case ENGINE_PROGRAM:
         if (channelOk(c->kind))

@@ -18,7 +18,8 @@
 #define BATTERY_LOW 15
 #define COLOR_CHARGING COLOR_GOOD
 
-static const char *const VIEW_NAMES[VIEW_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("MIDI")};
+static const char *const VIEW_NAMES[VIEW_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("Piano"),
+                                                     N_("Pads"),      N_("MIDI")};
 
 static void drawTabs(const App *app)
 {
@@ -134,6 +135,16 @@ static const char *midiHelp(const App *app)
     }
 }
 
+static const char *keysHelp(const App *app)
+{
+    if (app->view == VIEW_PADS)
+        return app->pads_focus == PADS_PADS ? T("[A] play  [<>] pad  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu")
+                                            : T("[<>] change  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu");
+    return app->piano_focus == PIANO_KEYS
+               ? T("[A] play  [<>] key  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu")
+               : T("[<>] change  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu");
+}
+
 static const char *footerHelp(const App *app)
 {
     if (app->overlay != OVERLAY_NONE)
@@ -148,6 +159,8 @@ static const char *footerHelp(const App *app)
         return T("[A] play/stop  [<>] change  [^v] next control  [X] instrument  [Y] sound  [L][R] A4  [-] metronome  "
                  "[+] menu");
     case VIEW_MIDI: return midiHelp(app);
+    case VIEW_PIANO:
+    case VIEW_PADS: return keysHelp(app);
     default: return tunerHelp(app);
     }
 }
@@ -166,6 +179,8 @@ void uiDraw(const App *app, uint64_t now_ns)
     case VIEW_METRONOME: uiDrawMetronome(app, now_ns); break;
     case VIEW_TONES: uiDrawTones(app); break;
     case VIEW_MIDI: uiDrawMidi(app); break;
+    case VIEW_PIANO: uiDrawPiano(app); break;
+    case VIEW_PADS: uiDrawPads(app); break;
     default: uiDrawTuner(app); break;
     }
     uiDrawOverlay(app);

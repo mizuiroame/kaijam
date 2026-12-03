@@ -363,9 +363,6 @@ Ricerca...
 Low
 Bassa
 
-Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
-Bassa: il suono esce prima dopo un tocco. Sicura: se lo senti interrompersi. Le cuffie Bluetooth aggiungono il loro ritardo.
-
 Low: tighten the string
 Bassa: tendi la corda
 
@@ -971,3 +968,99 @@ Non c'è memoria sufficiente per quel file.
 
 Vibraphone
 Vibrafono
+
+%.1f ms (median of %d)
+%.1f ms (mediana di %d)
+
+[<>] change  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[<>] cambia  [^v] controllo successivo  [L][R] ottava  [X] suono  [Y] pedale  [+] menu
+
+[<>] change  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[<>] cambia  [^v] controllo successivo  [X] kit  [ZL][ZR] schede  [+] menu
+
+[A] play  [<>] key  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[A] suona  [<>] tasto  [^v] controllo successivo  [L][R] ottava  [X] suono  [Y] pedale  [+] menu
+
+[A] play  [<>] pad  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[A] suona  [<>] pad  [^v] controllo successivo  [X] kit  [ZL][ZR] schede  [+] menu
+
+Acoustic
+Acustica
+
+Electronic
+Elettronica
+
+Clap
+Battito di mani
+
+Cowbell
+Campanaccio
+
+Crash
+Crash
+
+Hi-hat
+Hi-hat
+
+Open hi-hat
+Hi-hat aperto
+
+High conga
+Conga acuta
+
+Low conga
+Conga grave
+
+High tom
+Tom acuto
+
+Middle tom
+Tom medio
+
+Low tom
+Tom grave
+
+Kick
+Cassa
+
+Maracas
+Maracas
+
+Ride
+Ride
+
+Rim
+Cerchio
+
+Snare
+Rullante
+
+Tambourine
+Tamburello
+
+Keys
+Tasti
+
+Kit
+Kit
+
+Sustain
+Pedale
+
+Pads
+Pad
+
+Lowest
+Minima
+
+Lowest and Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+Minima e Bassa: il suono esce prima dopo un tocco. Sicura: se lo senti interrompersi. Le cuffie Bluetooth aggiungono il loro ritardo.
+
+Play the Piano or the Pads first
+Suona prima il Pianoforte o i Pad
+
+Touch to sound, in KaiJam
+Dal tocco al suono, in KaiJam
+
+From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
+Dalla lettura di un dito sul Pianoforte o sui Pad al suono che esce da KaiJam. Schermo e altoparlante aggiungono il loro.

@@ -88,6 +88,8 @@ typedef struct {
     int setups_cursor, setups_armed;
     int midi_cursor, midi_open, midi_focus, midi_channel;
     unsigned midi_commands;
+    int piano_focus, pads_focus, piano_cursor, pads_cursor;
+    unsigned keys_sent;
 } Snapshot;
 
 static Snapshot snapshot(const App *app)
@@ -119,6 +121,11 @@ static Snapshot snapshot(const App *app)
     s.midi_focus = app->midi_focus;
     s.midi_channel = app->midi_channel;
     s.midi_commands = app->midi_commands;
+    s.piano_focus = app->piano_focus;
+    s.pads_focus = app->pads_focus;
+    s.piano_cursor = app->piano_cursor;
+    s.pads_cursor = app->pads_cursor;
+    s.keys_sent = app->keys_sent;
     for (int i = 0; i < app->notices.count; i++)
         s.notices += app->notices.items[i].id + app->notices.items[i].length_ns;
     return s;
@@ -679,6 +686,7 @@ int main(int argc, char **argv)
     previewSetups();
     previewDrone();
     previewMidi();
+    previewKeys();
     saveFlow();
     fontExit();
     printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);

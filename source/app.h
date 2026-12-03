@@ -12,6 +12,7 @@
 #include "config.h"
 #include "engine.h"
 #include "mic.h"
+#include "keys.h"
 #include "midifile.h"
 #include "midilist.h"
 #include "notice.h"
@@ -25,6 +26,8 @@ typedef enum {
     VIEW_METRONOME,
     VIEW_TONES,
     VIEW_TUNER,
+    VIEW_PIANO,
+    VIEW_PADS,
     VIEW_MIDI,
     VIEW_COUNT,
 } View;
@@ -98,6 +101,22 @@ typedef enum {
     MIDI_TAB_CHANNELS,  // Left and right pick a channel; A silences it or not.
     MIDI_TAB_CONTROLS,
 } MidiControl;
+
+typedef enum {
+    PIANO_SOUND,
+    PIANO_OCTAVE,
+    PIANO_SUSTAIN,
+    PIANO_KEYS,  // Left and right pick a key; A plays it while it's held.
+    PIANO_CONTROLS,
+} PianoControl;
+
+typedef enum {
+    PADS_KIT,
+    PADS_PADS,  // Left and right pick a pad; A hits it.
+    PADS_CONTROLS,
+} PadsControl;
+
+#define KEYS_LATENCIES 32  // Touches to sound measured, the last ones kept.
 
 // What can be done in Saved setups, on the row picked (0 is "Save the current one").
 typedef enum {
@@ -175,6 +194,19 @@ typedef struct {
     unsigned midi_commands;   // Sent to the engine so far.
     uint16_t midi_muted;      // The song's channels not heard.
     int midi_channel;         // The channel picked.
+
+    // Piano and Pads. Fingers play them in the live input's thread; the
+    // buttons and, if that thread couldn't start, taps play them here.
+    PianoControl piano_focus;
+    PadsControl pads_focus;
+    int piano_cursor;         // A key, from the first (0 to 24).
+    int pads_cursor;          // A pad, from the top left.
+    int keys_button_note;     // The note A holds, or -1;
+    int keys_button_channel;  // on this channel.
+    unsigned keys_sent;       // Notes sent from here.
+    int keys_latency_us[KEYS_LATENCIES];  // Touch to sound, the last ones measured;
+    int keys_latency_count;   // how many there are,
+    int keys_latency_next;    // and where the next goes.
 
     // Saved setups.
     SetupList setups;
@@ -309,6 +341,28 @@ uint64_t appMidiPosition(const App *app);
 void appMidiFolder(const App *app, char *out, size_t size);
 // Once the sound has stopped, at exit: the songs freed.
 void appMidiFree(App *app);
+
+// app_keys.c
+// The Piano's keys or the Pads as the screen has them now (kind KEYS_NONE elsewhere).
+KeysLayout appKeysLayout(const App *app);
+// The sound, octave, pedal and kit, to the engine.
+void appKeysSync(App *app);
+// Leaving the tab: every note lets go.
+void appKeysRelease(App *app);
+void appPianoSound(App *app, int delta, uint64_t now_ns);
+void appPianoOctave(App *app, int delta, uint64_t now_ns);
+void appPianoSustain(App *app, uint64_t now_ns);
+void appPadsKit(App *app, uint64_t now_ns);
+// A tap on a key or a pad (if the live thread doesn't play them): a short note.
+void appKeysTap(App *app, int note);
+void appKeysButtons(App *app, uint64_t pressed, uint64_t now_ns);
+// The buttons held now: A let go ends its note.
+void appKeysHeld(App *app, uint64_t held);
+// The notes sounding by the buttons and by the fingers, as bits (two words).
+void appKeysSounding(const App *app, uint64_t held[2]);
+// Once per frame: the touch-to-sound times the engine answered.
+void appKeysUpdate(App *app);
+void appKeysLatencyValue(const App *app, char *out, size_t size);
 
 // app_setups.c
 void appSetupsLoadList(App *app);  // From the card, at the start.

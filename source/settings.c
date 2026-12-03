@@ -21,8 +21,8 @@ static const struct {
                              N_("If the light and the sound don't match: a TV or Bluetooth headphones sound late. "
                                 "Raise it until they do.")},
     [SETTING_LATENCY] = {N_("Latency"),
-                         N_("Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones "
-                            "add their own delay.")},
+                         N_("Lowest and Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth "
+                            "headphones add their own delay.")},
     [SETTING_A4] = {N_("A4"), N_("The frequency of the A above middle C, for Tones and the Tuner.")},
     [SETTING_CALIBRATION] = {N_("Calibration"),
                              N_("Added to every note of Tones and the Tuner, if another tuner you trust differs.")},
@@ -62,6 +62,9 @@ static const struct {
     [SETTING_DIAG_BUFFER] = {N_("Sound buffers"), N_("How much sound waits to be played.")},
     [SETTING_DIAG_SLOWEST] = {N_("Slowest buffer"), N_("The longest a buffer took to make.")},
     [SETTING_DIAG_FINGERS] = {N_("Most fingers at once"), N_("How many fingers the touch screen has seen together.")},
+    [SETTING_DIAG_TOUCH_SOUND] = {N_("Touch to sound, in KaiJam"),
+                                  N_("From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The "
+                                     "screen and the speaker add their own.")},
     [SETTING_DIAG_MIC] = {N_("Microphone"), N_("Open only in the Tuner. Here it's always closed: this is the last time.")},
     [SETTING_DIAG_MIC_GAPS] = {N_("Microphone's late blocks"),
                                N_("Blocks of sound that came late, and waits with none, the last time it was open.")},
@@ -94,7 +97,7 @@ static const struct {
                               SETTING_COUNT}},
     [SETTINGS_PAGE_DIAGNOSTICS] = {N_("Diagnostics"), SETTING_OPEN_DIAGNOSTICS, SETTINGS_PAGE_ABOUT,
                                    {SETTING_DIAG_GAPS, SETTING_DIAG_BUFFER, SETTING_DIAG_SLOWEST, SETTING_DIAG_FINGERS,
-                                    SETTING_DIAG_MIC, SETTING_DIAG_MIC_GAPS, SETTING_COUNT}},
+                                    SETTING_DIAG_TOUCH_SOUND, SETTING_DIAG_MIC, SETTING_DIAG_MIC_GAPS, SETTING_COUNT}},
 };
 
 static bool validPage(int page)

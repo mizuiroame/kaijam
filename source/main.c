@@ -66,6 +66,8 @@ static void setTapZone(const App *app)
         }
     }
     liveInputSetZone(&zone, !app->metro_on, app->config.click_sound);
+    KeysLayout keys = appKeysLayout(app);  // The Piano's keys or the Pads, as drawn.
+    liveInputSetKeys(&keys);
 }
 
 static void runLoop(App *app)
@@ -81,6 +83,7 @@ static void runLoop(App *app)
         uint64_t pressed = inputRepeatUpdate(&repeat, padGetButtonsDown(&pad), padGetButtons(&pad), now);
         app->in_focus = appletGetFocusState() == AppletFocusState_InFocus;
         appHandleButtons(app, pressed, now);
+        appKeysHeld(app, padGetButtons(&pad));
         readTouch(app, now);
         appUpdate(app, now);
         if (appSounding(app) != awake) {  // The console stays awake while it plays.

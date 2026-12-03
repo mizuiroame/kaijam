@@ -23,6 +23,7 @@
 typedef enum {
     LATENCY_LOW,   // 3 buffers of 10 ms.
     LATENCY_SAFE,  // 3 of 21 ms.
+    LATENCY_LOWEST,  // 3 of 5 ms: for the Piano and the Pads, if the console keeps up.
     LATENCY_COUNT,
 } Latency;
 
@@ -31,6 +32,8 @@ typedef enum {
     START_METRONOME,
     START_TONES,
     START_TUNER,
+    START_PIANO,
+    START_PADS,
     START_MIDI,
     START_COUNT,
 } StartView;
@@ -87,6 +90,10 @@ typedef struct {
 
     int midi_speed;             // Percent of the file's tempo.
     int midi_loop;              // 0 or 1: the song starts again at its end.
+    int piano_sound;            // GmSound.
+    int piano_octave;           // The keyboard's first C (keys.h).
+    int piano_sustain;          // 0 or 1: the pedal down.
+    int pads_kit;               // 0 acoustic, 1 electronic.
 
     bool update_check;          // Asks GitHub once a day for a newer KaiJam.
     long long update_checked;   // When it last asked (seconds since 1970), 0 never.

@@ -89,6 +89,16 @@ int liveInputMostFingers(void)
     return 3;
 }
 
+void liveInputSetKeys(const KeysLayout *keys)
+{
+    (void)keys;
+}
+
+void liveInputHeld(uint64_t held[2])
+{
+    held[0] = held[1] = 0;
+}
+
 // The update check: no network on the PC. What it says is set by the preview.
 UpdateStatus g_stub_update;
 

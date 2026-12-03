@@ -80,6 +80,16 @@ static int wrap(int value, int delta, int count)
     return ((value + delta) % count + count) % count;
 }
 
+// Latency steps from the shortest to the safest: Lowest, Low, Safe.
+static int latencyStep(int latency, int delta)
+{
+    static const int ORDER[LATENCY_COUNT] = {LATENCY_LOWEST, LATENCY_LOW, LATENCY_SAFE};
+    int at = 0;
+    while (at < LATENCY_COUNT - 1 && ORDER[at] != latency)
+        at++;
+    return ORDER[wrap(at, delta, LATENCY_COUNT)];
+}
+
 static int clamp(int value, int lo, int hi)
 {
     return value < lo ? lo : value > hi ? hi : value;
@@ -157,7 +167,7 @@ static void changeSound(App *app, int row, int delta)
         c->light_delay = clamp(c->light_delay + delta * LIGHT_DELAY_STEP, LIGHT_DELAY_MIN, LIGHT_DELAY_MAX);
         break;
     case SETTING_LATENCY:
-        c->latency = wrap(c->latency, delta, LATENCY_COUNT);
+        c->latency = latencyStep(c->latency, delta);
         audioOutSetBuffer(configBufferFrames(c->latency));
         break;
     default: break;
@@ -262,6 +272,7 @@ static void diagnosticValue(const App *app, int row, char *out, size_t size)
         break;
     case SETTING_DIAG_SLOWEST: snprintf(out, size, "%.2f ms", s.slowest_us / 1000.0); break;
     case SETTING_DIAG_FINGERS: snprintf(out, size, "%d", liveInputMostFingers()); break;
+    case SETTING_DIAG_TOUCH_SOUND: appKeysLatencyValue(app, out, size); break;
     case SETTING_DIAG_MIC: micValue(app, out, size); break;
     case SETTING_DIAG_MIC_GAPS: snprintf(out, size, "%d / %d", app->mic_last.gaps, app->mic_last.stalls); break;
     default: out[0] = '\0'; break;
@@ -276,7 +287,10 @@ static void soundValue(const Config *c, int row, char *out, size_t size)
     case SETTING_TONE_VOLUME: snprintf(out, size, "%d%%", c->tone_volume); break;
     case SETTING_INST_VOLUME: snprintf(out, size, "%d%%", c->inst_volume); break;
     case SETTING_LIGHT_DELAY: snprintf(out, size, "%+d ms", c->light_delay); break;
-    case SETTING_LATENCY: snprintf(out, size, "%s", c->latency == LATENCY_LOW ? T("Low") : T("Safe")); break;
+    case SETTING_LATENCY:
+        snprintf(out, size, "%s",
+                 c->latency == LATENCY_LOW ? T("Low") : c->latency == LATENCY_SAFE ? T("Safe") : T("Lowest"));
+        break;
     case SETTING_A4: snprintf(out, size, "%d Hz", c->a4); break;
     case SETTING_CALIBRATION: snprintf(out, size, T("%+.1f cents"), c->calibration / 10.0); break;
     case SETTING_NOTE_NAMES:
@@ -290,7 +304,8 @@ static void soundValue(const Config *c, int row, char *out, size_t size)
 
 void appSettingValue(const App *app, int row, char *out, size_t size)
 {
-    static const char *const VIEWS[START_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("MIDI")};
+    static const char *const VIEWS[START_COUNT] = {N_("Metronome"), N_("Tones"), N_("Tuner"), N_("Piano"),
+                                                   N_("Pads"),      N_("MIDI")};
     const Config *c = &app->config;
     switch (row) {
     case SETTING_LANGUAGE: snprintf(out, size, "%s", c->language_name[0] ? c->language_name : "English"); break;

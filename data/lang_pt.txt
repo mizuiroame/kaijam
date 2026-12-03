@@ -363,9 +363,6 @@ Procurando...
 Low
 Baixa
 
-Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
-Baixa: o som sai antes depois de um toque. Segura: se você ouvir cortes. Fones Bluetooth somam o próprio atraso.
-
 Low: tighten the string
 Baixa: aperte a corda
 
@@ -971,3 +968,99 @@ Não há memória suficiente para esse arquivo.
 
 Vibraphone
 Vibrafone
+
+%.1f ms (median of %d)
+%.1f ms (mediana de %d)
+
+[<>] change  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[<>] mudar  [^v] próximo controle  [L][R] oitava  [X] som  [Y] pedal  [+] menu
+
+[<>] change  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[<>] mudar  [^v] próximo controle  [X] kit  [ZL][ZR] abas  [+] menu
+
+[A] play  [<>] key  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[A] tocar  [<>] tecla  [^v] próximo controle  [L][R] oitava  [X] som  [Y] pedal  [+] menu
+
+[A] play  [<>] pad  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[A] tocar  [<>] pad  [^v] próximo controle  [X] kit  [ZL][ZR] abas  [+] menu
+
+Acoustic
+Acústica
+
+Electronic
+Eletrônica
+
+Clap
+Palmas
+
+Cowbell
+Cowbell
+
+Crash
+Crash
+
+Hi-hat
+Chimbal
+
+Open hi-hat
+Chimbal aberto
+
+High conga
+Conga aguda
+
+Low conga
+Conga grave
+
+High tom
+Tom agudo
+
+Middle tom
+Tom médio
+
+Low tom
+Tom grave
+
+Kick
+Bumbo
+
+Maracas
+Maracas
+
+Ride
+Condução
+
+Rim
+Aro
+
+Snare
+Caixa
+
+Tambourine
+Pandeiro
+
+Keys
+Teclas
+
+Kit
+Kit
+
+Sustain
+Pedal
+
+Pads
+Pads
+
+Lowest
+Mínima
+
+Lowest and Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+Mínima e Baixa: o som sai antes depois de um toque. Segura: se você ouvir cortes. Fones Bluetooth somam o próprio atraso.
+
+Play the Piano or the Pads first
+Toque primeiro o Piano ou os Pads
+
+Touch to sound, in KaiJam
+Do toque ao som, no KaiJam
+
+From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
+De quando um dedo é lido no Piano ou nos Pads até o som sair do KaiJam. A tela e o alto-falante somam o deles.

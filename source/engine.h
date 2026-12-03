@@ -42,7 +42,7 @@ typedef enum {
     ENGINE_CLICK_VOLUME,  // value: 0 to 1.
     ENGINE_TONE_VOLUME,   // value: 0 to 1.
     ENGINE_SILENCE,       // Everything fades out; the metronome stops, and the song.
-    ENGINE_NOTE_ON,       // kind: an instrument's channel (gm.h), id: note, accent: velocity.
+    ENGINE_NOTE_ON,       // kind: an instrument's channel (gm.h), id: note, accent: velocity; at: 0, or a probe's time.
     ENGINE_NOTE_OFF,      // kind, id.
     ENGINE_PROGRAM,       // kind: channel, id: program (a drum channel's: its kit).
     ENGINE_PEDAL,         // kind: channel, id: 1 down, 0 up.

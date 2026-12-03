@@ -363,9 +363,6 @@ Looking...
 Low
 低
 
-Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
-低：タッチ後すぐに音が出ます。安全：音が途切れるとき。Bluetoothヘッドホンは独自の遅延があります。
-
 Low: tighten the string
 低い：弦を締める
 
@@ -971,3 +968,99 @@ There isn't memory enough for that file.
 
 Vibraphone
 ビブラフォン
+
+%.1f ms (median of %d)
+%.1f ms（%d 回の中央値）
+
+[<>] change  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[<>] 変更  [^v] 次の項目  [L][R] オクターブ  [X] 音色  [Y] サステイン  [+] メニュー
+
+[<>] change  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[<>] 変更  [^v] 次の項目  [X] キット  [ZL][ZR] タブ  [+] メニュー
+
+[A] play  [<>] key  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[A] 演奏  [<>] 鍵盤  [^v] 次の項目  [L][R] オクターブ  [X] 音色  [Y] サステイン  [+] メニュー
+
+[A] play  [<>] pad  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[A] 演奏  [<>] パッド  [^v] 次の項目  [X] キット  [ZL][ZR] タブ  [+] メニュー
+
+Acoustic
+アコースティック
+
+Electronic
+エレクトロニック
+
+Clap
+クラップ
+
+Cowbell
+カウベル
+
+Crash
+クラッシュ
+
+Hi-hat
+ハイハット
+
+Open hi-hat
+オープンハイハット
+
+High conga
+ハイコンガ
+
+Low conga
+ローコンガ
+
+High tom
+ハイタム
+
+Middle tom
+ミッドタム
+
+Low tom
+ロータム
+
+Kick
+キック
+
+Maracas
+マラカス
+
+Ride
+ライド
+
+Rim
+リム
+
+Snare
+スネア
+
+Tambourine
+タンバリン
+
+Keys
+鍵盤
+
+Kit
+キット
+
+Sustain
+サステイン
+
+Pads
+パッド
+
+Lowest
+最低
+
+Lowest and Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+最低・低：タッチ後すぐに音が出ます。安全：音が途切れるとき。Bluetoothヘッドホンは独自の遅延があります。
+
+Play the Piano or the Pads first
+先にピアノかパッドを弾いてください
+
+Touch to sound, in KaiJam
+タッチから音まで（KaiJam内）
+
+From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
+ピアノやパッドで指を読んでから、音がKaiJamを出るまで。画面とスピーカーの分は別です。

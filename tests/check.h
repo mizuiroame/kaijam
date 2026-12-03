@@ -29,6 +29,7 @@ void testSpsc(void);
 void testEngine(void);
 void testBeatLight(void);
 void testLiveTap(void);
+void testKeys(void);
 void testTuning(void);
 void testPitch(void);
 void testPluck(void);

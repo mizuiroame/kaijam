@@ -37,6 +37,11 @@ typedef enum {
     HIT_TUNER_STRING,  // arg: one of the instrument's strings, or -1 for none chosen.
     HIT_TUNER_ACTION,  // Freezes, listens, or tries again.
     // MIDI files.
+    HIT_KEY,           // arg: a note of the Piano or a pad's (played by the live thread, or here if it can't).
+    HIT_PIANO_SOUND,   // arg: -1 or 1.
+    HIT_PIANO_OCTAVE,  // arg: -1 or 1.
+    HIT_PIANO_SUSTAIN, // arg: -1 or 1 (either turns it on or off).
+    HIT_PADS_KIT,      // arg: -1 or 1 (either changes it).
     HIT_MIDI_FILE,     // arg: a file of the list: plays it (or pauses it, if it's the one playing).
     HIT_MIDI_PAGE,     // arg: -1 or 1, a page of the list.
     HIT_MIDI_PLAY,     // Plays or pauses.

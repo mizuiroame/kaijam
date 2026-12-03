@@ -26,6 +26,7 @@ int main(int argc, char **argv)
         testEngine();
         testBeatLight();
         testLiveTap();
+    testKeys();
         testTuning();
         testMicRing();
         testConfig();

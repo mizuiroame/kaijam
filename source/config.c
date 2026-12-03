@@ -9,6 +9,8 @@
 
 #include "background.h"
 #include "drone.h"
+#include "gm.h"
+#include "keys.h"
 #include "metronome.h"
 #include "synth.h"
 #include "theme.h"
@@ -18,6 +20,7 @@
 #define LINE_MAX_LEN (CONFIG_BACKGROUND_MAX + 64)
 #define BUFFER_LOW 480
 #define BUFFER_SAFE 1024
+#define BUFFER_LOWEST 240
 
 // The settings that are a number: their key, place and range.
 typedef struct {
@@ -58,12 +61,16 @@ static const IntKey INTS[] = {
     {"inst_volume", offsetof(Config, inst_volume), 0, 100},
     {"midi_speed", offsetof(Config, midi_speed), 25, 200},
     {"midi_loop", offsetof(Config, midi_loop), 0, 1},
+    {"piano_sound", offsetof(Config, piano_sound), 0, GM_SOUND_COUNT - 1},
+    {"piano_octave", offsetof(Config, piano_octave), KEYS_OCTAVE_MIN, KEYS_OCTAVE_MAX},
+    {"piano_sustain", offsetof(Config, piano_sustain), 0, 1},
+    {"pads_kit", offsetof(Config, pads_kit), 0, 1},
 };
 #define INT_COUNT (sizeof(INTS) / sizeof(INTS[0]))
 
 int configBufferFrames(int latency)
 {
-    return latency == LATENCY_SAFE ? BUFFER_SAFE : BUFFER_LOW;
+    return latency == LATENCY_SAFE ? BUFFER_SAFE : latency == LATENCY_LOWEST ? BUFFER_LOWEST : BUFFER_LOW;
 }
 
 void configDefaults(Config *c)
@@ -87,6 +94,7 @@ void configDefaults(Config *c)
     c->tone_note = 69;
     c->inst_volume = 80;
     c->midi_speed = 100;
+    c->piano_octave = 3;
     c->update_check = true;  // As the other Kai apps: off in Settings > About.
     c->custom = instrumentTuning(INSTRUMENT_GUITAR, NULL);
     for (int i = 1; i <= METER_BEATS_MAX; i++)

@@ -363,9 +363,6 @@ Looking...
 Low
 低
 
-Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
-低：触摸后声音更快发出。安全：听到断音时使用。蓝牙耳机会额外延迟。
-
 Low: tighten the string
 偏低：拧紧琴弦
 
@@ -971,3 +968,99 @@ There isn't memory enough for that file.
 
 Vibraphone
 颤音琴
+
+%.1f ms (median of %d)
+%.1f ms（%d 次的中位数）
+
+[<>] change  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[<>] 更改  [^v] 下一项  [L][R] 八度  [X] 音色  [Y] 延音  [+] 菜单
+
+[<>] change  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[<>] 更改  [^v] 下一项  [X] 鼓组  [ZL][ZR] 标签  [+] 菜单
+
+[A] play  [<>] key  [^v] next control  [L][R] octave  [X] sound  [Y] sustain  [+] menu
+[A] 演奏  [<>] 琴键  [^v] 下一项  [L][R] 八度  [X] 音色  [Y] 延音  [+] 菜单
+
+[A] play  [<>] pad  [^v] next control  [X] kit  [ZL][ZR] tabs  [+] menu
+[A] 演奏  [<>] 打击垫  [^v] 下一项  [X] 鼓组  [ZL][ZR] 标签  [+] 菜单
+
+Acoustic
+原声
+
+Electronic
+电子
+
+Clap
+拍手
+
+Cowbell
+牛铃
+
+Crash
+碎音镲
+
+Hi-hat
+踩镲
+
+Open hi-hat
+开踩镲
+
+High conga
+高音康加鼓
+
+Low conga
+低音康加鼓
+
+High tom
+高音嗵鼓
+
+Middle tom
+中音嗵鼓
+
+Low tom
+低音嗵鼓
+
+Kick
+底鼓
+
+Maracas
+沙锤
+
+Ride
+叮叮镲
+
+Rim
+鼓边
+
+Snare
+军鼓
+
+Tambourine
+铃鼓
+
+Keys
+琴键
+
+Kit
+鼓组
+
+Sustain
+延音
+
+Pads
+打击垫
+
+Lowest
+最低
+
+Lowest and Low: sound comes sooner after a touch. Safe: if you hear it cut. Bluetooth headphones add their own delay.
+最低和低：触摸后声音更快发出。安全：听到断音时使用。蓝牙耳机会额外延迟。
+
+Play the Piano or the Pads first
+请先弹钢琴或打击垫
+
+Touch to sound, in KaiJam
+从触摸到发声（KaiJam 内）
+
+From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
+从读取钢琴或打击垫上的手指，到声音离开 KaiJam。屏幕和扬声器的延迟另计。

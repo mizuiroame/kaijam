@@ -83,6 +83,11 @@ static void *liveThread(void *arg)
     while (!atomic_load(&g_done)) {
         EngineCommand c = {.type = ENGINE_CLICK, .kind = CLICK_WOOD, .accent = METER_NORMAL};
         engineSend(&g_engine, ENGINE_FROM_LIVE, &c);
+        // A finger on the Piano: on, stamped for the diagnostics, and off.
+        EngineCommand on = {.type = ENGINE_NOTE_ON, .kind = GM_CH_PIANO, .id = 60, .accent = 100, .at = 1};
+        EngineCommand off = {.type = ENGINE_NOTE_OFF, .kind = GM_CH_PIANO, .id = 60};
+        engineSend(&g_engine, ENGINE_FROM_LIVE, &on);
+        engineSend(&g_engine, ENGINE_FROM_LIVE, &off);
         usleep(50);
     }
     return NULL;
@@ -109,6 +114,9 @@ static void appSide(void)
             last = p.frame;
             g_pulses++;
         }
+        EngineProbe probe;
+        while (engineNextProbe(&g_engine, &probe))
+            g_errors += probe.sent != 1;
         PlayClock c = sharedClockGet(&g_clock);
         g_errors += c.tick_ns != c.frame * 7;  // Never half of one and half of another.
         g_errors += atomic_load(&g_engine.voices_on) > ENGINE_VOICES;
