@@ -13,8 +13,14 @@
 - **No Nintendo material.** This repository and its releases contain no
   Nintendo code, SDK, firmware, cryptographic keys, games, or graphics or audio
   assets. KaiJam is built only with open-source tools and libraries.
-- **Sounds.** Every click and tone is made by KaiJam's own code. It has no
-  recordings or samples.
+- **Sounds.** Every click, tone, piano and drum sound is made by KaiJam's own
+  code. It has no recordings, samples or SoundFonts. MIDI files are played
+  with these same instruments; KaiJam includes no MIDI files, and the ones you
+  play are yours.
+- **MIDI.** "MIDI" names the file format only (Standard MIDI Files); KaiJam
+  isn't certified by or connected to The MIDI Association. The General MIDI
+  list of instrument families and drum notes is followed so files sound as
+  their authors meant.
 - **The microphone.** KaiJam listens only in the Tuner, after asking, and
   doesn't save or send any sound. See [Security](../SECURITY.md#the-microphone).
 - **The network.** KaiJam's only connection is to GitHub, at most once a day,
@@ -49,4 +55,6 @@ fonts, which aren't part of KaiJam. Versions and sources are in
 | Noto Sans | KaiJam's font | [OFL](../third_party/NotoSans-OFL.txt) |
 
 The tuner's pitch detection is KaiJam's own code, after P. McLeod and
-G. Wyvill, "A smarter way to find pitch" (2005).
+G. Wyvill, "A smarter way to find pitch" (2005). The MIDI file reader and
+the instruments (two-operator FM, after J. Chowning's 1973 paper, and drums of
+filtered noise and swept tones) are KaiJam's own code too, under MIT.

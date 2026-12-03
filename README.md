@@ -29,9 +29,13 @@ with nothing else to install.
   beats over 1, 2, 4, 8 or 16 (the tempo counts the note below the line), four
   degrees of **accent** for each beat, beats split in 2, 3 or 4,
   **polyrhythms** against the bar (3:2, 4:3, 5:4...), and the tempo by
-  **tapping**. The light can wait for a TV or Bluetooth headphones.
-- **Saved setups**: the tempo, the time signature, its accents and the
-  subdivision under a name, up to 24, in the order of a set list (+ menu).
+  **tapping**. The note the tempo counts is drawn next to it (♩ = 120).
+  **Compound bars** (6/8, 9/8, 12/8...) can count dotted notes instead:
+  6/8 at ♩. = 60 plays two pulses a bar, each in three eighths, and the taps
+  and the speed trainer count the same note. The light can wait for a TV or
+  Bluetooth headphones.
+- **Saved setups**: the tempo, the time signature, its accents, the
+  subdivision and the note counted under a name, up to 24, in the order of a set list (+ menu).
 - **Tones** for every note from C1 to C8, and for the strings of guitars,
   basses, ukulele, violin, viola, cello, mandolin, banjo and **a tuning of your
   own**. A4 from 415 to 466 Hz. *Automatic* gives low notes the harmonics a
@@ -40,11 +44,20 @@ with nothing else to install.
 - **Tuner** for plucked strings (**work in progress**): the note, how many
   cents off it is and which way to turn. It reads the start of each note and
   keeps it on screen. [What it can't hear](#known-limitations)
+- **Piano** of two octaves and **Pads** of 16 drums, played with several
+  fingers at once (a finger can slide along the keys), or with the buttons.
+  Six piano sounds, a sustain pedal, an acoustic and an electronic kit, and a
+  **Lowest** latency (Settings > Sound) for them.
+- **MIDI files** from the card (`.mid`, `.midi`, `.kar`): play, pause, a bar
+  to jump anywhere, 10 seconds back and on, tempo from 25% to 200%, repeat,
+  and each channel silenced or heard. They play on while you use the other
+  tabs, so you can play along on the Piano or the Pads.
 - **Private**: the microphone is open only in the Tuner, with a light while it
   is. No sound is saved or sent. The only use of the network is asking GitHub
   for the latest version, at most once a day (it can be turned off).
   [More](SECURITY.md#the-microphone)
-- **Every sound is made by KaiJam itself**: no recordings.
+- **Every sound is made by KaiJam itself**: no recordings or samples. MIDI
+  files play with KaiJam's own instruments (no SoundFont is needed).
 - **Practice**: the tempo's marking (*Andante*, *Allegro*...) under it, and
   while it plays, the bar it's in and the time since you started. A **speed
   trainer** that raises the tempo every few bars up to the one you choose,
@@ -76,25 +89,29 @@ You need a Switch 2 with **kaiHEN** running (launch a game while holding
    `sdmc:/switch/kaijam/KaiJam.nro`.
 4. Open hbmenu and select **KaiJam**.
 
-Settings are kept in `sdmc:/switch/kaijam/config/`.
+Settings are kept in `sdmc:/switch/kaijam/config/`. MIDI files go in
+`sdmc:/switch/kaijam/config/midi/` (KaiJam makes the folder the first time the
+MIDI tab opens). Give them plain names (A-Z, 0-9): the console hides names with
+accents or other letters.
 
 ## Controls
 
 A ring marks one control. **Left** and **right** change it; **up** and
 **down** go to the next one. Everything can be touched too.
 
-| Button | Metronome | Tones | Tuner |
-|--------|-----------|-------|-------|
-| **A** | Start, stop (on the beats: how loud) | Play, stop | Freeze the reading |
-| **X** | Time signature, and back to the tempo | Instrument | Instrument |
-| **Y** | Tap the tempo | Sound | |
-| **L** / **R** | 10 beats per minute less, more | A4 | |
-| **B** | Back to the tempo | Back to the note | |
-| **−** | Start, stop | Metronome | Metronome |
-| **ZL** / **ZR** | Tabs | Tabs | Tabs |
-| **+** | Menu | Menu | Menu |
+| Button | Metronome | Tones | Tuner | Piano | Pads | MIDI |
+|--------|-----------|-------|-------|-------|------|------|
+| **A** | Start, stop (on the beats: how loud) | Play, stop | Freeze the reading | Play the key (held) | Hit the pad | Play, pause (on a channel: silence it) |
+| **X** | Time signature, and back to the tempo | Instrument | Instrument | Sound | Kit | Repeat |
+| **Y** | Tap the tempo | Sound | | Sustain pedal | | From the start |
+| **L** / **R** | 10 beats per minute less, more | A4 | | Octave down, up | | 10 seconds back, on |
+| **B** | Back to the tempo | Back to the note | | | | Back to the files |
+| **−** | Start, stop | Metronome | Metronome | Metronome | Metronome | Metronome |
+| **ZL** / **ZR** | Tabs | Tabs | Tabs | Tabs | Tabs | Tabs |
+| **+** | Menu | Menu | Menu | Menu | Menu | Menu |
 
 Drag the tempo left or right to change it, and tap a beat to change its accent.
+The right stick moves like the d-pad.
 
 ## Known limitations
 
@@ -109,6 +126,13 @@ Drag the tempo left or right to change it, and tap a beat to change its accent.
 - **The console's speaker hardly gives notes under about 100 Hz** with a pure
   sound, and may give those up to 450 Hz faintly. *Automatic*, or headphones.
 - Bluetooth headphones and TVs sound late. Set **Delay of the beat's light**.
+- The Piano and the Pads sound some milliseconds after the touch: the screen,
+  the sound buffers and the speaker each take theirs. Settings > About >
+  Diagnostics shows KaiJam's own part. If **Lowest** latency cuts the sound,
+  use **Low**.
+- A touch has no strength: every key and pad plays equally loud.
+- MIDI files play with KaiJam's own synthesized instruments, which sound
+  simpler than a SoundFont. Files over 4 MB aren't opened.
 - With HOME pressed the console pauses KaiJam, which closes the microphone when
   it comes back.
 - Japanese, Korean and Chinese are drawn with the console's own fonts.
