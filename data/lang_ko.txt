@@ -678,9 +678,6 @@ Practice
 Speed trainer
 속도 트레이너
 
-Speed trainer: up to %d bpm
-속도 트레이너: %d bpm까지
-
 Up to
 목표
 
@@ -1064,3 +1061,21 @@ Touch to sound, in KaiJam
 
 From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
 피아노나 패드에서 손가락을 읽은 때부터 소리가 KaiJam을 떠날 때까지. 화면과 스피커의 지연은 별도입니다.
+
+dotted quarter notes per minute
+점4분음표/분
+
+dotted eighth notes per minute
+점8분음표/분
+
+Tempo counts
+템포 단위
+
+In 3 (the eighths)
+3분할(8분음표)
+
+In 3 (the sixteenths)
+3분할(16분음표)
+
+Speed trainer: up to %s
+속도 트레이너: %s까지

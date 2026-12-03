@@ -72,6 +72,7 @@ typedef enum {
     METRO_USUAL,        // The usual time signatures.
     METRO_SUBDIVISION,
     METRO_PRACTICE,     // The speed trainer (practice.h).
+    METRO_COUNT,        // What the tempo counts: a compound bar's notes or its dotted ones; skipped otherwise.
     METRO_CONTROLS,
 } MetroControl;
 
@@ -259,6 +260,7 @@ void appMetroBeats(App *app, int delta, uint64_t now_ns);
 void appMetroUnit(App *app, int delta, uint64_t now_ns);
 void appMetroPreset(App *app, int delta, uint64_t now_ns);
 void appMetroSubdivision(App *app, int delta, uint64_t now_ns);
+void appMetroDotted(App *app, uint64_t now_ns);
 void appMetroAccent(App *app, int beat, uint64_t now_ns);
 // The Practice control's next mode, or the one before.
 void appMetroPractice(App *app, int delta, uint64_t now_ns);

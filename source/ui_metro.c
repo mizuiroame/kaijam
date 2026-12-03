@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "lang.h"
+#include "noteglyph.h"
 #include "practice.h"
 #include "ui.h"
 #include "ui_buttons.h"
@@ -35,19 +36,22 @@
 #define SIDE_W (GFX_WIDTH - MARGIN - SIDE_X)
 #define SIDE_CX (SIDE_X + SIDE_W / 2)
 #define CARD_Y 80
-#define CARD_H 320
+#define CARD_H 300
 #define NUMBER_PX 84
 #define NUMBER_H 112
 #define NUMERATOR_Y (CARD_Y + 54)
 #define DENOMINATOR_Y (NUMERATOR_Y + NUMBER_H + 12)
 #define NUMBER_W 300
 #define STEPPERS_Y (CARD_Y + CARD_H + 18)
+#define STEPPER_STEP (STEPPER_H + 8)
 #define FLASH_FRAMES (METRO_RATE * 3 / 10)  // How long a beat's light fades.
 
-// What the tempo counts: the time signature's note.
-static const char *unitPerMinute(int unit)
+// What the tempo counts: the time signature's note, or its dotted one.
+static const char *unitPerMinute(const Config *c)
 {
-    switch (unit) {
+    if (practiceDotted(c))
+        return c->beat_unit == 16 ? T("dotted eighth notes per minute") : T("dotted quarter notes per minute");
+    switch (c->beat_unit) {
     case 1: return T("whole notes per minute");
     case 2: return T("half notes per minute");
     case 8: return T("eighth notes per minute");
@@ -74,9 +78,10 @@ static void drawTempo(const App *app, uint64_t now_ns)
         uiFocusRing(TEMPO_X - TEMPO_RING_W / 2, TEMPO_RING_Y, TEMPO_RING_W, TEMPO_RING_H, 24);
     uiHitAdd(TEMPO_X - TEMPO_HIT_W / 2, TEMPO_RING_Y, TEMPO_HIT_W, TEMPO_RING_H, HIT_BPM, 0);  // Under its buttons.
     fontDrawCentered(FONT_BOLD, TEMPO_PX, TEMPO_X, TEMPO_CY, text, COLOR_TEXT);
-    char under[128];  // "quarter notes per minute · Allegro"
-    snprintf(under, sizeof(under), "%s  ·  %s", unitPerMinute(app->config.beat_unit), metroTempoName(bpm));
-    fontDrawCentered(FONT_REGULAR, 22, TEMPO_X, TEMPO_CY + 92, under, COLOR_DIM);
+    char under[160], note[32];  // "♩ = 120  ·  quarter notes per minute  ·  Allegro"
+    practiceTempoText(&app->config, bpm, note, sizeof(note));
+    snprintf(under, sizeof(under), "%s  ·  %s  ·  %s", note, unitPerMinute(&app->config), metroTempoName(bpm));
+    uiCenteredClipped(FONT_REGULAR, 24, TEMPO_X, (int)TEMPO_CY + 78, TEMPO_RING_W - 40, under, COLOR_DIM);
     uiRoundButton(TEMPO_X - 212, TEMPO_CY, 36, "<", HIT_BPM_STEP, -1);
     uiRoundButton(TEMPO_X + 212, TEMPO_CY, 36, ">", HIT_BPM_STEP, 1);
     uiRoundButton(TEMPO_X - 300, TEMPO_CY, 36, "-10", HIT_BPM_STEP, -10);
@@ -104,8 +109,8 @@ static void drawBeat(const App *app, int i, int x, int w, int gap, unsigned glow
 // played lit (its k-th pulse of beats * cross is the k / beats-th cross click).
 static void drawSubs(const App *app, bool lit, const BeatShown *shown)
 {
-    int cross = practiceCross(&app->config), beats = app->config.beats;
-    int dots = cross ? cross : app->config.subdivision;
+    int cross = practiceCross(&app->config), beats = practicePulses(&app->config);
+    int dots = cross ? cross : practiceDotted(&app->config) ? 1 : app->config.subdivision;  // Dotted: the beats are its dots.
     int at = !lit ? -1 : cross ? (shown->beat * cross + shown->sub) / beats : shown->sub;
     Color on = cross ? COLOR_TEXT : COLOR_ACCENT;
     for (int s = 0; dots > 1 && s < dots; s++)
@@ -121,8 +126,12 @@ static void drawBeats(const App *app, uint64_t now_ns)
     BeatShown shown = {0};
     bool lit = appMetroBeat(app, now_ns, &shown);
     unsigned glow = lit && shown.age < FLASH_FRAMES ? 255 - 255 * shown.age / FLASH_FRAMES : 0;
+    // Dotted, a pulse is 3 of the bar's notes: its subdivision lights the 2nd and 3rd.
+    bool dotted = practiceDotted(&app->config) && !practiceCross(&app->config);
+    int sub = dotted && practiceSubdivision(&app->config) == 3 ? shown.sub : 0;
+    int lit_note = !lit ? -1 : practiceWrittenBeat(&app->config, shown.beat) + sub;
     for (int i = 0; i < beats; i++) {
-        bool on = lit && shown.beat == i;
+        bool on = lit_note == i;
         unsigned beat_glow = !on ? 0 : shown.sub == 0 ? glow : glow / 3;
         drawBeat(app, i, x + i * (w + gap), w, gap, beat_glow);
         if (on)
@@ -162,6 +171,22 @@ static void drawSignature(const App *app)
     gfxFillRoundRect(SIDE_CX - 62, NUMERATOR_Y + NUMBER_H + 4, 124, 5, 2, COLOR_TEXT);
 }
 
+// What the tempo counts, as its note. Only a compound bar can choose: others show theirs, dim.
+static void drawCount(const App *app, int y)
+{
+    const Config *c = &app->config;
+    char note[4], text[64];
+    bool dotted = practiceDotted(c);
+    noteGlyphText(dotted ? c->beat_unit / 2 : c->beat_unit, dotted, note);
+    if (practiceCompound(c)) {
+        uiStepper(app->metro_focus == METRO_COUNT, SIDE_X, y, SIDE_W, "", T("Tempo counts"), note, HIT_METRO_COUNT, 1);
+        return;
+    }
+    gfxFillRoundRect(SIDE_X, y, SIDE_W, STEPPER_H, 12, COLOR_SURFACE);
+    snprintf(text, sizeof(text), "%s  %s", T("Tempo counts"), note);
+    uiCenteredClipped(FONT_REGULAR, 18, SIDE_CX, y + 16, SIDE_W - 40, text, COLOR_DIM);
+}
+
 static void drawSteppers(const App *app)
 {
     Meter meter = {app->config.beats, app->config.beat_unit};
@@ -170,10 +195,11 @@ static void drawSteppers(const App *app)
     meterName(meter, text, sizeof(text));
     uiStepper(app->metro_focus == METRO_USUAL, SIDE_X, STEPPERS_Y, SIDE_W, "", T("Usual ones"),
               meterPresetOf(meter) >= 0 ? text : T("Other"), HIT_BAR_PRESET, 1);
-    uiStepper(app->metro_focus == METRO_SUBDIVISION, SIDE_X, STEPPERS_Y + STEPPER_H + 14, SIDE_W, "", T("Subdivision"),
+    uiStepper(app->metro_focus == METRO_SUBDIVISION, SIDE_X, STEPPERS_Y + STEPPER_STEP, SIDE_W, "", T("Subdivision"),
               subdivision, HIT_SUBDIVISION, 1);
-    uiStepper(app->metro_focus == METRO_PRACTICE, SIDE_X, STEPPERS_Y + 2 * (STEPPER_H + 14), SIDE_W, "", T("Practice"),
+    uiStepper(app->metro_focus == METRO_PRACTICE, SIDE_X, STEPPERS_Y + 2 * STEPPER_STEP, SIDE_W, "", T("Practice"),
               practiceModeName(practiceMode(&app->config)), HIT_PRACTICE, 1);
+    drawCount(app, STEPPERS_Y + 3 * STEPPER_STEP);
 }
 
 // While it plays: the bar it's in and the time since Start, for practice;
@@ -181,8 +207,10 @@ static void drawSteppers(const App *app)
 static void drawPractice(const App *app, uint64_t now_ns)
 {
     char text[192] = "", plan[96] = "";
+    char to[32];
+    practiceTempoText(&app->config, app->config.trainer_to, to, sizeof(to));
     if (app->config.trainer_on)
-        snprintf(plan, sizeof(plan), T("Speed trainer: up to %d bpm"), app->config.trainer_to);
+        snprintf(plan, sizeof(plan), T("Speed trainer: up to %s"), to);
     else if (app->config.mute_on)
         snprintf(plan, sizeof(plan), T("Bars: %d played, %d silent"), app->config.mute_play, app->config.mute_bars);
     if (app->metro_on && app->metro_started_ns && app->metro_bars >= 1) {

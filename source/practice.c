@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "lang.h"
+#include "noteglyph.h"
 
 static int clamp(int v, int lo, int hi)
 {
@@ -63,7 +64,7 @@ void practiceValue(const Config *c, SettingRow row, char *out, size_t size)
 {
     switch (row) {
     case SETTING_TRAINER: snprintf(out, size, "%s", c->trainer_on ? T("On") : T("Off")); break;
-    case SETTING_TRAINER_TO: snprintf(out, size, "%d bpm", c->trainer_to); break;
+    case SETTING_TRAINER_TO: practiceTempoText(c, c->trainer_to, out, size); break;
     case SETTING_TRAINER_STEP: snprintf(out, size, "+%d bpm", c->trainer_step); break;
     case SETTING_TRAINER_EVERY:
         snprintf(out, size, c->trainer_every == 1 ? T("Every bar") : T("Every %d bars"), c->trainer_every);
@@ -76,9 +77,66 @@ void practiceValue(const Config *c, SettingRow row, char *out, size_t size)
     }
 }
 
+bool practiceCompound(const Config *c)
+{
+    return c->beats % 3 == 0 && (c->beat_unit == 8 || c->beat_unit == 16);
+}
+
+bool practiceDotted(const Config *c)
+{
+    return c->dotted && practiceCompound(c);
+}
+
+int practicePulses(const Config *c)
+{
+    return practiceDotted(c) ? c->beats / 3 : c->beats;
+}
+
+int practiceWrittenBeat(const Config *c, int beat)
+{
+    return practiceDotted(c) ? beat * 3 : beat;
+}
+
+int practiceSubdivision(const Config *c)
+{
+    if (!practiceDotted(c))
+        return c->subdivision;
+    return c->subdivision == 1 ? 1 : 3;
+}
+
+MetroBar practiceBar(const Config *c)
+{
+    MetroBar bar = {.beats = practicePulses(c), .subdivision = practiceSubdivision(c), .cross = practiceCross(c)};
+    const uint8_t *accents = c->accents[clamp(c->beats, 1, METER_BEATS_MAX)];
+    for (int i = 0; i < bar.beats; i++)
+        bar.accents[i] = accents[practiceWrittenBeat(c, i)];
+    return bar;
+}
+
+void practiceTempoText(const Config *c, int bpm, char *out, size_t size)
+{
+    char note[4];
+    bool dotted = practiceDotted(c);
+    noteGlyphText(dotted ? c->beat_unit / 2 : c->beat_unit, dotted, note);
+    snprintf(out, size, "%s = %d", note, bpm);
+}
+
+bool practiceToggleDotted(Config *c)
+{
+    if (!practiceCompound(c))
+        return false;
+    c->dotted = !c->dotted;
+    c->bpm = metroClampBpm(c->dotted ? (c->bpm + 1) / 3 : c->bpm * 3);
+    c->trainer_to = metroClampBpm(c->dotted ? (c->trainer_to + 1) / 3 : c->trainer_to * 3);
+    c->cross = 0;
+    if (c->dotted && c->subdivision != 1)
+        c->subdivision = 3;
+    return true;
+}
+
 int practiceCross(const Config *c)
 {
-    return metroCrossFits(c->cross, c->beats) ? c->cross : 0;
+    return metroCrossFits(c->cross, practicePulses(c)) ? c->cross : 0;
 }
 
 // The choices: a subdivision (1 to METRO_SUBDIVISION_MAX) or minus a polyrhythm.
@@ -86,9 +144,10 @@ static int subdivisionChoices(const Config *c, int out[METRO_SUBDIVISION_MAX + M
 {
     int n = 0;
     for (int s = 1; s <= METRO_SUBDIVISION_MAX; s++)
-        out[n++] = s;
+        if (!practiceDotted(c) || s == 1 || s == 3)  // Dotted: the pulses alone, or the bar's notes.
+            out[n++] = s;
     for (int x = 2; x <= METRO_CROSS_MAX; x++)
-        if (metroCrossFits(x, c->beats))
+        if (metroCrossFits(x, practicePulses(c)))
             out[n++] = -x;
     return n;
 }
@@ -98,7 +157,7 @@ void practiceStepSubdivision(Config *c, int delta)
     int choices[METRO_SUBDIVISION_MAX + METRO_CROSS_MAX];
     int n = subdivisionChoices(c, choices), cross = practiceCross(c), at = 0;
     for (int i = 0; i < n; i++)
-        if (choices[i] == (cross ? -cross : c->subdivision))
+        if (choices[i] == (cross ? -cross : practiceSubdivision(c)))
             at = i;
     int next = choices[((at + delta) % n + n) % n];
     if (next < 0) {
@@ -113,9 +172,11 @@ void practiceSubdivisionName(const Config *c, char *out, size_t size)
 {
     static const char *const NAMES[METRO_SUBDIVISION_MAX] = {N_("Beats only"), N_("In 2"), N_("In 3 (triplets)"),
                                                              N_("In 4")};
-    int cross = practiceCross(c), s = c->subdivision;
+    int cross = practiceCross(c), s = practiceSubdivision(c);
     if (cross)
-        snprintf(out, size, T("Polyrhythm %d:%d"), cross, c->beats);
+        snprintf(out, size, T("Polyrhythm %d:%d"), cross, practicePulses(c));
+    else if (practiceDotted(c) && s == 3)
+        snprintf(out, size, "%s", c->beat_unit == 16 ? T("In 3 (the sixteenths)") : T("In 3 (the eighths)"));
     else
         snprintf(out, size, "%s", s >= 1 && s <= METRO_SUBDIVISION_MAX ? T(NAMES[s - 1]) : "");
 }

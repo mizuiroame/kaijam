@@ -10,6 +10,7 @@
 #include "font_regular_ttf.h"
 #include "font_system.h"
 #include "gfx.h"
+#include "noteglyph.h"
 #include "stb_truetype.h"
 #include "util.h"
 
@@ -158,6 +159,15 @@ bool fontCanDraw(FontFace face, const char *utf8)
 
 static void renderGlyph(Glyph *g, FontFace face, int px, uint32_t cp)
 {
+    NoteGlyph note;
+    if (noteGlyphMake(cp, px, &note)) {  // A note's picture, not a font's (noteglyph.h).
+        g->file = (uint8_t)face;
+        g->glyph = 0;
+        g->advance = note.advance;
+        g->bitmap = note.bitmap;
+        g->w = note.w, g->h = note.h, g->xoff = note.xoff, g->yoff = note.yoff;
+        return;
+    }
     findGlyph(g, face, cp);
     Face *f = &g_faces[g->file];
     float scale = scaleFor(g->file, px);

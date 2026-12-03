@@ -61,6 +61,7 @@ static const IntKey INTS[] = {
     {"inst_volume", offsetof(Config, inst_volume), 0, 100},
     {"midi_speed", offsetof(Config, midi_speed), 25, 200},
     {"midi_loop", offsetof(Config, midi_loop), 0, 1},
+    {"dotted", offsetof(Config, dotted), 0, 1},
     {"piano_sound", offsetof(Config, piano_sound), 0, GM_SOUND_COUNT - 1},
     {"piano_octave", offsetof(Config, piano_octave), KEYS_OCTAVE_MIN, KEYS_OCTAVE_MAX},
     {"piano_sustain", offsetof(Config, piano_sustain), 0, 1},

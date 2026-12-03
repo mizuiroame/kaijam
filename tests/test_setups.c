@@ -36,7 +36,16 @@ static void testFromAndTo(void)
     CHECK(strcmp(s.name, "Blues in G") == 0);
     char line[64];
     setupSummary(&s, line, sizeof(line));
-    CHECK(strcmp(line, "96 bpm  ·  7/8") == 0);
+    CHECK(strcmp(line, "\xEE\x80\x83" " = 96  ·  7/8") == 0);
+    // Dotted counting goes with the setup, and old lines without it count the bar's note.
+    c.beats = 6, c.beat_unit = 8, c.dotted = 1, c.bpm = 60;
+    Setup d = setupFromConfig(&c);
+    CHECK(d.dotted == 1);
+    setupSummary(&d, line, sizeof(line));
+    CHECK(strcmp(line, "\xEE\x80\x87" " = 60  ·  6/8") == 0);
+    c.dotted = 0;
+    setupApply(&d, &c);
+    CHECK(c.dotted == 1);
     // Names: nothing of an older one left after the end (it would be saved and compared).
     setupSetName(&s, "a much longer name");
     setupSetName(&s, "short");
@@ -106,6 +115,14 @@ static void testBadFiles(void)
     CHECK(list.items[0].bpm == 300 && list.items[0].beats == 1 && list.items[0].unit == 4 && list.items[0].subdivision == 4);
     CHECK(list.items[1].name[0]);  // Empty name: one is given.
     CHECK(!strcmp(list.items[2].name, "Ok") && list.items[2].beats == 3 && list.items[2].accents[0] == METER_STRONG);
+    CHECK(list.items[2].dotted == 0);
+    writeFile("setup=Jig|60|6|8|3|300200|0|1\nsetup=Old jig|180|6|8|3|300200|0\nsetup=Odd|60|6|8|3|300200|0|7\n");
+    setupsLoad(&list, FOLDER);
+    CHECK(list.count == 3 && list.items[0].dotted == 1 && list.items[1].dotted == 0 && list.items[2].dotted == 0);
+    CHECK(setupsSave(&list, FOLDER));
+    SetupList again;
+    setupsLoad(&again, FOLDER);
+    CHECK(again.count == 3 && again.items[0].dotted == 1 && again.items[1].dotted == 0);
     srand(7);
     for (int round = 0; round < 300; round++) {  // Random bytes: nothing breaks, all within range.
         FILE *f = fopen(FOLDER "/setups.txt", "w");

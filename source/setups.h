@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Saved setups: the metronome's tempo, bar, accents and subdivision with a
 // name, in the order chosen (a set list). Kept in setups.txt in KaiJam's
-// folder, one "setup=name|bpm|beats|unit|subdivision|accents|cross" a line
-// (older ones have no cross). Pure.
+// folder, one "setup=name|bpm|beats|unit|subdivision|accents|cross|dotted" a
+// line (older ones have no cross, or no dotted: 0). Pure.
 #pragma once
 
 #include <stdbool.h>
@@ -17,7 +17,8 @@
 typedef struct {
     char name[SETUP_NAME_MAX + 1];
     int bpm, beats, unit, subdivision;
-    int cross;  // A polyrhythm, or 0; an optional last field in the file.
+    int cross;  // A polyrhythm, or 0; an optional field in the file.
+    int dotted; // 1: a compound bar counts dotted notes (practice.h); optional, the last.
     uint8_t accents[METER_BEATS_MAX];
 } Setup;
 
@@ -31,7 +32,7 @@ Setup setupFromConfig(const Config *c);
 void setupApply(const Setup *s, Config *c);
 // Line breaks and | become spaces; cut to SETUP_NAME_MAX on a whole character; never empty.
 void setupSetName(Setup *s, const char *name);
-// "96 bpm  ·  7/8".
+// "♪ = 96  ·  7/8", the note drawn (noteglyph.h).
 void setupSummary(const Setup *s, char *out, size_t size);
 
 // False if the list is full.

@@ -18,11 +18,7 @@ static void send(App *app, EngineCommand c)
 
 static void sendBar(App *app)
 {
-    const Config *c = &app->config;
-    EngineCommand command = {.type = ENGINE_METRO_BAR,
-                             .bar = {.beats = c->beats, .subdivision = c->subdivision, .cross = practiceCross(c)}};
-    memcpy(command.bar.accents, c->accents[c->beats], METER_BEATS_MAX);
-    send(app, command);
+    send(app, (EngineCommand){.type = ENGINE_METRO_BAR, .bar = practiceBar(&app->config)});
 }
 
 void appMetroSendPractice(App *app)
@@ -108,6 +104,18 @@ void appMetroSubdivision(App *app, int delta, uint64_t now_ns)
     appChanged(app, now_ns);
 }
 
+// Dotted counting on or off (compound bars only): the music keeps its speed.
+void appMetroDotted(App *app, uint64_t now_ns)
+{
+    if (!practiceToggleDotted(&app->config))
+        return;
+    tapReset(&app->tap);  // Taps before counted the other note.
+    send(app, (EngineCommand){.type = ENGINE_METRO_BPM, .id = app->config.bpm});
+    sendBar(app);
+    appMetroSendPractice(app);
+    appChanged(app, now_ns);
+}
+
 void appMetroAccent(App *app, int beat, uint64_t now_ns)
 {
     Config *c = &app->config;
@@ -161,17 +169,19 @@ static void change(App *app, int delta, uint64_t now_ns)
     case METRO_USUAL: appMetroPreset(app, delta, now_ns); break;
     case METRO_SUBDIVISION: appMetroSubdivision(app, delta, now_ns); break;
     case METRO_PRACTICE: appMetroPractice(app, delta, now_ns); break;
+    case METRO_COUNT: appMetroDotted(app, now_ns); break;
     default: appMetroSetBpm(app, app->config.bpm + delta, now_ns); break;
     }
 }
 
 void appMetroButtons(App *app, uint64_t pressed, uint64_t now_ns)
 {
-    int focus = (int)app->metro_focus;
-    if (pressed & BUTTONS_UP)
-        focus = (focus + METRO_CONTROLS - 1) % METRO_CONTROLS;
-    if (pressed & BUTTONS_DOWN)
-        focus = (focus + 1) % METRO_CONTROLS;
+    int focus = (int)app->metro_focus, way = (pressed & BUTTONS_DOWN) ? 1 : (pressed & BUTTONS_UP) ? -1 : 0;
+    if (way) {
+        focus = (focus + way + METRO_CONTROLS) % METRO_CONTROLS;
+        if (focus == METRO_COUNT && !practiceCompound(&app->config))  // Only compound bars have it.
+            focus = (focus + way + METRO_CONTROLS) % METRO_CONTROLS;
+    }
     if (pressed & HidNpadButton_X)  // To the time signature, and back to the tempo.
         focus = focus == METRO_NUMERATOR ? METRO_TEMPO : METRO_NUMERATOR;
     if (pressed & HidNpadButton_B)

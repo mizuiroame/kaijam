@@ -296,7 +296,8 @@ static void metronomeScenes(void)
     arrows("usual time signatures", HIT_BAR_PRESET);
     arrows("subdivision", HIT_SUBDIVISION);
     g_app.metro_focus = METRO_TEMPO;
-    ringOnly("the metronome's ring", &g_app.metro_focus, sizeof(g_app.metro_focus), METRO_CONTROLS);
+    // 4/4 isn't compound: Tempo counts is skipped.
+    ringOnly("the metronome's ring", &g_app.metro_focus, sizeof(g_app.metro_focus), METRO_CONTROLS - 1);
     expect(tap(HIT_METRO_PLAY, 0) && g_app.metro_on, "a tap starts it");
     press(HidNpadButton_A);
     expect(!g_app.metro_on, "A stops it");

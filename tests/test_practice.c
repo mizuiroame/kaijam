@@ -8,7 +8,9 @@
 #include "config.h"
 #include "engine.h"
 #include "metronome.h"
+#include "noteglyph.h"
 #include "practice.h"
+#include "taptempo.h"
 #include "settings.h"
 
 #define SPM (60ull * METRO_RATE)
@@ -211,7 +213,7 @@ static void testPracticeSettings(void)
     CHECK(back.mute_on == c.mute_on && back.mute_play == c.mute_play && back.mute_bars == c.mute_bars);
     char text[64];
     practiceValue(&c, SETTING_TRAINER_TO, text, sizeof(text));
-    CHECK(strcmp(text, "185 bpm") == 0);
+    CHECK(strcmp(text, "\xEE\x80\x82" " = 185") == 0);  // The note is drawn: noteglyph.h.
     practiceValue(&c, SETTING_TRAINER_STEP, text, sizeof(text));
     CHECK(strcmp(text, "+3 bpm") == 0);
     practiceValue(&c, SETTING_CLICK_SOUND, text, sizeof(text));  // Not one of its rows.
@@ -382,8 +384,118 @@ static void testMetronomeCountIn(void)
     CHECK(pulse.bar_number == 1 && pulse.bpm == 70 && pulse.muted);
 }
 
+// 6/8 at 120 eighths a minute, or at 40 dotted quarters: the same clicks to the
+// sample (one each 24000), accented on the 1st and 4th eighths.
+static void testCompoundSchedule(void)
+{
+    Config c;
+    configDefaults(&c);
+    c.beats = 6, c.beat_unit = 8, c.subdivision = 1, c.bpm = 120;
+    CHECK(practiceCompound(&c) && !practiceDotted(&c) && practicePulses(&c) == 6);
+    for (int dotted = 0; dotted < 2; dotted++) {
+        if (dotted)
+            CHECK(practiceToggleDotted(&c) && c.dotted && c.bpm == 40 && c.subdivision == 1);
+        if (dotted)
+            practiceStepSubdivision(&c, 1);  // Beats only, then the eighths.
+        CHECK(practiceSubdivision(&c) == (dotted ? 3 : 1) && practicePulses(&c) == (dotted ? 2 : 6));
+        Metronome m;
+        metroInit(&m);
+        MetroBar bar = practiceBar(&c);
+        metroSetBar(&m, &bar);
+        metroSetBpm(&m, c.bpm);
+        metroStart(&m, 1000);
+        for (int n = 0; n < 6 * 40; n++) {  // 40 bars.
+            MetroPulse p;
+            CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == 1000 + (uint64_t)n * 24000);
+            int eighth = dotted ? p.beat * 3 + p.sub : p.beat;
+            CHECK(eighth == n % 6 && p.accent == c.accents[6][dotted ? p.beat * 3 : eighth]);
+            CHECK(!dotted || p.sub != 0 || (p.accent == METER_STRONG) == (n % 6 == 0));  // An eighth has its pulse's accent.
+        }
+    }
+    CHECK(c.accents[6][0] == METER_STRONG && c.accents[6][3] > c.accents[6][1]);  // The pulses are the accented ones.
+    char text[32];
+    practiceTempoText(&c, c.bpm, text, sizeof(text));
+    CHECK(strcmp(text, "\xEE\x80\x87" " = 40") == 0);
+    CHECK(practiceToggleDotted(&c) && !c.dotted && c.bpm == 120);  // Back: the same music.
+    c.beats = 7;
+    CHECK(!practiceCompound(&c) && !practiceToggleDotted(&c));
+    c.beats = 12, c.beat_unit = 4, c.dotted = 1;  // 12/4 isn't compound: dotted has no say.
+    CHECK(!practiceDotted(&c) && practicePulses(&c) == 12);
+}
+
+// Dotted, the taps are the pulses: one a second is 60 dotted quarters, and the
+// bar's six eighths fall a third of a second apart.
+static void testDottedTaps(void)
+{
+    Config c;
+    configDefaults(&c);
+    c.beats = 6, c.beat_unit = 8, c.subdivision = 3, c.bpm = 180;
+    CHECK(practiceToggleDotted(&c) && c.bpm == 60 && practiceSubdivision(&c) == 3);
+    TapTempo t;
+    tapReset(&t);
+    int bpm = 0;
+    for (int i = 0; i < 4; i++)
+        bpm = tapAdd(&t, 2000000000ull + (uint64_t)i * 1000000000ull);
+    CHECK(bpm == 60);
+    c.bpm = bpm;
+    Metronome m;
+    metroInit(&m);
+    MetroBar bar = practiceBar(&c);
+    metroSetBar(&m, &bar);
+    metroSetBpm(&m, c.bpm);
+    metroStart(&m, 0);
+    for (int n = 0; n < 12; n++) {
+        MetroPulse p;
+        CHECK(metroNext(&m, UINT64_MAX, &p) && p.frame == (uint64_t)n * 16000 && p.beat == n / 3 % 2 && p.sub == n % 3);
+    }
+    // The speed trainer counts the same note: up to 90 dotted quarters.
+    c.trainer_to = 270;
+    c.dotted = 0, c.bpm = 180;
+    CHECK(practiceToggleDotted(&c) && c.trainer_to == 90);
+    c.trainer_on = 1;
+    CHECK(practiceOf(&c).to == 90);
+    char text[64];
+    practiceValue(&c, SETTING_TRAINER_TO, text, sizeof(text));
+    CHECK(strcmp(text, "\xEE\x80\x87" " = 90") == 0);
+    practiceSubdivisionName(&c, text, sizeof(text));
+    CHECK(strcmp(text, "In 3 (the eighths)") == 0);
+}
+
+// The notes drawn next to the tempo: each has ink, a dot makes it wider, and
+// what isn't one is left to the fonts.
+static void testNoteGlyphs(void)
+{
+    NoteGlyph g;
+    CHECK(!noteGlyphMake('A', 30, &g) && !noteGlyphMake(NOTE_GLYPH_FIRST + NOTE_GLYPH_COUNT, 30, &g));
+    CHECK(!noteGlyphMake(NOTE_GLYPH_FIRST, 0, &g));
+    for (int i = 0; i < NOTE_GLYPH_COUNT; i++) {
+        float plain = 0.0f;
+        if (i >= NOTE_GLYPH_DOTTED) {
+            CHECK(noteGlyphMake(NOTE_GLYPH_FIRST + (uint32_t)(i - NOTE_GLYPH_DOTTED), 30, &g));
+            plain = g.advance;
+            free(g.bitmap);
+        }
+        CHECK(noteGlyphMake(NOTE_GLYPH_FIRST + (uint32_t)i, 30, &g) && g.bitmap && g.w > 0 && g.h > 20);
+        long ink = 0;
+        for (int k = 0; k < g.w * g.h; k++)
+            ink += g.bitmap[k];
+        CHECK(ink > 255 * 20 && g.advance > plain && g.yoff < 0);
+        free(g.bitmap);
+    }
+    char text[4];
+    noteGlyphText(4, false, text);
+    CHECK(strcmp(text, "\xEE\x80\x82") == 0);
+    noteGlyphText(16, true, text);
+    CHECK(strcmp(text, "\xEE\x80\x89") == 0);
+    noteGlyphText(3, false, text);  // Not a note: a quarter.
+    CHECK(strcmp(text, "\xEE\x80\x82") == 0);
+}
+
 void testPractice(void)
 {
+    testNoteGlyphs();
+    testCompoundSchedule();
+    testDottedTaps();
     testMetronomeCountIn();
     testToneCountIn();
     testMutedSound();

@@ -177,8 +177,55 @@ static void polyFlow(void)
     g_app.metro_focus = METRO_TEMPO;
 }
 
+// 6/8 counted in eighths or in dotted quarters: the control by button and by
+// touch, the ring through it, taps on the pulses, and the light on the eighths.
+static void dottedFlow(void)
+{
+    appSetView(&g_app, VIEW_METRONOME, g_now);
+    Config saved = g_app.config;
+    g_app.config.beats = 6, g_app.config.beat_unit = 8, g_app.config.bpm = 120;
+    g_app.config.subdivision = 1, g_app.config.cross = 0, g_app.config.dotted = 0;
+    appMetroSync(&g_app);
+    g_app.metro_focus = METRO_PRACTICE;
+    press(HidNpadButton_Down);
+    expect(g_app.metro_focus == METRO_COUNT, "6/8: Tempo counts is under Practice");
+    render("metronome_6_8");
+    arrows("tempo counts", HIT_METRO_COUNT);
+    press(HidNpadButton_Right);
+    expect(g_app.config.dotted && g_app.config.bpm == 40, "dotted: 120 eighths a minute are 40 dotted quarters");
+    g_app.metro_focus = METRO_TEMPO;
+    ringOnly("the ring through Tempo counts", &g_app.metro_focus, sizeof(g_app.metro_focus), METRO_CONTROLS);
+    arrows("subdivision, dotted", HIT_SUBDIVISION);
+    for (int by_button = 0; by_button < 2; by_button++) {
+        tapReset(&g_app.tap);
+        for (int i = 0; i < 4; i++, g_now += 1000 * MS) {
+            if (by_button)
+                press(HidNpadButton_Y);
+            else
+                expect(tap(HIT_TAP_TEMPO, 0), "the Tap button, dotted");
+        }
+        expect(g_app.config.bpm == 60 && g_app.config.dotted, "taps a second apart are 60 dotted quarters");
+        g_app.config.bpm = 40;
+    }
+    g_app.config.subdivision = 3;
+    g_app.config.trainer_on = 1, g_app.config.trainer_to = 90;
+    appMetroSync(&g_app);
+    appMetroToggle(&g_app);
+    frames(120);
+    expect(g_engine.metronome.bar.beats == 2 && g_engine.metronome.bar.subdivision == 3 && heard().bpm == 40,
+           "dotted 6/8 plays 2 pulses of 3");
+    render("metronome_6_8_dotted");
+    appMetroToggle(&g_app);
+    tap(HIT_METRO_COUNT, 1);
+    expect(!g_app.config.dotted && g_app.config.bpm == 120 && g_app.config.trainer_to == 270, "a tap goes back to eighths");
+    g_app.config = saved;
+    appMetroSync(&g_app);
+    g_app.metro_focus = METRO_TEMPO;
+}
+
 void previewPractice(void)
 {
+    dottedFlow();
     trainerFlow();
     silentFlow();
     settingsFlow();

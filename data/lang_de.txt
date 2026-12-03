@@ -678,9 +678,6 @@ Practice
 Speed trainer
 Tempotrainer
 
-Speed trainer: up to %d bpm
-Tempotrainer: bis %d bpm
-
 Up to
 Bis
 
@@ -1064,3 +1061,21 @@ Berührung bis Ton, in KaiJam
 
 From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
 Vom Lesen eines Fingers auf Klavier oder Pads, bis der Ton KaiJam verlässt. Bildschirm und Lautsprecher kommen hinzu.
+
+dotted quarter notes per minute
+punktierte Viertel pro Minute
+
+dotted eighth notes per minute
+punktierte Achtel pro Minute
+
+Tempo counts
+Tempo zählt
+
+In 3 (the eighths)
+In 3 (die Achtel)
+
+In 3 (the sixteenths)
+In 3 (die Sechzehntel)
+
+Speed trainer: up to %s
+Tempotrainer: bis %s

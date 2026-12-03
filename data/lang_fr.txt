@@ -678,9 +678,6 @@ Entraînement
 Speed trainer
 Tempo croissant
 
-Speed trainer: up to %d bpm
-Tempo croissant : jusqu’à %d bpm
-
 Up to
 Jusqu’à
 
@@ -1064,3 +1061,21 @@ Du toucher au son, dans KaiJam
 
 From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
 De la lecture d'un doigt sur le Piano ou les Pads au son qui sort de KaiJam. L'écran et le haut-parleur ajoutent le leur.
+
+dotted quarter notes per minute
+noires pointées par minute
+
+dotted eighth notes per minute
+croches pointées par minute
+
+Tempo counts
+Le tempo compte
+
+In 3 (the eighths)
+En 3 (les croches)
+
+In 3 (the sixteenths)
+En 3 (les doubles croches)
+
+Speed trainer: up to %s
+Tempo croissant : jusqu’à %s

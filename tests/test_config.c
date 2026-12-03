@@ -7,6 +7,7 @@
 #include "check.h"
 #include "config.h"
 #include "metronome.h"
+#include "practice.h"
 #include "settings.h"
 #include "synth.h"
 #include "theme.h"
@@ -83,6 +84,13 @@ static void testOldFile(void)
     Config again;
     configLoad(&again, FOLDER);
     CHECK(memcmp(&c, &again, sizeof(c)) == 0);
+    CHECK(c.dotted == 0);  // A file from before dotted counting: the bar's note, as it was.
+    writeSettings("meter=6\nbpm=60\ndotted=1\n");
+    configLoad(&c, FOLDER);
+    CHECK(c.dotted == 1 && c.bpm == 60 && practiceDotted(&c));
+    writeSettings("meter=6\ndotted=5\n");
+    configLoad(&c, FOLDER);
+    CHECK(c.dotted == 1);  // Out of range: within it.
     // 6/4 and 6/8 both changed: the bar in use wins.
     writeSettings("meter=5\naccents5=300300\naccents6=311210\ntone_wave=2\n");
     configLoad(&c, FOLDER);

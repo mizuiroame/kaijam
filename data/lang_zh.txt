@@ -678,9 +678,6 @@ Practice
 Speed trainer
 速度训练
 
-Speed trainer: up to %d bpm
-速度训练：最高 %d bpm
-
 Up to
 目标
 
@@ -1064,3 +1061,21 @@ Touch to sound, in KaiJam
 
 From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
 从读取钢琴或打击垫上的手指，到声音离开 KaiJam。屏幕和扬声器的延迟另计。
+
+dotted quarter notes per minute
+附点四分音符/分钟
+
+dotted eighth notes per minute
+附点八分音符/分钟
+
+Tempo counts
+速度单位
+
+In 3 (the eighths)
+三分（八分音符）
+
+In 3 (the sixteenths)
+三分（十六分音符）
+
+Speed trainer: up to %s
+速度训练：最高 %s

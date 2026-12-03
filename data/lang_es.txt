@@ -678,9 +678,6 @@ Práctica
 Speed trainer
 Tempo creciente
 
-Speed trainer: up to %d bpm
-Tempo creciente: hasta %d bpm
-
 Up to
 Hasta
 
@@ -1064,3 +1061,21 @@ Del toque al sonido, en KaiJam
 
 From reading a finger on the Piano or the Pads to the sound leaving KaiJam. The screen and the speaker add their own.
 Desde que se lee un dedo en el Piano o los Pads hasta que el sonido sale de KaiJam. La pantalla y el altavoz suman lo suyo.
+
+dotted quarter notes per minute
+negras con puntillo por minuto
+
+dotted eighth notes per minute
+corcheas con puntillo por minuto
+
+Tempo counts
+El tempo cuenta
+
+In 3 (the eighths)
+En 3 (las corcheas)
+
+In 3 (the sixteenths)
+En 3 (las semicorcheas)
+
+Speed trainer: up to %s
+Tempo creciente: hasta %s
