@@ -10,6 +10,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "gm_drums.h"
+
 #define GM_RATE 48000
 #define GM_VOICES 48
 #define GM_SONG_CHANNELS 16
@@ -51,10 +53,7 @@ typedef struct {
     float vibrato;        // Its depth, as a fraction of the step.
     uint32_t vib_phase;
     uint32_t t;           // Samples since it started.
-    // A drum: a tone that falls in pitch, and noise through a filter.
-    float tone_level, tone_decay, noise_level, noise_decay, sweep, sweep_decay;
-    float low, high, low_coef, high_coef, metal;
-    uint32_t noise;
+    GmDrumVoice drum;     // A drum's own (gm_drums.c).
     float last;
 } GmVoice;
 

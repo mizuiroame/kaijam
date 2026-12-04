@@ -19,6 +19,7 @@ extern int g_checks;
 
 void testMidi(void);
 void testGm(void);
+void testDrums(void);
 void testMetronome(void);
 void testPractice(void);
 void testSetups(void);

@@ -17,13 +17,29 @@ typedef struct {
     bool pitch_decay;             // Low notes ring longer (piano, plucked).
 } GmPatch;
 
+typedef enum { GM_NOISE_LOW, GM_NOISE_BAND, GM_NOISE_HIGH } GmNoiseMode;
+
+// The ratios of a drum's six square waves (gm_drums.c).
+typedef enum { GM_METAL_808, GM_METAL_CYMBAL, GM_METAL_BELL, GM_METAL_COWBELL, GM_METAL_SETS } GmMetalSet;
+
+// A drum. Times in seconds; a "ring" is how long a part takes to fall 60 dB.
 typedef struct {
-    float hz, sweep, sweep_s;     // A tone, starting (1 + sweep) times higher.
-    float tone, tone_s;           // Its level and how long it rings.
-    float noise, noise_s;         // Noise,
-    float lowpass_hz, highpass_hz; // through these filters (0: none).
-    float metal;                  // FM for a metallic tone; 0 for a plain one.
-    float bursts;                 // A clap's bursts of noise.
+    float hz, sweep, sweep_s;       // The body: a sine starting (1 + sweep) times higher, falling in sweep_s,
+    float body, body_s;             // its level and ring,
+    float body2, body2_ratio;       // and a second mode (a shell's), at this ratio, with the same ring.
+    float noise, noise_s;           // Noise, and its ring,
+    float noise_hz, noise_q;        // through a filter:
+    GmNoiseMode noise_mode;
+    float metal, metal_s;           // Six square waves, and their ring,
+    float metal_hz;                 // the lowest's pitch,
+    GmMetalSet metal_set;           // their ratios,
+    float metal_band_hz, metal_q;   // through a band-pass,
+    float metal_high_hz;            // then a high-pass.
+    float click;                    // A stick's or beater's click.
+    float attack_s;                 // A short rise (brushed, shaken), or 0.
+    int bursts;                     // A clap: bursts of the noise,
+    float burst_gap_s;              // this far apart, before its tail.
+    float level;
 } GmDrum;
 
 // Once, before any sound (gmInit does it).

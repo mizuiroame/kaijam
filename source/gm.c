@@ -4,10 +4,10 @@
 #include <math.h>
 #include <string.h>
 
+#include "gm_drums.h"
+#include "gm_sine.h"
 #include "gm_sounds.h"
 
-#define SINE_BITS 12
-#define SINE_SIZE (1 << SINE_BITS)
 #define TURN 4294967296.0          // A whole turn of a phase.
 #define SILENT 1e-3f              // -60 dB: off.
 #define FADE_TO_SILENT 6.9f        // Time constants to reach it.
@@ -18,21 +18,15 @@
 #define VIBRATO_AFTER (GM_RATE / 4)  // Samples before the vibrato comes in.
 #define BEND_SEMITONES 2.0
 
-static float g_sine[SINE_SIZE + 1];
+float g_gm_sine[GM_SINE_SIZE + 1];
 
 void gmInit(void)
 {
-    for (int i = 0; i <= SINE_SIZE; i++)
-        g_sine[i] = (float)sin(2.0 * M_PI * i / SINE_SIZE);
+    for (int i = 0; i <= GM_SINE_SIZE; i++)
+        g_gm_sine[i] = (float)sin(2.0 * M_PI * i / GM_SINE_SIZE);
     gmSoundsInit();
 }
 
-static inline float sine(uint32_t phase)
-{
-    uint32_t i = phase >> (32 - SINE_BITS);
-    float frac = (float)(phase & ((1u << (32 - SINE_BITS)) - 1)) * (1.0f / (float)(1u << (32 - SINE_BITS)));
-    return g_sine[i] + (g_sine[i + 1] - g_sine[i]) * frac;
-}
 
 // A step per sample that reaches a fraction of the way in seconds (a time constant).
 static float coef(float seconds)
@@ -125,31 +119,19 @@ static void startDrum(GmVoice *v, const GmDrum *d, float velocity)
 {
     v->type = GM_VOICE_DRUM;
     v->velocity = velocity;
-    v->step = stepOf(d->hz);
-    v->mod_step = stepOf(d->hz * 1.48);
-    v->sweep = d->sweep;
-    v->sweep_decay = 1.0f - coef(d->sweep_s);
-    v->tone_level = d->tone;
-    v->tone_decay = 1.0f - coef(d->tone_s);
-    v->noise_level = d->noise;
-    v->noise_decay = 1.0f - coef(d->noise_s);
-    v->low_coef = d->lowpass_hz > 0 ? 1.0f - expf(-2.0f * (float)M_PI * d->lowpass_hz / GM_RATE) : 1.0f;
-    v->high_coef = d->highpass_hz > 0 ? 1.0f - expf(-2.0f * (float)M_PI * d->highpass_hz / GM_RATE) : 0.0f;
-    v->metal = d->metal;
-    v->index = d->bursts;  // A clap's bursts of noise.
-    v->noise = 0x9E3779B9u ^ (uint32_t)(v->age * 2654435761u);
-    v->env = 1.0f;
+    gmDrumStart(&v->drum, d, 0x9E3779B9u ^ (uint32_t)(v->age * 2654435761u));
 }
 
-// The open hi-hat stops when the closed one or the pedal is struck.
+// A drum struck again stops ringing from the last stroke, as a real one does
+// (and the voices stay few); the open hi-hat stops when the closed one or the
+// pedal is struck.
 static void choke(GmSynth *s, int channel, int note)
 {
-    if (note != 42 && note != 44)
-        return;
+    bool hat = note == 42 || note == 44;
     for (int i = 0; i < GM_VOICES; i++) {
         GmVoice *v = &s->voices[i];
-        if (v->type == GM_VOICE_DRUM && v->channel == channel && v->note == 46)
-            v->noise_decay = v->tone_decay = 1.0f - coef(0.02f);
+        if (v->type == GM_VOICE_DRUM && v->channel == channel && (v->note == note || (hat && v->note == 46)))
+            gmDrumChoke(&v->drum);
     }
 }
 
@@ -299,16 +281,16 @@ static float nextTone(GmVoice *v)
     } else
         v->env += (v->sustain - v->env) * v->decay;
     v->index += (v->index_end - v->index) * v->index_decay;
-    float mod = sine(v->mod_phase + (uint32_t)(int32_t)(v->feedback * v->last_mod * (float)(TURN / 8)));
+    float mod = gmSine(v->mod_phase + (uint32_t)(int32_t)(v->feedback * v->last_mod * (float)(TURN / 8)));
     v->last_mod = mod;
     uint32_t offset = (uint32_t)(int64_t)(v->index * mod * (float)(TURN / (2 * M_PI)));
-    float out = sine(v->phase + offset);
+    float out = gmSine(v->phase + offset);
     if (v->second > 0)
-        out += v->second * sine(v->phase2 + offset);
+        out += v->second * gmSine(v->phase2 + offset);
     uint32_t step = v->step;
     if (v->vibrato > 0 && v->t > VIBRATO_AFTER) {
         v->vib_phase += (uint32_t)(VIBRATO_HZ / GM_RATE * TURN);
-        step = (uint32_t)((float)step * (1.0f + v->vibrato * sine(v->vib_phase)));
+        step = (uint32_t)((float)step * (1.0f + v->vibrato * gmSine(v->vib_phase)));
     }
     v->phase += step;
     v->phase2 += v->step2;
@@ -318,37 +300,12 @@ static float nextTone(GmVoice *v)
     return out * v->env * v->velocity;
 }
 
-static float noise(GmVoice *v)
-{
-    uint32_t x = v->noise;
-    x ^= x << 13;
-    x ^= x >> 17;
-    x ^= x << 5;
-    v->noise = x;
-    return (float)(int32_t)x * (1.0f / 2147483648.0f);
-}
-
 static float nextDrum(GmVoice *v)
 {
-    v->sweep *= v->sweep_decay;
-    float tone = v->metal > 0 ? sine(v->phase + (uint32_t)(int32_t)(v->metal * sine(v->mod_phase) * (float)(TURN / 8)))
-                              : sine(v->phase);
-    v->phase += (uint32_t)((float)v->step * (1.0f + v->sweep));
-    v->mod_phase += v->mod_step;
-    float n = noise(v);
-    v->low += (n - v->low) * v->low_coef;     // Lowpass,
-    v->high += (v->low - v->high) * v->high_coef;
-    float shaped = v->low - v->high;          // then what the highpass leaves.
-    if (v->index > 0 && v->t > 0 && v->t % (GM_RATE / 100) == 0 && v->t <= (uint32_t)v->index * (GM_RATE / 100))
-        v->noise_level = v->env;              // A clap: the noise again, every 10 ms.
-    if (v->t == 0)
-        v->env = v->noise_level;
-    float out = tone * v->tone_level + shaped * v->noise_level;
-    v->tone_level *= v->tone_decay;
-    v->noise_level *= v->noise_decay;
+    float out = gmDrumNext(&v->drum);
     if (v->releasing)
         v->velocity -= v->velocity * v->release;
-    if ((v->tone_level < SILENT && v->noise_level < SILENT) || v->velocity < SILENT)
+    if (gmDrumDone(&v->drum) || v->velocity < SILENT)
         v->type = GM_VOICE_OFF;
     return out * v->velocity;
 }

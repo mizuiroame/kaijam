@@ -16,6 +16,7 @@ int main(int argc, char **argv)
     if (!tuner_only) {
         testMidi();
         testGm();
+        testDrums();
         testSpsc();
         testMetronome();
         testPractice();
