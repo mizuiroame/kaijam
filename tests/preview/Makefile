@@ -7,7 +7,7 @@ SRC     := ../../source
 OUT     := build
 IMAGES  := /tmp/kaijam_images
 SAN     ?=
-CFLAGS  := -std=gnu11 -O2 -g -Wall -Wextra -Werror -fwrapv $(SAN) -DKAIJAM_VERSION=\"1.0.0\" -I$(SRC) -I../../third_party -I$(OUT) -I. -I..
+CFLAGS  := -std=gnu11 -O2 -g -Wall -Wextra -Werror -fwrapv $(SAN) -DKAIJAM_VERSION=\"1.1.0\" -I$(SRC) -I../../third_party -I$(OUT) -I. -I..
 UI_SRC  := ui.c ui_common.c ui_keys.c app_keys.c keys.c ui_midi.c app_midi.c midilist.c approot.c ui_metro.c ui_setups.c ui_tones.c ui_tuner.c ui_settings.c ui_brand.c ui_buttons.c ui_hit.c ui_notice.c \
            app.c app_metro.c practice.c noteglyph.c app_setups.c setups.c drone.c app_tones.c app_tuner.c app_settings.c app_update.c update.c config.c settings.c theme.c background.c lang.c \
            languages.c notice.c touch.c util.c gfx.c font.c spsc.c meter.c metronome.c taptempo.c synth.c engine.c \
