@@ -234,6 +234,22 @@ static void moveFocus(App *app, int delta)
     app->midi_focus = (MidiControl)(((int)app->midi_focus + delta + MIDI_TAB_CONTROLS) % MIDI_TAB_CONTROLS);
 }
 
+// Up and down on the list go from file to file; past its first or last file
+// they go on to the song's controls (or round the list, if none is open).
+static void upDown(App *app, int delta)
+{
+    int at = app->midi_cursor + delta;
+    if (app->midi_focus == MIDI_TAB_FILES && at >= 0 && at < app->midi_files.count) {
+        app->midi_cursor = at;
+        return;
+    }
+    if (app->midi_focus == MIDI_TAB_FILES && !appMidiSong(app)) {
+        stepFile(app, delta);
+        return;
+    }
+    moveFocus(app, delta);
+}
+
 static void change(App *app, int delta, uint64_t now_ns)
 {
     switch (app->midi_focus) {
@@ -262,9 +278,9 @@ static void pressA(App *app, uint64_t now_ns)
 void appMidiButtons(App *app, uint64_t pressed, uint64_t now_ns)
 {
     if (pressed & BUTTONS_UP)
-        moveFocus(app, -1);
+        upDown(app, -1);
     if (pressed & BUTTONS_DOWN)
-        moveFocus(app, 1);
+        upDown(app, 1);
     if (pressed & BUTTONS_RIGHT)
         change(app, 1, now_ns);
     if (pressed & BUTTONS_LEFT)

@@ -828,11 +828,11 @@ MIDI 文件
 %s  ·  %d bpm  ·  %d channels
 %s  ·  %d bpm  ·  %d 个声道
 
-[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] 播放  [<>] 文件  [-] 节拍器  [ZL][ZR] 标签  [+] 菜单
+[A] play  [^v][<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 播放  [^v][<>] 文件  [-] 节拍器  [ZL][ZR] 标签  [+] 菜单
 
-[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
-[A] 播放  [<>] 文件  [^v] 下一项  [Y] 从头开始  [L][R] 10 秒  [+] 菜单
+[A] play  [^v][<>] file  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 播放  [^v][<>] 文件  [Y] 从头开始  [L][R] 10 秒  [+] 菜单
 
 [A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
 [A] 播放/暂停  [<>] 更改  [^v] 下一项  [B] 文件  [Y] 从头开始  [L][R] 10 秒  [+] 菜单

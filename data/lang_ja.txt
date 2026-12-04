@@ -828,11 +828,11 @@ MIDIファイル
 %s  ·  %d bpm  ·  %d channels
 %s  ·  %d bpm  ·  %d チャンネル
 
-[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] 再生  [<>] ファイル  [-] メトロノーム  [ZL][ZR] タブ  [+] メニュー
+[A] play  [^v][<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] 再生  [^v][<>] ファイル  [-] メトロノーム  [ZL][ZR] タブ  [+] メニュー
 
-[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
-[A] 再生  [<>] ファイル  [^v] 次の項目  [Y] 最初から  [L][R] 10秒  [+] メニュー
+[A] play  [^v][<>] file  [Y] from the start  [L][R] 10 s  [+] menu
+[A] 再生  [^v][<>] ファイル  [Y] 最初から  [L][R] 10秒  [+] メニュー
 
 [A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
 [A] 再生/一時停止  [<>] 変更  [^v] 次の項目  [B] ファイル  [Y] 最初から  [L][R] 10秒  [+] メニュー

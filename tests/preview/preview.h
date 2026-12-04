@@ -18,6 +18,28 @@ extern Tuner g_tuner;
 extern App g_app;
 extern uint64_t g_now;
 
+// What a tap may change, as bytes.
+typedef struct {
+    Config config;
+    View view;
+    Overlay overlay;
+    int menu_cursor, settings_page, settings_cursor, accents_cursor, tuner_string;
+    bool metro_on, tone_on, frozen, quit, mic_failed, declined;
+    uint64_t tap, notices;
+    unsigned update_serial;
+    bool update_manual;
+    SetupList setups;
+    int setups_cursor, setups_armed;
+    int midi_cursor, midi_open, midi_focus, midi_channel;
+    unsigned midi_commands, midi_muted;
+    bool midi_playing;
+    uint64_t midi_seek_us;
+    int piano_focus, pads_focus, piano_cursor, pads_cursor;
+    unsigned keys_sent;
+} Snapshot;
+
+Snapshot snapshot(const App *app);
+
 void problem(const char *kind, const char *name, const char *what);
 void expect(bool ok, const char *what);
 void draw(void);
@@ -56,3 +78,8 @@ void previewMidi(void);
 
 // preview_keys.c
 void previewKeys(void);
+
+// preview_buttons.c: every target a tap changes something with has a way by buttons too.
+Snapshot *tapResult(void);  // Shared with a child process, for a tap's result.
+void checkButtonPath(const char *name, const HitRegion *r, const Snapshot *before, const Snapshot *after);
+int buttonPathsFound(void);

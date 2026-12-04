@@ -101,8 +101,57 @@ static void controls(void)
     press(HidNpadButton_Y);
     expect(g_app.midi_seek_us == 0, "Y: from the start");
     expect(tap(HIT_MIDI_SKIP, 10) && tap(HIT_MIDI_RESTART, 0) && g_app.midi_seek_us == 0, "and its button");
+    int last = g_app.midi_files.count - 1;
     g_app.midi_focus = MIDI_TAB_FILES;
-    ringOnly("the MIDI tab's ring", &g_app.midi_focus, sizeof(g_app.midi_focus), MIDI_TAB_CONTROLS);
+    g_app.midi_cursor = 0;
+    press(HidNpadButton_Up);
+    expect(g_app.midi_focus == MIDI_TAB_CHANNELS, "up from the first file: the song's last control");
+    for (int i = 0; i < 4; i++)
+        press(HidNpadButton_Up);
+    expect(g_app.midi_focus == MIDI_TAB_FILES && g_app.midi_cursor == 0, "and up through them, back to the list");
+    g_app.midi_cursor = last;
+    press(HidNpadButton_StickLDown);
+    expect(g_app.midi_focus == MIDI_TAB_POSITION, "down from the last file: the song's place");
+    press(HidNpadButton_StickRUp);
+    expect(g_app.midi_focus == MIDI_TAB_FILES && g_app.midi_cursor == last, "up: the list again, on the same file");
+    expect(g_app.midi_muted == 0 && g_app.midi_seek_us == 0, "moving about changed nothing of the song");
+    g_app.midi_cursor = g_app.midi_open;
+}
+
+// The list by buttons: the d-pad and both sticks, left and right as up and
+// down, file by file (on the console they did nothing the owner could see).
+static void listByButtons(void)
+{
+    static const struct {
+        uint64_t next, back;
+        const char *what;
+    } WAYS[] = {{HidNpadButton_Right, HidNpadButton_Left, "right and left on the list: the next file and back"},
+                {HidNpadButton_Down, HidNpadButton_Up, "down and up on the list: the next file and back"},
+                {HidNpadButton_StickLRight, HidNpadButton_StickLLeft, "the left stick, sideways"},
+                {HidNpadButton_StickLDown, HidNpadButton_StickLUp, "the left stick, up and down"},
+                {HidNpadButton_StickRRight, HidNpadButton_StickRLeft, "the right stick, sideways"},
+                {HidNpadButton_StickRDown, HidNpadButton_StickRUp, "the right stick, up and down"}};
+    int count = g_app.midi_files.count;
+    expect(g_app.midi_focus == MIDI_TAB_FILES && g_app.midi_cursor == 0 && count > 11, "the list starts on its first file");
+    for (size_t i = 0; i < sizeof(WAYS) / sizeof(WAYS[0]); i++) {
+        press(WAYS[i].next);
+        bool on = g_app.midi_cursor == 1;
+        press(WAYS[i].back);
+        expect(on && g_app.midi_cursor == 0, WAYS[i].what);
+    }
+    press(HidNpadButton_Up);
+    expect(g_app.midi_cursor == count - 1 && g_app.midi_focus == MIDI_TAB_FILES,
+           "up from the first file, none open: the last one");
+    press(HidNpadButton_Down);
+    expect(g_app.midi_cursor == 0, "and down from it: the first again");
+    for (int i = 0; i < 12; i++)
+        press(HidNpadButton_Down);
+    render("midi_list_down");  // The list scrolls with the ring.
+    press(HidNpadButton_A);
+    frames(2);
+    expect(g_app.midi_open == 12 && g_app.midi_playing, "A plays the file the buttons went to");
+    expect(tap(HIT_MIDI_FILE, 12) && !g_app.midi_playing, "a tap on it pauses it");
+    g_app.midi_cursor = 0;
 }
 
 static void changeSongs(void)
@@ -159,14 +208,17 @@ void previewMidi(void)
     makeFiles();
     appSetView(&g_app, VIEW_MIDI, g_now);
     render("midi_list");
+    listByButtons();
     press(HidNpadButton_A);
     frames(2);
     expect(g_app.midi_playing && g_app.midi_open == 0 && atomic_load(&g_engine.song_playing), "A plays the first file");
     expect(atomic_load(&g_engine.inst_voices_on) > 0, "and it's heard");
     expect(appSounding(&g_app), "the console stays awake while it plays");
     render("midi_playing");
+    g_app.midi_cursor = g_app.midi_files.count - 1;
     press(HidNpadButton_Down);
-    expect(g_app.midi_focus == MIDI_TAB_POSITION, "down from the files: the song's place");
+    expect(g_app.midi_focus == MIDI_TAB_POSITION, "down from the last file: the song's place");
+    g_app.midi_cursor = 0;
     render("midi_position");
     controls();
     changeSongs();

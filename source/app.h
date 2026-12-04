@@ -95,7 +95,7 @@ typedef enum {
 } TunerControl;
 
 typedef enum {
-    MIDI_TAB_FILES,         // Left and right pick a file; A plays it.
+    MIDI_TAB_FILES,         // Up, down, left and right pick a file; A plays it.
     MIDI_TAB_POSITION,      // Left and right: 5 seconds back or on.
     MIDI_TAB_SPEED,
     MIDI_TAB_LOOP,

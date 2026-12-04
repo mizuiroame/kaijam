@@ -1,6 +1,7 @@
 // Renders KaiJam's screens on the host and checks every touch target: it must
 // be reachable (not covered by another one) and a tap on it must do
-// something. Then flows: each control by button and by touch does the same.
+// something, and what it does some buttons must do too (preview_buttons.c).
+// Then flows: each control by button and by touch does the same.
 // Texts that don't fit are found too. Problems make the program fail.
 #include <math.h>
 #include <stdio.h>
@@ -74,25 +75,7 @@ static bool reachablePoint(int index, int *px, int *py)
     return false;
 }
 
-// What a tap may change, as bytes.
-typedef struct {
-    Config config;
-    View view;
-    Overlay overlay;
-    int menu_cursor, settings_page, settings_cursor, accents_cursor, tuner_string;
-    bool metro_on, tone_on, frozen, quit, mic_failed, declined;
-    uint64_t tap, notices;
-    unsigned update_serial;
-    bool update_manual;
-    SetupList setups;
-    int setups_cursor, setups_armed;
-    int midi_cursor, midi_open, midi_focus, midi_channel;
-    unsigned midi_commands;
-    int piano_focus, pads_focus, piano_cursor, pads_cursor;
-    unsigned keys_sent;
-} Snapshot;
-
-static Snapshot snapshot(const App *app)
+Snapshot snapshot(const App *app)
 {
     Snapshot s;
     memset(&s, 0, sizeof(s));
@@ -121,6 +104,9 @@ static Snapshot snapshot(const App *app)
     s.midi_focus = app->midi_focus;
     s.midi_channel = app->midi_channel;
     s.midi_commands = app->midi_commands;
+    s.midi_muted = app->midi_muted;
+    s.midi_playing = app->midi_playing;
+    s.midi_seek_us = app->midi_seek_us;
     s.piano_focus = app->piano_focus;
     s.pads_focus = app->pads_focus;
     s.piano_cursor = app->piano_cursor;
@@ -167,20 +153,24 @@ static void checkTouch(const char *name)
         }
         if (mayDoNothing(&g_app, r))
             continue;
+        Snapshot *after = tapResult();
         fflush(stdout);
         pid_t pid = fork();
         if (pid == 0) {
             Snapshot before = snapshot(&g_app);
             bool hit = appTap(&g_app, x, y, g_now);
-            Snapshot after = snapshot(&g_app);
-            _exit(hit && memcmp(&before, &after, sizeof(before)) != 0 ? 0 : 1);
+            *after = snapshot(&g_app);
+            _exit(hit && memcmp(&before, after, sizeof(before)) != 0 ? 0 : 1);
         }
         int status = 0;
         waitpid(pid, &status, 0);
         if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
             snprintf(what, sizeof(what), "a tap on kind %d (%d) at %d,%d does nothing", r->kind, r->arg, x, y);
             problem("TOUCH", name, what);
+            continue;
         }
+        Snapshot before = snapshot(&g_app);
+        checkButtonPath(name, r, &before, after);
     }
 }
 
@@ -690,6 +680,10 @@ int main(int argc, char **argv)
     previewKeys();
     saveFlow();
     fontExit();
-    printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);
+    if (getenv("KAI_LANG_FILE"))  // The ways by buttons are searched in English only.
+        printf("%d targets and %d flow checks, %d problems\n", g_targets, g_flows, g_problems);
+    else
+        printf("%d targets (%d ways by buttons found) and %d flow checks, %d problems\n", g_targets,
+               buttonPathsFound(), g_flows, g_problems);
     return g_problems ? 1 : 0;
 }

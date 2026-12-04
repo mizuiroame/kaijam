@@ -828,11 +828,11 @@ Archivos MIDI
 %s  ·  %d bpm  ·  %d channels
 %s  ·  %d bpm  ·  %d canales
 
-[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
-[A] tocar  [<>] archivo  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
+[A] play  [^v][<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu
+[A] tocar  [^v][<>] archivo  [-] metrónomo  [ZL][ZR] pestañas  [+] menú
 
-[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu
-[A] tocar  [<>] archivo  [^v] otro control  [Y] desde el inicio  [L][R] 10 s  [+] menú
+[A] play  [^v][<>] file  [Y] from the start  [L][R] 10 s  [+] menu
+[A] tocar  [^v][<>] archivo  [Y] desde el inicio  [L][R] 10 s  [+] menú
 
 [A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu
 [A] tocar/pausa  [<>] cambiar  [^v] otro control  [B] archivos  [Y] desde el inicio  [L][R] 10 s  [+] menú

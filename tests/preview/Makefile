@@ -39,8 +39,8 @@ $(OUT)/image_impl.o: $(SRC)/image_impl.c
 	@mkdir -p $(OUT)
 	$(CC) -O2 -w -I$(SRC) -I../../third_party -c $< -o $@
 
-$(OUT)/preview: $(EMBED) $(OUT)/image_impl.o preview.c preview.h preview_settings.c preview_practice.c preview_setups.c preview_drone.c preview_midi.c preview_keys.c ../midi_build.h stubs.c stubs.h font_system_host.c $(addprefix $(SRC)/,$(UI_SRC)) $(wildcard $(SRC)/*.h) Makefile
-	$(CC) $(CFLAGS) preview.c preview_settings.c preview_practice.c preview_setups.c preview_drone.c preview_midi.c preview_keys.c stubs.c font_system_host.c $(addprefix $(SRC)/,$(UI_SRC)) $(EMBED) $(OUT)/image_impl.o -o $@ -lm
+$(OUT)/preview: $(EMBED) $(OUT)/image_impl.o preview.c preview.h preview_settings.c preview_practice.c preview_setups.c preview_drone.c preview_midi.c preview_keys.c preview_buttons.c ../midi_build.h stubs.c stubs.h font_system_host.c $(addprefix $(SRC)/,$(UI_SRC)) $(wildcard $(SRC)/*.h) Makefile
+	$(CC) $(CFLAGS) preview.c preview_settings.c preview_practice.c preview_setups.c preview_drone.c preview_midi.c preview_keys.c preview_buttons.c stubs.c font_system_host.c $(addprefix $(SRC)/,$(UI_SRC)) $(EMBED) $(OUT)/image_impl.o -o $@ -lm
 
 clean:
 	rm -rf $(OUT)

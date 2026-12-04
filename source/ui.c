@@ -127,8 +127,8 @@ static const char *midiHelp(const App *app)
 {
     switch (app->midi_focus) {
     case MIDI_TAB_FILES:
-        return appMidiSong(app) ? T("[A] play  [<>] file  [^v] next control  [Y] from the start  [L][R] 10 s  [+] menu")
-                                : T("[A] play  [<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu");
+        return appMidiSong(app) ? T("[A] play  [^v][<>] file  [Y] from the start  [L][R] 10 s  [+] menu")
+                                : T("[A] play  [^v][<>] file  [-] metronome  [ZL][ZR] tabs  [+] menu");
     case MIDI_TAB_CHANNELS:
         return T("[A] silence/hear  [<>] channel  [^v] next control  [B] files  [L][R] 10 s  [+] menu");
     default: return T("[A] play/pause  [<>] change  [^v] next control  [B] files  [Y] from the start  [L][R] 10 s  [+] menu");
