@@ -238,7 +238,7 @@ static void obeyInstrument(Engine *e, const EngineCommand *c, uint64_t frame)
         break;
     case ENGINE_PEDAL:
         if (channelOk(c->kind))
-            gmMessage(&e->gm, (uint8_t)(0xB0 | (c->kind & 0x0F)), 64, c->id ? 127 : 0);
+            gmPedal(&e->gm, c->kind, c->id != 0);
         break;
     case ENGINE_KEYS_UP: gmKeysUp(&e->gm, (uint32_t)c->id); break;
     case ENGINE_INST_VOLUME: e->inst_gain = unit(c->value); break;

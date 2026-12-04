@@ -224,8 +224,10 @@ void gmKeysUp(GmSynth *s, uint32_t mask)
             s->channels[c].sustain = false;
 }
 
-static void pedal(GmSynth *s, int channel, bool down)
+void gmPedal(GmSynth *s, int channel, bool down)
 {
+    if (channel < 0 || channel >= GM_CHANNELS)
+        return;
     s->channels[channel].sustain = down;
     if (down)
         return;
@@ -257,13 +259,13 @@ static void controller(GmSynth *s, int channel, int number, int value)
     switch (number) {
     case 7: c->volume = (uint8_t)value; break;
     case 11: c->expression = (uint8_t)value; break;
-    case 64: pedal(s, channel, value >= 64); break;
+    case 64: gmPedal(s, channel, value >= 64); break;
     case 120:
     case 123: gmRelease(s, 1u << channel); break;
     case 121:
         c->expression = 127;
         c->bend = 0;
-        pedal(s, channel, false);
+        gmPedal(s, channel, false);
         break;
     default: break;
     }

@@ -73,6 +73,8 @@ void gmNoteOn(GmSynth *s, int channel, int note, int velocity);
 void gmNoteOff(GmSynth *s, int channel, int note);
 // A MIDI channel message (status with its channel, and its data).
 void gmMessage(GmSynth *s, uint8_t status, uint8_t a, uint8_t b);
+// The sustain pedal of a channel (any of the 18: the Piano's is 16).
+void gmPedal(GmSynth *s, int channel, bool down);
 // Every note of the channels in mask (bit c: channel c) fades out quickly; the pedal is let go.
 void gmRelease(GmSynth *s, uint32_t mask);
 // The same, but each note fades as its sound does when let go.

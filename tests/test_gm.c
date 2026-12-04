@@ -281,6 +281,25 @@ static void testEngineSong(void)
     CHECK(atomic_load(&g_song_engine.inst_voices_on) == 0);
 }
 
+// The Piano's pedal is its own channel's (16), not the song's first one.
+static void testPianoPedal(void)
+{
+    static int16_t buffer[480 * 2];
+    engineInit(&g_song_engine);
+    send((EngineCommand){.type = ENGINE_PEDAL, .kind = GM_CH_PIANO, .id = 1});
+    send((EngineCommand){.type = ENGINE_NOTE_ON, .kind = GM_CH_PIANO, .id = 60, .accent = 100});
+    send((EngineCommand){.type = ENGINE_NOTE_OFF, .kind = GM_CH_PIANO, .id = 60});
+    engineRender(&g_song_engine, buffer, 480);
+    CHECK(g_song_engine.gm.channels[GM_CH_PIANO].sustain && !g_song_engine.gm.channels[0].sustain);
+    for (int i = 0; i < 50; i++)  // Half a second: let go without the pedal, it would be silent.
+        engineRender(&g_song_engine, buffer, 480);
+    CHECK(atomic_load(&g_song_engine.inst_voices_on) == 1);  // Held by the pedal.
+    send((EngineCommand){.type = ENGINE_PEDAL, .kind = GM_CH_PIANO, .id = 0});
+    for (int i = 0; i < 300; i++)
+        engineRender(&g_song_engine, buffer, 480);
+    CHECK(atomic_load(&g_song_engine.inst_voices_on) == 0);
+}
+
 void testGm(void)
 {
     testEveryProgram();
@@ -291,4 +310,5 @@ void testGm(void)
     testPlayerTiming();
     testPlayerSeekAndLoop();
     testEngineSong();
+    testPianoPedal();
 }
